@@ -112,6 +112,12 @@ func TestApprovedAddons(t *testing.T) {
 				"cz-eet-v1": "github.com/invopop/gobl.cz.eet",
 			},
 		},
+		{
+			name: "HR eRačun",
+			modules: map[cbc.Key]string{
+				"hr-eracun-v1": "github.com/invopop/gobl.hr.eracun",
+			},
+		},
 	}
 
 	for _, group := range groups {
