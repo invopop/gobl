@@ -6,5 +6,4 @@
 - `net`: `Sign` sets an envelope's `from` and `to` and signs it for that pair.
 - `net`: **breaking**: `Client.Send(ctx, env)` posts to the envelope's `to` address and sends no request token; inbox deliveries are authenticated by the envelope's signature alone. `Fetcher.Post` no longer takes a header.
 - `net`: **breaking**: `Client.Who` requires a client identity, and accepts a response only from the queried address to that identity, signed for it by the subject.
-- `net`: **breaking**: `Client.VerifyAuthority` only accepts authority countersignatures whose `aud` is the envelope's `from` address.
 - `net`: attestor countersignatures need an `iat` no later than the present.
