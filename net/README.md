@@ -278,7 +278,7 @@ neither stands in for the other. A signature with a `sub` never confirms an
 envelope's `from` and `to` (§5), and one without never vouches for anybody:
 an attestor's confirming signature on an envelope it delivers to a subject
 says nothing about that subject. A countersignature MUST NOT have an
-audience, and a receiver ignores one that does.
+audience: a signature with both a `sub` and an audience counts as neither.
 
 What an attestor asks of a subject to attest it again is its own decision.
 Typically it signs again without new checks, until its own rules call for

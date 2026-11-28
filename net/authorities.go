@@ -191,6 +191,9 @@ func (s *endorsementCheck) authorityEndorsement(ctx context.Context) *Endorsemen
 		if sub, err := ParseAddress(p.Sub); err != nil || sub != subject {
 			continue
 		}
+		if p.Aud != "" {
+			continue // a countersignature has no audience
+		}
 		if expired(p.ExpiresAt) {
 			errs.add(errExpired(p.ExpiresAt))
 			continue
@@ -427,6 +430,9 @@ func (c *Client) attestationsBy(ctx context.Context, env *gobl.Envelope, addr, s
 		}
 		if sub, err := ParseAddress(p.Sub); err != nil || sub != subject {
 			continue
+		}
+		if p.Aud != "" {
+			continue // a countersignature has no audience
 		}
 		if p.Att != "" {
 			continue // a registration, not an attestation

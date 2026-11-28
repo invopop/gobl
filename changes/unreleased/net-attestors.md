@@ -1,6 +1,6 @@
 ## Changed
 
-- `net`: **breaking**: attestor and authority countersignatures count only when their `sub` is the envelope's `from` address, so each address needs its own attestation. Their `aud` is ignored.
+- `net`: **breaking**: attestor and authority countersignatures count only when their `sub` is the envelope's `from` address, so each address needs its own attestation. One with an `aud` does not count.
 - `net`: **breaking**: attestor countersignatures need an `iat` no later than the present and an `exp` at most a year after it.
 - `net`: **breaking**: a signature with a `sub` does not confirm an envelope's `from` and `to`.
 - `head`: `WithSubject` sets the `sub` claim of a signature, read from `SigningPayload.Sub`.

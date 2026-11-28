@@ -1322,6 +1322,16 @@ func TestFindAttestations(t *testing.T) {
 		assert.Contains(t, err.Error(), "digest does not match")
 	})
 
+	t.Run("ignores a countersignature with an audience", func(t *testing.T) {
+		env := newEnv(t)
+		require.NoError(t, env.Sign(attKey, attExp(),
+			head.WithIssuer(attestorAddr.String()),
+			head.WithSubject(subjectAddr.String()),
+			head.WithAudience(subjectAddr.String())))
+		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
+		require.ErrorIs(t, err, ErrVerifyFailed)
+	})
+
 	t.Run("ignores a signature naming the subject only as audience", func(t *testing.T) {
 		env := newEnv(t)
 		require.NoError(t, env.Sign(attKey, attExp(),
