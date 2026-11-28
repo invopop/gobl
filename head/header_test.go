@@ -225,7 +225,7 @@ func TestHeaderContains(t *testing.T) {
 }
 
 func TestHeaderSignNoJKU(t *testing.T) {
-	// jku is intentionally not auto-stamped — generic JWT verifiers
+	// jku is intentionally not auto-stamped — generic JWT attestors
 	// resolve keys via <iss>/.well-known/jwks.json.
 	priv := dsig.NewES256Key()
 	h := head.NewHeader()
@@ -330,10 +330,10 @@ func TestSignedPayload(t *testing.T) {
 	assert.Equal(t, "alice.example", p.Iss)
 	assert.Equal(t, "bob.example", p.Aud)
 	assert.NotZero(t, p.IssuedAt)
-	assert.Empty(t, p.Verifier, "no verifier by default")
+	assert.Empty(t, p.Att, "no attestor by default")
 }
 
-func TestHeaderSignWithVerifier(t *testing.T) {
+func TestHeaderSignWithAttestor(t *testing.T) {
 	priv := dsig.NewES256Key()
 	h := head.NewHeader()
 	h.UUID = uuid.V7()
@@ -342,12 +342,12 @@ func TestHeaderSignWithVerifier(t *testing.T) {
 	sig, err := h.Sign(priv,
 		head.WithIssuer("authority.example"),
 		head.WithSubject("subject.example"),
-		head.WithVerifier("verify.example"))
+		head.WithAttestor("attest.example"))
 	require.NoError(t, err)
 
 	p, err := head.SignedPayload(sig)
 	require.NoError(t, err)
-	assert.Equal(t, "verify.example", p.Verifier)
+	assert.Equal(t, "attest.example", p.Att)
 	assert.Equal(t, "subject.example", p.Sub)
 	assert.Empty(t, p.Aud)
 	assert.Equal(t, "authority.example", p.Iss)

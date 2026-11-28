@@ -34,8 +34,8 @@ var (
 	// ErrVerifyFailed is returned when verification fails.
 	ErrVerifyFailed = errors.New("net: verification failed")
 	// ErrNotEndorsed is returned when a party envelope carries no
-	// countersignature from a trusted authority or verifier.
-	ErrNotEndorsed = errors.New("net: no trusted authority or verifier endorses the party")
+	// countersignature from a trusted authority or attestor.
+	ErrNotEndorsed = errors.New("net: no trusted authority or attestor endorses the party")
 	// ErrSignatureExpired is returned when a countersignature verifies
 	// but its exp claim is in the past.
 	ErrSignatureExpired = errors.New("net: signature expired")

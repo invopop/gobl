@@ -12,7 +12,7 @@ import (
 )
 
 // Request token limits: clients keep issuing windows short, and
-// verifiers enforce a hard ceiling on token age regardless of the
+// attestors enforce a hard ceiling on token age regardless of the
 // token's own exp claim.
 const (
 	minTokenTTL     = 30 * time.Second

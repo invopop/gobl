@@ -304,7 +304,7 @@ func copyHeader(dst, src http.Header) {
 type Client struct {
 	fetcher     Fetcher
 	authorities []Address
-	verifiers   []Address
+	attestors   []Address
 	identity    *identity
 
 	keyTTL   time.Duration
@@ -342,11 +342,11 @@ func WithAuthorities(addrs ...Address) ClientOption {
 	}
 }
 
-// WithVerifiers sets verifiers the client accepts directly, without an
+// WithAttestors sets attestors the client accepts directly, without an
 // authority naming them (README.md §7.2). There are none by default.
-func WithVerifiers(addrs ...Address) ClientOption {
+func WithAttestors(addrs ...Address) ClientOption {
 	return func(c *Client) {
-		c.verifiers = append([]Address{}, addrs...)
+		c.attestors = append([]Address{}, addrs...)
 	}
 }
 
@@ -438,7 +438,7 @@ func (c *Client) FetchKey(ctx context.Context, addr Address, kid string) (*dsig.
 }
 
 // FlushKeyCache empties the client's key cache so subsequent
-// verifications refetch published keys — observing a key's removal
+// attestations refetch published keys — observing a key's removal
 // from the issuer's endpoint immediately, e.g. after a reported
 // compromise, instead of after the cache TTL.
 func (c *Client) FlushKeyCache() {

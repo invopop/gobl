@@ -138,7 +138,8 @@ func (c *Client) confirmed(ctx context.Context, env *gobl.Envelope, from, to Add
 	return fmt.Errorf("%w: no valid signature from %q to %q", ErrVerifyFailed, from, to)
 }
 
-// stillValid fails when pub's valid_until has passed.
+// stillValid fails when pub's valid_until has passed: a signature counts
+// only while its key can be trusted, whatever its iat says.
 func stillValid(pub *dsig.PublicKey) error {
 	if pub.ValidUntil != nil && time.Now().After(pub.ValidUntil.Time) {
 		return fmt.Errorf("%w: key %q was retired at %s", ErrVerifyFailed, pub.ID(), pub.ValidUntil)

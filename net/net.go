@@ -24,10 +24,10 @@
 //	§5.2 deliveries          Client.VerifyDelivery
 //	§6  request tokens       NewToken, Client.VerifyToken,
 //	                         Client.VerifyAuthorization
-//	§7  sender policy        WithAuthorities, WithVerifiers, WithSandbox
+//	§7  sender policy        WithAuthorities, WithAttestors, WithSandbox
 //	§7.2 sender status       Client.VerifyEndorsement, Endorsement,
 //	                         Client.VerifySender
-//	§7.1 registration        Client.FindVerifications
+//	§7.1 registration        Client.FindAttestations
 //	§8.2 /who                Client.Who
 //	§8.3 /inbox              Sign, Client.Send
 //	§9  limits               HTTPFetcher, WithKeyCacheTTL
@@ -38,7 +38,7 @@
 //
 // The specification deliberately has no "endorsement" on the wire. It has
 // countersignatures — a registration countersignature from an authority, a
-// verification countersignature from a verifier — and a sender status that a
+// attestation countersignature from an attestor — and a sender status that a
 // receiver concludes by evaluating them against its own trust lists
 // (§7.2). Status is never transmitted: two receivers with different trust
 // lists can read the same envelope and reach different conclusions, and both
@@ -48,12 +48,12 @@
 // is why it is a return value and never something you construct or send:
 //
 //	end, err := client.VerifyEndorsement(ctx, env)
-//	// end.Authority  the trusted authority that named the verifier, or
-//	//                empty when a trusted verifier was accepted directly
-//	// end.Verifier   the verifier that confirmed the subject's identity
-//	// end.VerifiedAt when the verifier signed
+//	// end.Authority  the trusted authority that named the attestor, or
+//	//                empty when a trusted attestor was accepted directly
+//	// end.Attestor   the attestor that confirmed the subject's identity
+//	// end.AttestedAt when the attestor signed
 //
-// A trusted authority is checked first. Verifiers set with WithVerifiers are
+// A trusted authority is checked first. Attestors set with WithAttestors are
 // accepted without one, for receivers with their own agreements; there are
 // none by default.
 //
@@ -70,7 +70,7 @@
 //	WithIdentity      address and key used to mint request tokens
 //	WithAuthorities   replace the trusted registration authorities
 //	WithSandbox       replace them with the sandbox authorities
-//	WithVerifiers     trust verifiers directly, without an authority
+//	WithAttestors     trust attestors directly, without an authority
 //	WithKeyCacheTTL   change the key cache lifetime; zero disables it
 //	WithFetcher       replace the HTTP transport
 //
@@ -104,7 +104,7 @@
 //	ErrTokenInvalid     request token is malformed or invalid
 //	ErrTokenExpired     request token failed freshness checks
 //	ErrVerifyFailed     envelope or signature verification failed
-//	ErrNotEndorsed      no trusted authority or verifier countersignature
+//	ErrNotEndorsed      no trusted authority or attestor countersignature
 //	ErrSignatureExpired a countersignature has expired
 //	ErrPartyMissing     identity envelope has no org.Party
 //	ErrInboxRejected    inbox returned a definitive 4xx
@@ -126,7 +126,7 @@ const (
 	// Scheme is the URI scheme labelling a GOBL Net address in
 	// multi-scheme contexts (org.Endpoint lists, the envelope
 	// header's from/to routing fields), e.g. "gobl:acme.example.com".
-	// Signed iss/aud/sub/verifier claims carry bare addresses instead.
+	// Signed iss/aud/sub/attestor claims carry bare addresses instead.
 	Scheme = "gobl"
 
 	// WellKnownPath is the base path for GOBL Net well-known URLs.

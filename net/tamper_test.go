@@ -32,9 +32,9 @@ const (
 	twMallory    = Address("mallory.example.com")
 	twOther      = Address("other.example.com") // another receiver
 	twAuthority  = Address("lookup.example.org")
-	twVerifier   = Address("kyb.example.net")
+	twAttestor   = Address("attest.example.net")
 	twSbAuth     = Address("lookup.sandbox.example.org")
-	twSbVerifier = Address("email.sandbox.example.net")
+	twSbAttestor = Address("attest.sandbox.example.net")
 
 	twSupplierName = "Supplier Ltd"
 	twMalloryName  = "Mallory Ltd"
@@ -50,9 +50,9 @@ var (
 	twMalloryKey   = dsig.NewES256Key()
 	twOtherKey     = dsig.NewES256Key()
 	twAuthorityKey = dsig.NewES256Key()
-	twVerifierKey  = dsig.NewES256Key()
+	twAttestorKey  = dsig.NewES256Key()
 	twSbAuthKey    = dsig.NewES256Key()
-	twSbVerKey     = dsig.NewES256Key()
+	twSbAttKey     = dsig.NewES256Key()
 )
 
 // twPublished lists the keys each address publishes.
@@ -62,9 +62,9 @@ var twPublished = map[Address][]*dsig.PrivateKey{
 	twMallory:    {twMalloryKey},
 	twOther:      {twOtherKey},
 	twAuthority:  {twAuthorityKey},
-	twVerifier:   {twVerifierKey},
+	twAttestor:   {twAttestorKey},
 	twSbAuth:     {twSbAuthKey},
-	twSbVerifier: {twSbVerKey},
+	twSbAttestor: {twSbAttKey},
 }
 
 // exchange is what a receiver sees: a delivery, and the party envelope
@@ -91,8 +91,8 @@ func (ex *exchange) verifiedParty(name string, subject Address, key *dsig.Privat
 	env, err := gobl.Envelop(party)
 	require.NoError(ex.t, err)
 	require.NoError(ex.t, Sign(env, key, subject, twReceiver))
-	ex.add(env, twVerifierKey, verification(twVerifier, subject))
-	ex.add(env, twAuthorityKey, registration(twAuthority, subject, twVerifier))
+	ex.add(env, twAttestorKey, attestation(twAttestor, subject))
+	ex.add(env, twAuthorityKey, registration(twAuthority, subject, twAttestor))
 	return env
 }
 
@@ -107,8 +107,8 @@ func (ex *exchange) invoice(from, to Address, keys ...*dsig.PrivateKey) *gobl.En
 	return env
 }
 
-// verification returns the claims of a verification countersignature.
-func verification(iss, subject Address) head.SigningPayload {
+// attestation returns the claims of an attestation countersignature.
+func attestation(iss, subject Address) head.SigningPayload {
 	return head.SigningPayload{
 		Iss:       iss.String(),
 		Sub:       subject.String(),
@@ -118,10 +118,10 @@ func verification(iss, subject Address) head.SigningPayload {
 }
 
 // registration returns the claims of a registration countersignature.
-func registration(iss, subject, verifier Address) head.SigningPayload {
-	p := verification(iss, subject)
+func registration(iss, subject, attestor Address) head.SigningPayload {
+	p := attestation(iss, subject)
 	p.ExpiresAt = time.Now().Add(30 * 24 * time.Hour).Unix()
-	p.Verifier = verifier.String()
+	p.Att = attestor.String()
 	return p
 }
 
@@ -231,7 +231,7 @@ type tamperCase struct {
 	name string
 	edit func(ex *exchange)
 	// authority and direct are the party names expected by a client
-	// trusting the authority, and one trusting the verifier directly;
+	// trusting the authority, and one trusting the attestor directly;
 	// twRejected expects a rejection.
 	authority, direct string
 }
@@ -276,8 +276,8 @@ func TestTampering(t *testing.T) {
 		{name: "party UUID changed", edit: func(ex *exchange) {
 			sup(ex).Head.UUID = uuid.V7()
 		}},
-		{name: "verification moved from mallory's party", edit: func(ex *exchange) {
-			replace(sup(ex), twVerifier, by(ex.who[twMallory], twVerifier)...)
+		{name: "attestation moved from mallory's party", edit: func(ex *exchange) {
+			replace(sup(ex), twAttestor, by(ex.who[twMallory], twAttestor)...)
 		}},
 		{name: "registration moved from mallory's party", edit: func(ex *exchange) {
 			replace(sup(ex), twAuthority, by(ex.who[twMallory], twAuthority)...)
@@ -299,9 +299,9 @@ func TestTampering(t *testing.T) {
 			ex.who[twMallory] = env
 			ex.delivery = ex.invoice(twMallory, twReceiver, twMalloryKey)
 		}},
-		{name: "verification for another address of the subject", edit: func(ex *exchange) {
-			drop(sup(ex), twVerifier)
-			ex.add(sup(ex), twVerifierKey, verification(twVerifier, twShadow))
+		{name: "attestation for another address of the subject", edit: func(ex *exchange) {
+			drop(sup(ex), twAttestor)
+			ex.add(sup(ex), twAttestorKey, attestation(twAttestor, twShadow))
 		}},
 		{name: "invoice sent to another receiver, re-addressed", edit: func(ex *exchange) {
 			ex.delivery = ex.invoice(twSupplier, twOther, twSupplierKey)
@@ -329,7 +329,7 @@ func TestTampering(t *testing.T) {
 		{name: "registration subject in another form", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
 			ex.add(sup(ex), twAuthorityKey,
-				registration(twAuthority, "SUPPLIER.Example.COM.", twVerifier))
+				registration(twAuthority, "SUPPLIER.Example.COM.", twAttestor))
 		}, authority: twSupplierName, direct: twSupplierName},
 
 		// Key: any key the sender publishes confirms for it, and no
@@ -355,79 +355,79 @@ func TestTampering(t *testing.T) {
 		// Trust: only countersignatures by trusted participants count.
 		{name: "registration by an untrusted authority", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
-			ex.add(sup(ex), twMalloryKey, registration(twMallory, twSupplier, twVerifier))
+			ex.add(sup(ex), twMalloryKey, registration(twMallory, twSupplier, twAttestor))
 		}, direct: twSupplierName},
-		{name: "sandbox verification and registration", edit: func(ex *exchange) {
+		{name: "sandbox attestation and registration", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
-			drop(sup(ex), twVerifier)
-			ex.add(sup(ex), twSbVerKey, verification(twSbVerifier, twSupplier))
-			ex.add(sup(ex), twSbAuthKey, registration(twSbAuth, twSupplier, twSbVerifier))
+			drop(sup(ex), twAttestor)
+			ex.add(sup(ex), twSbAttKey, attestation(twSbAttestor, twSupplier))
+			ex.add(sup(ex), twSbAuthKey, registration(twSbAuth, twSupplier, twSbAttestor))
 		}},
-		{name: "registration naming the authority as verifier", edit: func(ex *exchange) {
+		{name: "registration naming the authority as attestor", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
 			ex.add(sup(ex), twAuthorityKey, registration(twAuthority, twSupplier, twAuthority))
 		}, direct: twSupplierName},
-		{name: "registration naming a verifier with no countersignature", edit: func(ex *exchange) {
+		{name: "registration naming an attestor with no countersignature", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
-			ex.add(sup(ex), twAuthorityKey, registration(twAuthority, twSupplier, "kyb2.example.net"))
+			ex.add(sup(ex), twAuthorityKey, registration(twAuthority, twSupplier, "attest2.example.net"))
 		}, direct: twSupplierName},
-		{name: "verification removed", edit: func(ex *exchange) {
-			drop(sup(ex), twVerifier)
+		{name: "attestation removed", edit: func(ex *exchange) {
+			drop(sup(ex), twAttestor)
 		}},
 		{name: "registration removed", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
 		}, direct: twSupplierName},
 
 		// Time: signing times are not in the future, expiries have not
-		// passed, registrations last at most 30 days and verifications
+		// passed, registrations last at most 30 days and attestations
 		// at most a year.
-		{name: "verification without an expiry", edit: func(ex *exchange) {
-			drop(sup(ex), twVerifier)
-			p := verification(twVerifier, twSupplier)
+		{name: "attestation without an expiry", edit: func(ex *exchange) {
+			drop(sup(ex), twAttestor)
+			p := attestation(twAttestor, twSupplier)
 			p.ExpiresAt = 0
-			ex.add(sup(ex), twVerifierKey, p)
+			ex.add(sup(ex), twAttestorKey, p)
 		}},
-		{name: "verification lasting more than a year", edit: func(ex *exchange) {
-			drop(sup(ex), twVerifier)
-			p := verification(twVerifier, twSupplier)
+		{name: "attestation lasting more than a year", edit: func(ex *exchange) {
+			drop(sup(ex), twAttestor)
+			p := attestation(twAttestor, twSupplier)
 			p.ExpiresAt = now.Add(367 * 24 * time.Hour).Unix()
-			ex.add(sup(ex), twVerifierKey, p)
+			ex.add(sup(ex), twAttestorKey, p)
 		}},
 		{name: "registration expired", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
-			p := registration(twAuthority, twSupplier, twVerifier)
+			p := registration(twAuthority, twSupplier, twAttestor)
 			p.IssuedAt, p.ExpiresAt = now.Add(-2*time.Hour).Unix(), now.Add(-time.Hour).Unix()
 			ex.add(sup(ex), twAuthorityKey, p)
 		}, direct: twSupplierName},
 		{name: "registration lasting more than 30 days", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
-			p := registration(twAuthority, twSupplier, twVerifier)
+			p := registration(twAuthority, twSupplier, twAttestor)
 			p.ExpiresAt = now.Add(31 * 24 * time.Hour).Unix()
 			ex.add(sup(ex), twAuthorityKey, p)
 		}, direct: twSupplierName},
 		{name: "registration without an expiry", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
-			p := registration(twAuthority, twSupplier, twVerifier)
+			p := registration(twAuthority, twSupplier, twAttestor)
 			p.ExpiresAt = 0
 			ex.add(sup(ex), twAuthorityKey, p)
 		}, direct: twSupplierName},
 		{name: "registration signed in the future", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
-			p := registration(twAuthority, twSupplier, twVerifier)
+			p := registration(twAuthority, twSupplier, twAttestor)
 			p.IssuedAt = now.Add(time.Hour).Unix()
 			ex.add(sup(ex), twAuthorityKey, p)
 		}, direct: twSupplierName},
-		{name: "verification expired", edit: func(ex *exchange) {
-			drop(sup(ex), twVerifier)
-			p := verification(twVerifier, twSupplier)
+		{name: "attestation expired", edit: func(ex *exchange) {
+			drop(sup(ex), twAttestor)
+			p := attestation(twAttestor, twSupplier)
 			p.IssuedAt, p.ExpiresAt = now.Add(-2*time.Hour).Unix(), now.Add(-time.Hour).Unix()
-			ex.add(sup(ex), twVerifierKey, p)
+			ex.add(sup(ex), twAttestorKey, p)
 		}},
-		{name: "verification signed in the future", edit: func(ex *exchange) {
-			drop(sup(ex), twVerifier)
-			p := verification(twVerifier, twSupplier)
+		{name: "attestation signed in the future", edit: func(ex *exchange) {
+			drop(sup(ex), twAttestor)
+			p := attestation(twAttestor, twSupplier)
 			p.IssuedAt = now.Add(time.Hour).Unix()
-			ex.add(sup(ex), twVerifierKey, p)
+			ex.add(sup(ex), twAttestorKey, p)
 		}},
 		{name: "invoice confirmed without a signing time", edit: func(ex *exchange) {
 			ex.delivery.Signatures = nil
@@ -461,14 +461,14 @@ func TestTampering(t *testing.T) {
 
 	// Editing any claim of a signature without signing again.
 	edits := map[string]any{
-		"iss":      twMallory.String(),
-		"aud":      twMallory.String(),
-		"sub":      twMallory.String(),
-		"iat":      now.Add(-time.Minute).Unix(),
-		"exp":      now.Add(10 * 24 * time.Hour).Unix(),
-		"verifier": twMallory.String(),
-		"uuid":     uuid.V7().String(),
-		"dig":      map[string]any{"alg": "sha256", "val": strings.Repeat("0", 64)},
+		"iss":  twMallory.String(),
+		"aud":  twMallory.String(),
+		"sub":  twMallory.String(),
+		"iat":  now.Add(-time.Minute).Unix(),
+		"exp":  now.Add(10 * 24 * time.Hour).Unix(),
+		"att":  twMallory.String(),
+		"uuid": uuid.V7().String(),
+		"dig":  map[string]any{"alg": "sha256", "val": strings.Repeat("0", 64)},
 	}
 	roles := []struct {
 		name   string
@@ -478,7 +478,7 @@ func TestTampering(t *testing.T) {
 	}{
 		{"invoice confirmation", func(ex *exchange) *gobl.Envelope { return ex.delivery }, twSupplier, twRejected},
 		{"who confirmation", sup, twSupplier, twRejected},
-		{"verification", sup, twVerifier, twRejected},
+		{"attestation", sup, twAttestor, twRejected},
 		{"registration", sup, twAuthority, twSupplierName},
 	}
 	for _, r := range roles {
@@ -499,7 +499,7 @@ func TestTampering(t *testing.T) {
 		want func(tamperCase) string
 	}{
 		{"authority", []ClientOption{WithAuthorities(twAuthority)}, func(c tamperCase) string { return c.authority }},
-		{"direct", []ClientOption{WithAuthorities(), WithVerifiers(twVerifier)}, func(c tamperCase) string { return c.direct }},
+		{"direct", []ClientOption{WithAuthorities(), WithAttestors(twAttestor)}, func(c tamperCase) string { return c.direct }},
 	}
 	for _, tc := range cases {
 		for _, cl := range clients {

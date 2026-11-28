@@ -53,7 +53,7 @@ func (a Address) String() string {
 }
 
 // URI returns the address as a gobl URI for party endpoints and routing fields.
-// Signed iss, aud, and verifier claims use String instead.
+// Signed iss, aud, and attestor claims use String instead.
 func (a Address) URI() cbc.URI {
 	return cbc.URI(Scheme + ":" + string(a))
 }

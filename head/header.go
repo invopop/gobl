@@ -173,11 +173,11 @@ func (h *Header) Link(category, key cbc.Key) *Link {
 // Sub (optional, set via head.WithSubject) is the JWT-standard `sub`
 // claim: the GOBL Net address of the party the signature vouches
 // for, which marks it as a countersignature.
-// Verifier (optional, set via head.WithVerifier) names the GOBL Net
-// address of the participant that performed identity verification
-// (KYC/KYB) of the party; it is asserted by a registration
+// Att (optional, set via head.WithAttestor) names the GOBL Net
+// address of the participant that attested the party's identity
+// (KYC/KYB); it is asserted by a registration
 // authority on its countersignature and is confirmed by the named
-// verifier's own countersignature on the same envelope. Header
+// attestor's own countersignature on the same envelope. Header
 // stamps, links, tags, meta, notes and the (unsigned, intent-level)
 // From/To fields can still be modified after signing.
 type SigningPayload struct {
@@ -188,7 +188,7 @@ type SigningPayload struct {
 	Sub       string       `json:"sub,omitempty"`
 	IssuedAt  int64        `json:"iat,omitempty"`
 	ExpiresAt int64        `json:"exp,omitempty"`
-	Verifier  string       `json:"verifier,omitempty"`
+	Att       string       `json:"att,omitempty"`
 }
 
 // SignOption configures a call to Header.Sign / Envelope.Sign.
@@ -199,13 +199,13 @@ type signOptions struct {
 	aud      string
 	sub      string
 	exp      int64
-	verifier string
+	attestor string
 	signer   []dsig.SignerOption
 }
 
 // WithIssuer sets the signer's verifiable GOBL Net address (a bare
 // FQDN) as the `iss` claim of the signed payload. Generic JWT
-// verifiers resolve the public keys by fetching
+// attestors resolve the public keys by fetching
 // `https://<iss>/.well-known/jwks.json`.
 func WithIssuer(iss string) SignOption {
 	return func(o *signOptions) { o.iss = iss }
@@ -223,14 +223,14 @@ func WithSubject(sub string) SignOption {
 	return func(o *signOptions) { o.sub = sub }
 }
 
-// WithVerifier sets the `verifier` claim in the signed payload: the
-// GOBL Net address (a bare FQDN) of the participant that performed
-// identity verification (KYC/KYB) of the party. Set by registration
-// authorities on their countersignatures; the named verifier is
+// WithAttestor sets the `att` claim in the signed payload: the
+// GOBL Net address (a bare FQDN) of the participant that attested the
+// party's identity (KYC/KYB). Set by registration
+// authorities on their countersignatures; the named attestor is
 // expected to countersign the same envelope. Default (no option)
 // leaves it unset — the signature asserts registration only.
-func WithVerifier(v string) SignOption {
-	return func(o *signOptions) { o.verifier = v }
+func WithAttestor(v string) SignOption {
+	return func(o *signOptions) { o.attestor = v }
 }
 
 // WithExpiration sets the JWT-standard `exp` claim in the signed
@@ -252,8 +252,8 @@ func WithSignerOption(opts ...dsig.SignerOption) SignOption {
 // JWT-standard `iat` claim (Unix seconds), and any optional claims
 // configured via options: the signer's GOBL Net identity
 // (head.WithIssuer), the audience it is bound to (head.WithAudience),
-// the party it vouches for (head.WithSubject), and a verifier
-// assertion (head.WithVerifier). Generic JWT verifiers
+// the party it vouches for (head.WithSubject), and an attestor
+// assertion (head.WithAttestor). Generic JWT verifiers
 // resolve the public keys by fetching `<iss>/.well-known/jwks.json`
 // from the HTTPS iss URL — no `jku` header is needed.
 func (h *Header) Sign(key *dsig.PrivateKey, opts ...SignOption) (*dsig.Signature, error) {
@@ -269,7 +269,7 @@ func (h *Header) Sign(key *dsig.PrivateKey, opts ...SignOption) (*dsig.Signature
 		Sub:       so.sub,
 		IssuedAt:  time.Now().UTC().Unix(),
 		ExpiresAt: so.exp,
-		Verifier:  so.verifier,
+		Att:       so.attestor,
 	}
 	return dsig.NewSignature(key, p, so.signer...)
 }

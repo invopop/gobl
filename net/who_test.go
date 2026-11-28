@@ -27,8 +27,8 @@ var (
 
 // buildPartyEnvelope returns the JSON of a party envelope from subject
 // to testRequester, signed for it by subject, optionally countersigned by
-// an authority naming a verifier.
-func buildPartyEnvelope(t *testing.T, subjKey *dsig.PrivateKey, subject Address, authKey *dsig.PrivateKey, authority, verifier Address) []byte {
+// an authority naming an attestor.
+func buildPartyEnvelope(t *testing.T, subjKey *dsig.PrivateKey, subject Address, authKey *dsig.PrivateKey, authority, attestor Address) []byte {
 	t.Helper()
 	party := &org.Party{
 		Name:      "Test Subject",
@@ -48,8 +48,8 @@ func buildPartyEnvelope(t *testing.T, subjKey *dsig.PrivateKey, subject Address,
 			head.WithSubject(subject.String()),
 			head.WithExpiration(time.Now().Add(30 * 24 * time.Hour)),
 		}
-		if verifier != "" {
-			opts = append(opts, head.WithVerifier(verifier.String()))
+		if attestor != "" {
+			opts = append(opts, head.WithAttestor(attestor.String()))
 		}
 		require.NoError(t, env.Sign(authKey, opts...))
 	}
@@ -286,10 +286,10 @@ func TestVerifySender(t *testing.T) {
 	ctx := context.Background()
 	subject := Address("supplier.example.com")
 	authority := Address("kyc.example.com")
-	verifier := Address("verify.example.com")
+	attestor := Address("attest.example.com")
 	subjKey := dsig.NewES256Key()
 	authKey := dsig.NewES256Key()
-	verifierKey := dsig.NewES256Key()
+	attestorKey := dsig.NewES256Key()
 
 	jwkOf := func(k *dsig.PrivateKey) []byte {
 		t.Helper()
@@ -300,11 +300,11 @@ func TestVerifySender(t *testing.T) {
 
 	endorsedEnvelope := new(gobl.Envelope)
 	require.NoError(t, json.Unmarshal(
-		buildPartyEnvelope(t, subjKey, subject, authKey, authority, verifier),
+		buildPartyEnvelope(t, subjKey, subject, authKey, authority, attestor),
 		endorsedEnvelope,
 	))
-	require.NoError(t, endorsedEnvelope.Sign(verifierKey, head.WithExpiration(time.Now().Add(300*24*time.Hour)),
-		head.WithIssuer(verifier.String()),
+	require.NoError(t, endorsedEnvelope.Sign(attestorKey, head.WithExpiration(time.Now().Add(300*24*time.Hour)),
+		head.WithIssuer(attestor.String()),
 		head.WithSubject(subject.String())))
 	endorsedData, err := json.Marshal(endorsedEnvelope)
 	require.NoError(t, err)
@@ -325,7 +325,7 @@ func TestVerifySender(t *testing.T) {
 		subject.WhoURL():                  endorsedData,
 		subject.KeyURL(subjKey.ID()):      jwkOf(subjKey),
 		authority.KeyURL(authKey.ID()):    jwkOf(authKey),
-		verifier.KeyURL(verifierKey.ID()): jwkOf(verifierKey),
+		attestor.KeyURL(attestorKey.ID()): jwkOf(attestorKey),
 	}
 
 	t.Run("accepts an authority-endorsed sender", func(t *testing.T) {
@@ -369,7 +369,7 @@ func TestVerifySender(t *testing.T) {
 		assert.True(t, errors.Is(err, ErrNotEndorsed))
 	})
 
-	t.Run("rejects a sender whose authority names no verifier", func(t *testing.T) {
+	t.Run("rejects a sender whose authority names no attestor", func(t *testing.T) {
 		c := NewClient(
 			WithIdentity(testRequester, testRequesterKey),
 			WithAuthorities(authority),
@@ -383,22 +383,22 @@ func TestVerifySender(t *testing.T) {
 		require.ErrorIs(t, err, ErrVerifyFailed)
 	})
 
-	t.Run("accepts a sender endorsed by a trusted verifier directly", func(t *testing.T) {
+	t.Run("accepts a sender endorsed by a trusted attestor directly", func(t *testing.T) {
 		env := new(gobl.Envelope)
 		require.NoError(t, json.Unmarshal(buildPartyEnvelope(t, subjKey, subject, nil, "", ""), env))
-		require.NoError(t, env.Sign(verifierKey, head.WithExpiration(time.Now().Add(300*24*time.Hour)),
-			head.WithIssuer(verifier.String()),
+		require.NoError(t, env.Sign(attestorKey, head.WithExpiration(time.Now().Add(300*24*time.Hour)),
+			head.WithIssuer(attestor.String()),
 			head.WithSubject(subject.String())))
 		data, err := json.Marshal(env)
 		require.NoError(t, err)
 		c := NewClient(
 			WithIdentity(testRequester, testRequesterKey),
 			WithAuthorities(),
-			WithVerifiers(verifier),
+			WithAttestors(attestor),
 			WithFetcher(&mapFetcher{data: map[string][]byte{
 				subject.WhoURL():                  data,
 				subject.KeyURL(subjKey.ID()):      jwkOf(subjKey),
-				verifier.KeyURL(verifierKey.ID()): jwkOf(verifierKey),
+				attestor.KeyURL(attestorKey.ID()): jwkOf(attestorKey),
 			}}),
 		)
 		party, err := c.VerifySender(ctx, delivery(t, subjKey))

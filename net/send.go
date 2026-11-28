@@ -12,7 +12,7 @@ import (
 
 // Sign sets env's header from and to fields and signs it with key as from
 // for to, the pair a GOBL Net envelope must carry a signature for. Options
-// such as head.WithExpiration or head.WithVerifier are added to the
+// such as head.WithExpiration or head.WithAttestor are added to the
 // signature.
 func Sign(env *gobl.Envelope, key *dsig.PrivateKey, from, to Address, opts ...head.SignOption) error {
 	if env == nil || env.Head == nil {
