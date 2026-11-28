@@ -130,8 +130,11 @@ still sign with an earlier one.
 A participant whose key is compromised first secures its systems, then sets
 the key's `valid_until` to the last time the key can be trusted, which may
 be in the past, and signs with a new key. Nothing the old key signed is
-accepted from then on, so a participant with countersignatures that have not
-expired signs them again with the new key (§7). A participant retiring a
+accepted from then on, by anyone checking it for the first time or again: a
+delivery already accepted stays accepted, and a receiver needing to show
+later that it was valid keeps its own record of the check. A participant
+with countersignatures that have not expired signs them again with the new
+key (§7). A participant retiring a
 key in the ordinary way sets `valid_until` no earlier than the expiry of
 the last countersignature made with it. Removing a key has the same effect
 as ending it, but leaves no record of when it stopped being trusted, so a
@@ -315,13 +318,26 @@ SHOULD sign with a new key at least every 24 hours. Before ending a key,
 the authority signs the other registrations made with it again, with a
 current key and the same expiry, and delivers them to their subjects, who
 publish them in place of the old ones. That is not a renewal, and needs no
-request from the subject. A subject that has not published its new
-registration by the time the key ends is unverified until it renews.
+request from the subject. To do this the authority needs the addresses it
+registered with each key, which its index holds; the envelope to sign is the
+one each subject publishes at `/who`, where it still carries the
+registration.
+
+A receiver may go on using an identity it fetched up to 24 hours ago
+(§8.2), so a subject is unverified to some receivers unless it publishes
+its new registration at least 25 hours before the key ends. An authority
+that can wait SHOULD deliver the new registrations and set the key's
+`valid_until` at least 25 hours ahead. One that cannot, because its key is
+compromised, ends the key at once: its subjects are unverified until each
+has published its new registration and receivers have fetched it. A subject
+that has not published by the time the key ends is unverified until it
+does, or renews.
 
 An attestor withdraws an attestation the same way, by ending the key that
-signed it, after signing the others made with that key again. Receivers
-check the attestor's signature themselves (§7.2), so this needs nothing
-from the authority.
+signed it, after signing the others made with that key again and returning
+them to their subjects with the same notice. It needs a record of the
+addresses it attested with each key. Receivers check the attestor's
+signature themselves (§7.2), so this needs nothing from the authority.
 
 A subject whose own key is compromised has nothing to sign again: it ends
 the key (§4) and signs with another.
@@ -369,14 +385,15 @@ attestor, then to the authority. Nobody delivers it on the subject's behalf.
 3. On success the attestor countersigns that exact envelope, unchanged in
    UUID and digest, as issuer, with the subject's address as `sub`, a
    signing time, and an expiry no more than a year later. It removes any
-   earlier attestation countersignature of its own. It does not set a
+   earlier attestation countersignature of its own. It does not set an
    `att`: that is the authority's to write.
 4. The attestor returns the envelope to the subject. Delivering it to the
    subject's inbox, from the attestor's address to the subject's, is
    RECOMMENDED, and SHOULD be retried on temporary failures (§11). Like any
    delivery it carries the attestor's confirming signature (§5), separate
-   from the countersignature, which the subject removes. Any other route, such as the attestor's own API or a
-   link in an email, also conforms. An attestor that refuses sends no
+   from the countersignature. The subject removes the confirming signature
+   and keeps the countersignature. Any other route, such as the attestor's
+   own API or a link in an email, also conforms. An attestor that refuses sends no
    envelope: it tells the subject through the session of step 2, whenever
    its checks end.
    A countersignature is a statement already made: an attestor MUST NOT treat
@@ -401,9 +418,10 @@ directly may stop after step 4 and publish the envelope at `/who`.
 **Renewal** repeats step 5 before the registration expires, with the
 attestation countersignature still on the envelope. The new registration
 replaces the old one: an envelope carries one registration per authority, so
-renewals do not build up towards the limits in §9. The authority keeps
-nothing about the subject between requests: each is decided from the envelope
-alone. An authority MAY limit how old an attestation it will accept, using
+renewals do not build up towards the limits in §9. Each request is decided
+from the envelope alone: between requests the authority keeps only its
+index, the addresses it has registered and the key each was signed with
+(§7). An authority MAY limit how old an attestation it will accept, using
 its signing time.
 
 A subject asks its attestor for a new attestation (step 2) before the
@@ -588,7 +606,11 @@ a caller that does not retry can lose a document to a temporary failure.
   expires or its authority ends the key that signed it (§7), and likewise
   an attestation and its attestor. The change
   reaches a receiver once its cached key and cached identity have expired:
-  within 25 hours at the limits of §8.2 and §9.
+  within 25 hours at the limits of §8.2 and §9. Ending a key to withdraw
+  one registration costs the authority a new signature and a delivery for
+  every other registration made with that key: a day's worth with daily
+  keys, about one in thirty of those in force. Giving their subjects 25
+  hours' notice (§7) delays the withdrawal by as long.
 - **Attestation is not graded:** a subject is verified or not, and any
   attestor a trusted authority names counts. A receiver wanting to
   distinguish attestors must read the `att` and decide which it accepts.
