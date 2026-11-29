@@ -29,9 +29,9 @@ Two further roles tell a receiver who is behind an address:
   organization (on a live network, through a KYC/KYB process) and that this
   organization controls the address. It records the result by adding its own
   signature to the participant's identity.
-- A **registration authority** keeps a public index of verified
-  participants. It decides which attestors to rely on, keeps each
-  registration current, and adds its own signature naming the attestor.
+- A **registration authority** decides which attestors to rely on, confirms
+  at least every 30 days that the participant still controls its address,
+  and adds its own signature naming the attestor.
 
 A receiver that relies on the authority or the attestor treats the sender as
 **verified** (§7).
@@ -63,7 +63,7 @@ described in BCP 14 (RFC 2119 and RFC 8174).
 | **Requester** | A participant asking another for its party envelope at `/who` (§6). |
 | **Countersignature** | A signature added to a subject's party envelope by another participant, saying something about the subject, which it names (§5). There are two kinds, below. |
 | **Attestor** | A participant that confirms who a subject is: that the party details describe a real organization or person (on a live network, by a KYC/KYB process) that controls the subject's address. It says so with an **attestation countersignature**. |
-| **Authority** | A registration authority: a participant that registers subjects an attestor has confirmed, and publishes them as a public index. It decides which attestors it will name, and re-confirms control of the address at least every 30 days. It says so with a **registration countersignature** naming the attestor. It does not confirm identity itself, and MUST be a different participant from the attestor it names. |
+| **Authority** | A registration authority: a participant that registers subjects an attestor has confirmed. It decides which attestors it will name, and re-confirms control of the address at least every 30 days. It says so with a **registration countersignature** naming the attestor. It does not confirm identity itself, and MUST be a different participant from the attestor it names. |
 | **Trust list** | The authorities a receiver relies on, and optionally attestors it relies on directly (§7). |
 | **Verified** | The receiver can link the subject to an attestor it relies on, through an authority on its trust list or directly (§7.2). |
 | **Unverified** | Anything else. The receiver knows the subject controls its address and key, but the party details are only the subject's own claim. |
@@ -132,9 +132,8 @@ the key's `valid_until` to the last time the key can be trusted, which may
 be in the past, and signs with a new key. Nothing the old key signed is
 accepted from then on, by anyone checking it for the first time or again: a
 delivery already accepted stays accepted, and a receiver needing to show
-later that it was valid keeps its own record of the check. A participant
-with countersignatures that have not expired signs them again with the new
-key (§7). A participant retiring a
+later that it was valid keeps its own record of the check. Countersignatures
+made with the key are lost, and replaced as §7 describes. A participant retiring a
 key in the ordinary way sets `valid_until` no earlier than the expiry of
 the last countersignature made with it. Removing a key has the same effect
 as ending it, but leaves no record of when it stopped being trusted, so a
@@ -213,9 +212,8 @@ refused whatever the signing time says (§4), and a copy of an earlier
 delivery is recognised by its UUID (§8.3). A limit would only force senders
 to sign again when retrying (§11). A sender wanting one sets an expiry.
 
-Envelopes exchanged outside GOBL Net, such as a party envelope handed to a
-attestor through its own API, need no audience and are not subject to these
-rules.
+Envelopes exchanged outside GOBL Net need no audience and are not subject
+to these rules.
 
 ## 6. Request authentication
 
@@ -287,10 +285,9 @@ What an attestor asks of a subject to attest it again is its own decision.
 Typically it signs again without new checks, until its own rules call for
 the organization's records to be reviewed.
 
-**Authorities.** An authority registers only attested subjects, and publishes
-them as a public index: the default place for a receiver to look, and the one
-that decides which attestors are worth relying on, so that receivers need
-not. A registration countersignature MUST have:
+**Authorities.** An authority registers only attested subjects, and decides
+which attestors are worth relying on, so that receivers need not. A
+registration countersignature MUST have:
 
 - the subject's address as its `sub`, once the authority has confirmed the
   subject controls it (§7.1, step 5);
@@ -302,42 +299,24 @@ not. A registration countersignature MUST have:
 The short expiry limits how long a registration outlives the subject's
 control of its address. Like TLS certificates issued through ACME
 (RFC 8555, the protocol behind Let's Encrypt), registrations are meant to be
-renewed automatically: a subject SHOULD renew once two thirds of the lifetime
-has passed, at a time it picks at random in the days that follow, so that
-renewals do not arrive together. An authority under load answers `429` or
+renewed automatically: a subject SHOULD renew at a time it picks at random
+between two thirds and five sixths of the lifetime, so that renewals do not
+arrive together. An authority under load answers `429` or
 `503`, and the subject retries (§11).
 
-**Revocation.** An authority withdraws a registration in two ways. It stops
-renewing it, and the registration expires within 30 days. Where that is too
-slow, as when an attestation turns out to be wrong or its own key is
-compromised, it sets the `valid_until` of the key that signed the
-registration (§4), and the registration is no longer valid.
+**Revocation.** An authority withdraws a registration by refusing to renew
+it (§7.1, step 5), and the registration expires within 30 days. An
+authority wanting less issues registrations with a shorter expiry. An
+attestor withdraws an attestation the same way, by refusing to attest the
+subject again, and one wanting less than a year signs shorter attestations.
 
-Ending a key withdraws every registration signed with it, so an authority
-SHOULD sign with a new key at least every 24 hours. Before ending a key,
-the authority signs the other registrations made with it again, with a
-current key and the same expiry, and delivers them to their subjects, who
-publish them in place of the old ones. That is not a renewal, and needs no
-request from the subject. To do this the authority needs the addresses it
-registered with each key, which its index holds; the envelope to sign is the
-one each subject publishes at `/who`, where it still carries the
-registration.
-
-A receiver may go on using an identity it fetched up to 24 hours ago
-(§8.2), so a subject is unverified to some receivers unless it publishes
-its new registration at least 25 hours before the key ends. An authority
-that can wait SHOULD deliver the new registrations and set the key's
-`valid_until` at least 25 hours ahead. One that cannot, because its key is
-compromised, ends the key at once: its subjects are unverified until each
-has published its new registration and receivers have fetched it. A subject
-that has not published by the time the key ends is unverified until it
-does, or renews.
-
-An attestor withdraws an attestation the same way, by ending the key that
-signed it, after signing the others made with that key again and returning
-them to their subjects with the same notice. It needs a record of the
-addresses it attested with each key. Receivers check the attestor's
-signature themselves (§7.2), so this needs nothing from the authority.
+An authority or attestor whose key is compromised ends it (§4). That
+withdraws every countersignature made with the key, for every subject, and
+is not a way to withdraw one. Nobody is told. Each subject replaces what it
+lost at its next renewal: the authority signs the new registration with its
+current key, and answers `403` when the attestation is no longer valid, at
+which the subject asks its attestor again (§7.1, step 2). Until then the
+subject is unverified.
 
 A subject whose own key is compromised has nothing to sign again: it ends
 the key (§4) and signs with another.
@@ -347,7 +326,7 @@ at each, each with its own countersignatures.
 
 **Sandbox networks** exist to exercise the exchange, not to establish
 anything about anybody, so a sandbox attestor may check as little as control
-of the email address in the party. A live authority MUST NOT name such a
+of the email address in the party. A live authority MUST NOT name such an
 attestor. The authority is the safeguard here: a receiver relying on it takes
 its word on which attestors are worth naming, since a countersignature does
 not say how thorough a check was (§12).
@@ -360,7 +339,7 @@ both could not tell a test identity from a real one.
 
 A receiver MAY also rely on attestors directly, without an authority, where it
 has its own agreement with one, say. That list is empty by default. An
-authority remains the first choice: it is where other receivers look.
+authority remains the first choice: it is what other receivers rely on.
 
 Sender status is a policy for sending, not a requirement for receiving. A
 receive-only address may publish only an inbox and keys, and may answer
@@ -372,30 +351,31 @@ The subject holds its own party envelope throughout and presents it to the
 attestor, then to the authority. Nobody delivers it on the subject's behalf.
 
 1. The subject prepares its party envelope.
-2. It asks an attestor of its choosing to attest it for an address. The
-   attestor's checks MUST establish that the party describes the organization
-   presenting it, and that this organization controls the address. A delivery
-   from the address (§5.2) proves control but not who holds it, so the
-   attestor MUST tie the two together, for example by having the delivery
-   made within an attestation session it has already authenticated. The
-   checks may start before the subject has an address; the countersignature
-   cannot. The attestor answers the delivery as §8.3 describes, with `403`
-   when it has no session open for the address. A `202` means the envelope
-   was received, not that the subject is attested.
+2. It asks an attestor of its choosing to attest it for an address, by
+   opening a session with the attestor and then delivering the envelope to
+   the attestor's inbox, from its own address to the attestor's. How a
+   session is opened and what is checked in it are the attestor's own: this
+   is where the KYC/KYB process happens. The attestor's checks MUST establish
+   that the party describes the organization presenting it, and that this
+   organization controls the address. The delivery proves control (§5.2)
+   but not who holds the address, so the attestor MUST accept it only for an
+   address named in a session it has already authenticated. The checks may
+   start before the subject has an address; the countersignature cannot. The
+   attestor answers the delivery as §8.3 describes, with `403` when it has
+   no session open for the address. A `202` means the envelope was received,
+   not that the subject is attested.
 3. On success the attestor countersigns that exact envelope, unchanged in
    UUID and digest, as issuer, with the subject's address as `sub`, a
    signing time, and an expiry no more than a year later. It removes any
    earlier attestation countersignature of its own. It does not set an
    `att`: that is the authority's to write.
-4. The attestor returns the envelope to the subject. Delivering it to the
-   subject's inbox, from the attestor's address to the subject's, is
-   RECOMMENDED, and SHOULD be retried on temporary failures (§11). Like any
-   delivery it carries the attestor's confirming signature (§5), separate
-   from the countersignature. The subject removes the confirming signature
-   and keeps the countersignature. Any other route, such as the attestor's
-   own API or a link in an email, also conforms. An attestor that refuses sends no
-   envelope: it tells the subject through the session of step 2, whenever
-   its checks end.
+4. The attestor delivers the envelope to the subject's inbox, from its own
+   address to the subject's, and retries on temporary failures (§11). Like
+   any delivery it carries the attestor's confirming signature (§5),
+   separate from the countersignature. The subject removes the confirming
+   signature and keeps the countersignature. An attestor MAY offer the
+   envelope by other routes as well. One that refuses sends no envelope: it
+   tells the subject through the session of step 2, whenever its checks end.
    A countersignature is a statement already made: an attestor MUST NOT treat
    an undeliverable result as a failed attestation, and MUST NOT sign again
    on a retry, which would extend the countersignature's life. A subject that
@@ -408,7 +388,8 @@ attestor, then to the authority. Nobody delivers it on the subject's behalf.
    `202` means the subject is registered: the authority countersigns, naming
    the attestor, removes any earlier registration countersignatures of its
    own, and delivers the result to the subject's inbox, with its own confirming
-   signature as in step 4. The subject publishes it at `/who`.
+   signature and retries as in step 4. The subject publishes it at `/who`. A
+   subject that does not receive it repeats this step.
 
 Steps 3 and 5 may be far apart. Another address needs its own attestation,
 though an attestor that has already checked the organization need only confirm
@@ -419,9 +400,9 @@ directly may stop after step 4 and publish the envelope at `/who`.
 attestation countersignature still on the envelope. The new registration
 replaces the old one: an envelope carries one registration per authority, so
 renewals do not build up towards the limits in §9. Each request is decided
-from the envelope alone: between requests the authority keeps only its
-index, the addresses it has registered and the key each was signed with
-(§7). An authority MAY limit how old an attestation it will accept, using
+from the envelope alone, so the authority keeps nothing about the subjects
+it registers. It keeps only what it refuses: the addresses it has withdrawn
+and the attestors it no longer names. An authority MAY limit how old an attestation it will accept, using
 its signing time.
 
 A subject asks its attestor for a new attestation (step 2) before the
@@ -446,7 +427,7 @@ published key, that key is valid both at its signing time and now (§4), its
 after its signing time. The party envelope itself MUST be confirmed by the
 subject (§5).
 
-A countersignature with an `att` is a registration. It never counts as a
+A countersignature with an `att` is a registration. It never counts as an
 attestation, even when its issuer is also trusted as an attestor.
 
 1. **Through an authority.** Consider each countersignature issued by an
@@ -491,7 +472,7 @@ for the requester (§5.1), or one of these empty responses:
 | Status | Meaning |
 |---|---|
 | `200` | Party envelope returned. |
-| `202` | Request recorded for possible later disclosure. |
+| `202` | Not disclosed to this requester for now. It may ask again later. |
 | `204` | The participant does not publish identity details. |
 | `401` | Request token missing or invalid. |
 | `404` | Address does not participate. |
@@ -603,14 +584,13 @@ a caller that does not retry can lose a document to a temporary failure.
   the cache entry expires. Key caches SHOULD be short-lived, and an
   implementation SHOULD offer a way to flush them during an incident.
 - **Expiry and revocation:** a registration can be relied on until it
-  expires or its authority ends the key that signed it (§7), and likewise
-  an attestation and its attestor. The change
-  reaches a receiver once its cached key and cached identity have expired:
-  within 25 hours at the limits of §8.2 and §9. Ending a key to withdraw
-  one registration costs the authority a new signature and a delivery for
-  every other registration made with that key: a day's worth with daily
-  keys, about one in thirty of those in force. Giving their subjects 25
-  hours' notice (§7) delays the withdrawal by as long.
+  expires, and likewise an attestation: withdrawing one means not renewing
+  it, which takes up to 30 days for a registration and a year for an
+  attestation, or the shorter expiry its issuer chose (§7). Ending a key
+  is faster, reaching receivers within 25 hours at the limits of §8.2 and
+  §9, but withdraws everything the key signed. Subjects are not told, and
+  may be unverified until their next renewal, some 25 days at most for a
+  30-day registration.
 - **Attestation is not graded:** a subject is verified or not, and any
   attestor a trusted authority names counts. A receiver wanting to
   distinguish attestors must read the `att` and decide which it accepts.
@@ -630,10 +610,12 @@ a caller that does not retry can lose a document to a temporary failure.
   domain and its DNS is the participant. Somebody who takes over a verified
   address, by hijacking its DNS or acquiring a lapsed domain, can publish a
   key, serve the previous holder's party envelope, and send as that verified
-  party, until the attestation expires or its attestor withdraws it (§7).
+  party. Renewal does not stop this, since it only confirms control of the
+  address: it lasts until the attestation expires, or until the authority
+  learns of it and refuses to renew the registration (§7).
   Participants MUST keep control of their domains, and SHOULD protect them
-  with a registry lock and DNSSEC. An attestor SHOULD withdraw an attestation
-  once it learns the subject no longer controls the address. Signatures made
+  with a registry lock and DNSSEC. An attestor or authority that learns a
+  subject no longer controls its address SHOULD refuse it from then on. Signatures made
   by a key that the rightful holder later ends or stops publishing are no
   longer accepted, which identifies the envelopes sent while the address was out of its
   control. An authority MUST re-confirm control of the address on every
