@@ -4,6 +4,7 @@ import (
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/org"
+	"github.com/invopop/gobl/pkg/here"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/rules/is"
 	"github.com/invopop/gobl/tax"
@@ -15,6 +16,7 @@ const (
 	IdentityTypeTradeLicense    cbc.Code = "TL"
 	IdentityTypeEmiratesID      cbc.Code = "EID"
 	IdentityTypeCabinetDecision cbc.Code = "CD"
+	IdentityTypeTRN             cbc.Code = "TRN" // TRN that isn't the party's own; a party's own TRN is its tax ID
 )
 
 const (
@@ -75,6 +77,24 @@ var identityDefinitions = []*cbc.Definition{
 		},
 		Sources: []*cbc.Source{mofMandatoryFieldsSource},
 	},
+	{
+		Code: IdentityTypeTRN,
+		Name: i18n.String{
+			i18n.EN: "Tax Registration Number",
+			i18n.AR: "رقم التسجيل الضريبي",
+		},
+		Desc: i18n.String{
+			i18n.EN: here.Doc(`
+				15-digit VAT number issued by the Federal Tax Authority, starting with the
+				party's TIN and ending in 03. A TRN is a tax ID: a party's own TRN always goes
+				in its tax ID, never as an identity. This type only exists to carry the TRN of
+				another party that an invoice refers to without describing it, such as the
+				beneficiary or the principal in PINT AE e-invoices, and must not be used for
+				anything else.
+			`),
+		},
+		Sources: []*cbc.Source{mofMandatoryFieldsSource},
+	},
 }
 
 // mofMandatoryFieldsSource is the MoF list of mandatory e-invoice fields.
@@ -107,6 +127,23 @@ func orgIdentityRules() *rules.Set {
 				rules.Field("code",
 					rules.Assert("03", "Emirates ID number must be 15 digits starting with 784",
 						is.Matches(emiratesIDPattern),
+					),
+				),
+			),
+			rules.When(
+				org.IdentityTypeIn(IdentityTypeTRN),
+				rules.Field("code",
+					rules.Assert("04", "UAE TRN must be 15 digits starting with 1",
+						is.Matches(trnPattern),
+					),
+					rules.When(
+						is.Matches(trnPattern),
+						rules.AssertIfPresent("05", "UAE TRN must have a valid Luhn check digit in the first 10 digits (TIN)",
+							is.Func("valid TIN check digit", tinCheckDigitIsValid),
+						),
+						rules.AssertIfPresent("06", "UAE TRN must end with 03",
+							is.Matches(vatTRNSuffixPattern),
+						),
 					),
 				),
 			),

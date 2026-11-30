@@ -106,6 +106,48 @@
                   ]
                 }
               ]
+            },
+            {
+              "guard": "type in [TRN]",
+              "subsets": [
+                {
+                  "field": "code",
+                  "assert": [
+                    {
+                      "id": "GOBL-AE-ORG-IDENTITY-04",
+                      "desc": "UAE TRN must be 15 digits starting with 1",
+                      "tests": "matches ^1\\d{14}$"
+                    }
+                  ],
+                  "subsets": [
+                    {
+                      "guard": "matches ^1\\d{14}$",
+                      "subsets": [
+                        {
+                          "guard": "present",
+                          "assert": [
+                            {
+                              "id": "GOBL-AE-ORG-IDENTITY-05",
+                              "desc": "UAE TRN must have a valid Luhn check digit in the first 10 digits (TIN)",
+                              "tests": "valid TIN check digit"
+                            }
+                          ]
+                        },
+                        {
+                          "guard": "present",
+                          "assert": [
+                            {
+                              "id": "GOBL-AE-ORG-IDENTITY-06",
+                              "desc": "UAE TRN must end with 03",
+                              "tests": "matches 03$"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

@@ -103,6 +103,24 @@
           "url": "https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoice-Mandatory-Field-Requirements.pdf"
         }
       ]
+    },
+    {
+      "code": "TRN",
+      "name": {
+        "ar": "رقم التسجيل الضريبي",
+        "en": "Tax Registration Number"
+      },
+      "desc": {
+        "en": "15-digit VAT number issued by the Federal Tax Authority, starting with the\nparty's TIN and ending in 03. A TRN is a tax ID: a party's own TRN always goes\nin its tax ID, never as an identity. This type only exists to carry the TRN of\nanother party that an invoice refers to without describing it, such as the\nbeneficiary or the principal in PINT AE e-invoices, and must not be used for\nanything else."
+      },
+      "sources": [
+        {
+          "title": {
+            "en": "Ministry of Finance - UAE Electronic Invoice Mandatory Field Requirements"
+          },
+          "url": "https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoice-Mandatory-Field-Requirements.pdf"
+        }
+      ]
     }
   ],
   "corrections": [

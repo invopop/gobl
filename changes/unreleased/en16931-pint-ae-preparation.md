@@ -1,6 +1,7 @@
 ## Added
 
 - `ae`: identity types for the Tax Identification Number (`TIN`), trade licence (`TL`), Emirates ID (`EID`) and Cabinet Decision (`CD`). TINs must be 10 digits starting with 1 (`GOBL-AE-ORG-IDENTITY-01`) and end in a Luhn check digit (`GOBL-AE-ORG-IDENTITY-02`), as the Federal Tax Authority registered them under ISO 6523. Emirates ID numbers must be 15 digits starting with 784 (`GOBL-AE-ORG-IDENTITY-03`). Shown in the new `invoice-ae-identities` example.
+- `ae`: identity type `TRN`, only for the TRN of another party an invoice refers to without describing it, such as the PINT AE beneficiary or principal; a party's own TRN stays its tax ID. Checked like a VAT TRN: 15 digits starting with 1 (`GOBL-AE-ORG-IDENTITY-04`), a Luhn check digit in the first 10 (`GOBL-AE-ORG-IDENTITY-05`) and ending in `03` (`GOBL-AE-ORG-IDENTITY-06`).
 - `untdid`: document type code `480` ("Invoice out of scope of tax") to the `untdid-document-type` catalogue extension.
 
 ## Changed
