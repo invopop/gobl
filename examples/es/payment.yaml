@@ -1,5 +1,6 @@
 $schema: "https://gobl.org/draft-0/bill/payment"
 $regime: "ES"
+$addons: ["test-line-type-v1"] # test-only addon from internal/testaddons
 uuid: "0194ad4c-3462-7695-a40c-66a30ccc1405"
 type: "receipt"
 methods:
@@ -35,3 +36,9 @@ lines:
       series: "SAMPLE"
       code: "001"
     amount: "1630.00"
+    ext:
+      test-line-type: "01" # sale
+  - description: "Prepaid card top-up"
+    amount: "200.00"
+    ext:
+      test-line-type: "02" # prepaid top-up
