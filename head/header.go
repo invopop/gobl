@@ -167,9 +167,6 @@ func (h *Header) Link(category, key cbc.Key) *Link {
 // and audience of *this* signature, as bare GOBL Net addresses
 // (FQDNs); IssuedAt is the time the signature was produced as a
 // JWT-standard NumericDate (Unix seconds, per RFC 7519 §2).
-// ExpiresAt (optional, set via head.WithExpiration) is the
-// JWT-standard `exp` claim (RFC 7519 §4.1.4): the time after which
-// the signature's assertions should no longer be relied upon.
 // Sub (optional, set via head.WithSubject) is the JWT-standard `sub`
 // claim: the GOBL Net address of the party the signature vouches
 // for, which marks it as a countersignature.
@@ -181,14 +178,13 @@ func (h *Header) Link(category, key cbc.Key) *Link {
 // stamps, links, tags, meta, notes and the (unsigned, intent-level)
 // From/To fields can still be modified after signing.
 type SigningPayload struct {
-	UUID      uuid.UUID    `json:"uuid"`
-	Digest    *dsig.Digest `json:"dig"`
-	Iss       string       `json:"iss,omitempty"`
-	Aud       string       `json:"aud,omitempty"`
-	Sub       string       `json:"sub,omitempty"`
-	IssuedAt  int64        `json:"iat,omitempty"`
-	ExpiresAt int64        `json:"exp,omitempty"`
-	Att       string       `json:"att,omitempty"`
+	UUID     uuid.UUID    `json:"uuid"`
+	Digest   *dsig.Digest `json:"dig"`
+	Iss      string       `json:"iss,omitempty"`
+	Aud      string       `json:"aud,omitempty"`
+	Sub      string       `json:"sub,omitempty"`
+	IssuedAt int64        `json:"iat,omitempty"`
+	Att      string       `json:"att,omitempty"`
 }
 
 // SignOption configures a call to Header.Sign / Envelope.Sign.
@@ -198,7 +194,6 @@ type signOptions struct {
 	iss      string
 	aud      string
 	sub      string
-	exp      int64
 	attestor string
 	signer   []dsig.SignerOption
 }
@@ -233,14 +228,6 @@ func WithAttestor(v string) SignOption {
 	return func(o *signOptions) { o.attestor = v }
 }
 
-// WithExpiration sets the JWT-standard `exp` claim in the signed
-// payload: the time after which the signature's assertions should no
-// longer be relied upon. Default (no option) leaves it unset — the
-// signature does not expire.
-func WithExpiration(t time.Time) SignOption {
-	return func(o *signOptions) { o.exp = t.UTC().Unix() }
-}
-
 // WithSignerOption forwards a low-level dsig.SignerOption (e.g.
 // dsig.WithJKU) through to the underlying JWS signer.
 func WithSignerOption(opts ...dsig.SignerOption) SignOption {
@@ -262,14 +249,13 @@ func (h *Header) Sign(key *dsig.PrivateKey, opts ...SignOption) (*dsig.Signature
 		opt(so)
 	}
 	p := &SigningPayload{
-		UUID:      h.UUID,
-		Digest:    h.Digest,
-		Iss:       so.iss,
-		Aud:       so.aud,
-		Sub:       so.sub,
-		IssuedAt:  time.Now().UTC().Unix(),
-		ExpiresAt: so.exp,
-		Att:       so.attestor,
+		UUID:     h.UUID,
+		Digest:   h.Digest,
+		Iss:      so.iss,
+		Aud:      so.aud,
+		Sub:      so.sub,
+		IssuedAt: time.Now().UTC().Unix(),
+		Att:      so.attestor,
 	}
 	return dsig.NewSignature(key, p, so.signer...)
 }

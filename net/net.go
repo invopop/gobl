@@ -19,6 +19,7 @@
 //
 //	§3  addresses            Address, ParseAddress
 //	§4  keys                 Client.FetchKey, Client.FlushKeyCache
+//	§4.1 authority keys      KeyTimestampImprint
 //	§5  signatures           (gobl/head)
 //	§5.1 party identities    Client.Who
 //	§5.2 deliveries          Client.VerifyDelivery
@@ -27,7 +28,10 @@
 //	§7  sender policy        WithAuthorities, WithAttestors, WithSandbox
 //	§7.2 sender status       Client.VerifyEndorsement, Endorsement,
 //	                         Client.VerifySender
-//	§7.1 registration        Client.FindAttestations
+//	§7.1 registration        HeaderOnly, Client.VerifyHeaderDelivery,
+//	                         Client.FindAttestations, Countersign,
+//	                         AddCountersignatures
+//	§7.3 other documents     Client.VerifyRecord, Record
 //	§8.2 /who                Client.Who
 //	§8.3 /inbox              Sign, Client.Send
 //	§9  limits               HTTPFetcher, WithKeyCacheTTL
@@ -37,7 +41,7 @@
 // # Sender status and the Endorsement type
 //
 // The specification deliberately has no "endorsement" on the wire. It has
-// countersignatures — a registration countersignature from an authority, a
+// countersignatures — a registration countersignature from an authority, an
 // attestation countersignature from an attestor — and a sender status that a
 // receiver concludes by evaluating them against its own trust lists
 // (§7.2). Status is never transmitted: two receivers with different trust
@@ -105,7 +109,7 @@
 //	ErrTokenExpired     request token failed freshness checks
 //	ErrVerifyFailed     envelope or signature verification failed
 //	ErrNotEndorsed      no trusted authority or attestor countersignature
-//	ErrSignatureExpired a countersignature has expired
+//	ErrSignatureExpired a countersignature is too old to count
 //	ErrPartyMissing     identity envelope has no org.Party
 //	ErrInboxRejected    inbox returned a definitive 4xx
 //

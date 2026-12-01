@@ -6,7 +6,6 @@ import (
 	"errors"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/invopop/gobl"
 	"github.com/invopop/gobl/dsig"
@@ -46,7 +45,6 @@ func buildPartyEnvelope(t *testing.T, subjKey *dsig.PrivateKey, subject Address,
 		opts := []head.SignOption{
 			head.WithIssuer(authority.String()),
 			head.WithSubject(subject.String()),
-			head.WithExpiration(time.Now().Add(30 * 24 * time.Hour)),
 		}
 		if attestor != "" {
 			opts = append(opts, head.WithAttestor(attestor.String()))
@@ -303,7 +301,7 @@ func TestVerifySender(t *testing.T) {
 		buildPartyEnvelope(t, subjKey, subject, authKey, authority, attestor),
 		endorsedEnvelope,
 	))
-	require.NoError(t, endorsedEnvelope.Sign(attestorKey, head.WithExpiration(time.Now().Add(300*24*time.Hour)),
+	require.NoError(t, endorsedEnvelope.Sign(attestorKey,
 		head.WithIssuer(attestor.String()),
 		head.WithSubject(subject.String())))
 	endorsedData, err := json.Marshal(endorsedEnvelope)
@@ -386,7 +384,7 @@ func TestVerifySender(t *testing.T) {
 	t.Run("accepts a sender endorsed by a trusted attestor directly", func(t *testing.T) {
 		env := new(gobl.Envelope)
 		require.NoError(t, json.Unmarshal(buildPartyEnvelope(t, subjKey, subject, nil, "", ""), env))
-		require.NoError(t, env.Sign(attestorKey, head.WithExpiration(time.Now().Add(300*24*time.Hour)),
+		require.NoError(t, env.Sign(attestorKey,
 			head.WithIssuer(attestor.String()),
 			head.WithSubject(subject.String())))
 		data, err := json.Marshal(env)

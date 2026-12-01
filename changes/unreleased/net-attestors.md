@@ -1,33 +1,22 @@
 ## Changed
 
-- `net`: **breaking**: attestor and authority countersignatures count only when their `sub` is the envelope's `from` address, so each address needs its own attestation. One with an `aud` does not count.
-- `net`: **breaking**: attestor countersignatures need an `iat` no later than the present and an `exp` at most a year after it.
-- `net`: **breaking**: a signature with a `sub` does not confirm an envelope's `from` and `to`.
-- `head`: `WithSubject` sets the `sub` claim of a signature, read from `SigningPayload.Sub`.
-- `net`: **breaking**: authority countersignatures need an `iat` no later than the present and an `exp` at most 30 days after it.
-- `net`: **breaking**: `Client.VerifyDelivery` and `Client.Who` need an `iat` no later than the present, and a key that is still valid when the envelope is received.
+- `head`/`net`: **breaking**: verifiers are now attestors, and the `verifier` claim is `att`: `head.WithVerifier` is `head.WithAttestor`, and `Endorsement.Verifier` is `Endorsement.Attestor`.
+- `head`/`net`: **breaking**: countersignatures name the address they vouch for in `sub` (`head.WithSubject`) and have no `aud`. They count only for that address, and never confirm a delivery.
+- `head`: **breaking**: signatures have no `exp`: `WithExpiration` and `SigningPayload.ExpiresAt` are removed. A registration counts for 30 days from its `iat` and an attestation for a year.
+- `net`: **breaking**: `Client.VerifyEndorsement` replaces `Client.VerifyAuthority`. A registration must name an attestor whose attestation is valid; there is no registered-only status, and `ErrNotEndorsed` replaces `ErrUnknownAuthority` and `ErrNotVerified`.
 - `net`: **breaking**: `Client.VerifySender(ctx, env)` takes a delivered envelope and requires a verified sender.
-- `head`/`net`: **breaking**: verifiers are now attestors, and the `verifier` claim is `att`: `head.WithVerifier` is `head.WithAttestor`, `SigningPayload.Verifier` is `SigningPayload.Att`, and `Endorsement.Verifier` is `Endorsement.Attestor`.
-- `net`: **breaking**: `Client.VerifyAuthority` is replaced by `Client.VerifyEndorsement`. Authority countersignatures must name an attestor whose countersignature is valid, and there is no registered-only status; `Endorsement.Verified`, `ErrUnknownAuthority` and `ErrNotVerified` are removed in favour of `ErrNotEndorsed`.
+- `net`: **breaking**: a delivery's key must be valid both at its `iat` and on receipt. A countersignature's key must be valid at its `iat`.
 - `net`: `WithAttestors` sets attestors a client accepts directly, without an authority. There are none by default.
-- `net`: `Client.FindAttestations` reads the valid countersignatures of an attestor, for authorities registering a subject.
-- `net`: **breaking**: `Client.VerifyEndorsement` and `Client.FindAttestations` reject a countersignature whose key's `valid_until` has passed, whatever its `iat`.
-- `net`: only the first four signatures by one issuer are checked against its keys.
-- `net`: countersignatures whose `exp` has passed are skipped before their key is fetched, and do not count towards the four checked per issuer.
-- `net`: `Endorsement.AttestedAt` reports the signing time of the attestor's countersignature.
-- `net`: `Client.FetchKey` rejects a `kid` that is not 1 to 64 characters of `A-Z`, `a-z`, `0-9`, `-` and `_`, without fetching it.
-- `net`: a countersignature with an `att` claim never counts as an attestation.
+- `net`: `HeaderOnly`, `Client.VerifyHeaderDelivery`, `Countersign` and `AddCountersignatures` let an attestor or authority countersign an envelope without receiving its document.
+- `net`: `Client.FindAttestations` reads an attestor's valid countersignatures, for authorities registering a subject.
+- `net`: `Client.VerifyRecord` reads an authority's countersignature on any document as a `Record` of when its subject was registered.
+- `dsig`: `PublicKey.Timestamp` holds a key's `timestamp` member, an RFC 3161 token.
+- `net`: only the first four signatures by one issuer are checked against its keys, and `Client.FetchKey` rejects a malformed `kid` without fetching it.
 
 ## Fixed
 
-- `net`: `HTTPFetcher` dials the addresses it has checked, rather than resolving the host again.
-- `net`: `HTTPFetcher` dial and lookup errors wrap their cause as well as `ErrUnavailable`.
+- `net`: `HTTPFetcher` dials the addresses it has checked, follows no redirects, and refuses every address range that is not globally reachable.
+- `net`: an envelope whose document is missing or does not match its digest is rejected.
+- `net`: an unreachable key is reported as `ErrUnavailable`, over an old or invalid signature.
 - `net`: a delivery with no valid signature reports why the last candidate failed.
-- `net`: `HTTPFetcher` refuses every IANA special-purpose range that is not globally reachable, and the NAT64, 6to4 and Teredo ranges.
-- `net`: `HTTPFetcher` follows no redirects, and reports one as a definitive `ErrFetchFailed`.
-- `net`: `Client.VerifyDelivery`, `Client.Who`, `Client.VerifyEndorsement` and `Client.FindAttestations` reject an envelope with no document, or whose document does not match its digest.
-- `net`: `Client.VerifyEndorsement` and `Client.FindAttestations` report an unreachable attestor key over an expired or invalid attestation.
 - `net`: deliveries signed as a key becomes valid are accepted from a sender whose clock is up to 30 seconds ahead.
-- `net`: one `Client.VerifyEndorsement` call checks at most four signatures per issuer.
-- `net`: `HTTPFetcher` tries each resolved address but the last for 2 seconds before the next.
-- `net`: `Client.VerifyDelivery`, `Client.Who` and `Client.VerifySender` reject a signature confirming `from` and `to` whose `exp` has passed.

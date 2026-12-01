@@ -110,17 +110,15 @@ func (ex *exchange) invoice(from, to Address, keys ...*dsig.PrivateKey) *gobl.En
 // attestation returns the claims of an attestation countersignature.
 func attestation(iss, subject Address) head.SigningPayload {
 	return head.SigningPayload{
-		Iss:       iss.String(),
-		Sub:       subject.String(),
-		IssuedAt:  time.Now().Unix(),
-		ExpiresAt: time.Now().Add(300 * 24 * time.Hour).Unix(),
+		Iss:      iss.String(),
+		Sub:      subject.String(),
+		IssuedAt: time.Now().Unix(),
 	}
 }
 
 // registration returns the claims of a registration countersignature.
 func registration(iss, subject, attestor Address) head.SigningPayload {
 	p := attestation(iss, subject)
-	p.ExpiresAt = time.Now().Add(30 * 24 * time.Hour).Unix()
 	p.Att = attestor.String()
 	return p
 }
@@ -378,37 +376,18 @@ func TestTampering(t *testing.T) {
 			drop(sup(ex), twAuthority)
 		}, direct: twSupplierName},
 
-		// Time: signing times are not in the future, expiries have not
-		// passed, registrations last at most 30 days and attestations
-		// at most a year.
-		{name: "attestation without an expiry", edit: func(ex *exchange) {
+		// Time: signing times are not in the future, registrations count
+		// for 30 days and attestations for a year.
+		{name: "attestation over a year old", edit: func(ex *exchange) {
 			drop(sup(ex), twAttestor)
 			p := attestation(twAttestor, twSupplier)
-			p.ExpiresAt = 0
+			p.IssuedAt = now.Add(-367 * 24 * time.Hour).Unix()
 			ex.add(sup(ex), twAttestorKey, p)
 		}},
-		{name: "attestation lasting more than a year", edit: func(ex *exchange) {
-			drop(sup(ex), twAttestor)
-			p := attestation(twAttestor, twSupplier)
-			p.ExpiresAt = now.Add(367 * 24 * time.Hour).Unix()
-			ex.add(sup(ex), twAttestorKey, p)
-		}},
-		{name: "registration expired", edit: func(ex *exchange) {
+		{name: "registration over 30 days old", edit: func(ex *exchange) {
 			drop(sup(ex), twAuthority)
 			p := registration(twAuthority, twSupplier, twAttestor)
-			p.IssuedAt, p.ExpiresAt = now.Add(-2*time.Hour).Unix(), now.Add(-time.Hour).Unix()
-			ex.add(sup(ex), twAuthorityKey, p)
-		}, direct: twSupplierName},
-		{name: "registration lasting more than 30 days", edit: func(ex *exchange) {
-			drop(sup(ex), twAuthority)
-			p := registration(twAuthority, twSupplier, twAttestor)
-			p.ExpiresAt = now.Add(31 * 24 * time.Hour).Unix()
-			ex.add(sup(ex), twAuthorityKey, p)
-		}, direct: twSupplierName},
-		{name: "registration without an expiry", edit: func(ex *exchange) {
-			drop(sup(ex), twAuthority)
-			p := registration(twAuthority, twSupplier, twAttestor)
-			p.ExpiresAt = 0
+			p.IssuedAt = now.Add(-31 * 24 * time.Hour).Unix()
 			ex.add(sup(ex), twAuthorityKey, p)
 		}, direct: twSupplierName},
 		{name: "registration signed in the future", edit: func(ex *exchange) {
@@ -417,12 +396,6 @@ func TestTampering(t *testing.T) {
 			p.IssuedAt = now.Add(time.Hour).Unix()
 			ex.add(sup(ex), twAuthorityKey, p)
 		}, direct: twSupplierName},
-		{name: "attestation expired", edit: func(ex *exchange) {
-			drop(sup(ex), twAttestor)
-			p := attestation(twAttestor, twSupplier)
-			p.IssuedAt, p.ExpiresAt = now.Add(-2*time.Hour).Unix(), now.Add(-time.Hour).Unix()
-			ex.add(sup(ex), twAttestorKey, p)
-		}},
 		{name: "attestation signed in the future", edit: func(ex *exchange) {
 			drop(sup(ex), twAttestor)
 			p := attestation(twAttestor, twSupplier)
@@ -465,7 +438,6 @@ func TestTampering(t *testing.T) {
 		"aud":  twMallory.String(),
 		"sub":  twMallory.String(),
 		"iat":  now.Add(-time.Minute).Unix(),
-		"exp":  now.Add(10 * 24 * time.Hour).Unix(),
 		"att":  twMallory.String(),
 		"uuid": uuid.V7().String(),
 		"dig":  map[string]any{"alg": "sha256", "val": strings.Repeat("0", 64)},

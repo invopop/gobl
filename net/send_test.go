@@ -61,14 +61,12 @@ func TestSign(t *testing.T) {
 		party := &org.Party{Name: "Test"}
 		env, err := gobl.Envelop(party)
 		require.NoError(t, err)
-		exp := time.Now().Add(time.Hour).Truncate(time.Second)
 		require.NoError(t, Sign(env, key, "authority.example.com", "subject.example.com",
-			head.WithExpiration(exp), head.WithAttestor("attest.example.com")))
+			head.WithAttestor("attest.example.com")))
 		p, err := head.SignedPayload(env.Signatures[0])
 		require.NoError(t, err)
 		assert.Equal(t, "authority.example.com", p.Iss)
 		assert.Equal(t, "subject.example.com", p.Aud)
-		assert.Equal(t, exp.Unix(), p.ExpiresAt)
 		assert.Equal(t, "attest.example.com", p.Att)
 	})
 

@@ -28,13 +28,13 @@ var SandboxAuthorities = []Address{
 // Legitimate envelopes carry a handful of signatures.
 const maxEnvelopeSignatures = 32
 
-// maxRegistrationLifetime bounds how long after its iat an authority
-// countersignature's exp may fall.
-const maxRegistrationLifetime = 30 * 24 * time.Hour
+// registrationAge is how long after its iat an authority countersignature
+// counts as a registration.
+const registrationAge = 30 * 24 * time.Hour
 
-// maxAttestationLifetime bounds how long after its iat an attestor
-// countersignature's exp may fall: one year.
-const maxAttestationLifetime = 366 * 24 * time.Hour
+// attestationAge is how long after its iat an attestor countersignature
+// counts: one year.
+const attestationAge = 366 * 24 * time.Hour
 
 // RegisterAuthority appends addr to the default authority list.
 func RegisterAuthority(addr Address) {
@@ -61,8 +61,8 @@ type Endorsement struct {
 	// subject's identity (KYC/KYB).
 	Attestor Address
 	// AttestedAt is the signing time of the attestor's countersignature,
-	// the most recent when there are several. An attestation lasts up
-	// to a year; a receiver may require a more recent one.
+	// the most recent when there are several. An attestation counts for
+	// a year; a receiver may require a more recent one.
 	AttestedAt time.Time
 }
 
@@ -72,19 +72,18 @@ type Endorsement struct {
 // the subject must confirm its from and to.
 //
 // It first looks for a countersignature from a trusted authority, naming
-// the subject as its sub, with an iat no later than now, an exp that has not
-// passed and is at most 30 days after it, and an attestor, other than the
-// authority, whose own countersignature for the subject is valid: an iat
-// no later than now, and an exp that has not passed and is at most a year
-// after it. Failing that, it accepts such a countersignature from a
-// attestor on the client's own trust list (WithAttestors).
+// the subject as its sub, with an iat no later than now and no more than 30
+// days ago, and an attestor, other than the authority, whose own
+// countersignature for the subject is valid: an iat no later than now and
+// no more than a year ago. Failing that, it accepts such a countersignature
+// from an attestor on the client's own trust list (WithAttestors).
 //
-// Each countersignature's key must still be valid: one whose valid_until
-// has passed counts for nothing, whatever the iat signed with it.
+// Each countersignature's iat must be within its key's validity period.
+// The key need not still be valid.
 //
 // It returns ErrNotEndorsed when no trusted candidate exists,
-// ErrSignatureExpired for expired evidence, ErrUnavailable for transient
-// key lookup failures, or ErrVerifyFailed when candidates fail
+// ErrSignatureExpired for evidence too old to count, ErrUnavailable for
+// transient key lookup failures, or ErrVerifyFailed when candidates fail
 // verification.
 func (c *Client) VerifyEndorsement(ctx context.Context, env *gobl.Envelope) (*Endorsement, error) {
 	// A malformed envelope may carry signatures without a header;
@@ -138,7 +137,7 @@ type endorsementCheck struct {
 }
 
 type foundAttestations struct {
-	ps  []*head.SigningPayload
+	ps  []foundAttestation
 	err error
 }
 
@@ -165,7 +164,7 @@ func (s *endorsementCheck) confirmed(ctx context.Context) error {
 
 // attestations returns the valid attestations by attestor for the
 // subject, checking them once per call.
-func (s *endorsementCheck) attestations(ctx context.Context, attestor Address) ([]*head.SigningPayload, error) {
+func (s *endorsementCheck) attestations(ctx context.Context, attestor Address) ([]foundAttestation, error) {
 	if f, ok := s.found[attestor]; ok {
 		return f.ps, f.err
 	}
@@ -194,8 +193,8 @@ func (s *endorsementCheck) authorityEndorsement(ctx context.Context) *Endorsemen
 		if p.Aud != "" {
 			continue // a countersignature has no audience
 		}
-		if expired(p.ExpiresAt) {
-			errs.add(errExpired(p.ExpiresAt))
+		if err := checkAge(p, registrationAge); err != nil {
+			errs.add(err)
 			continue
 		}
 		if !s.budget.spend(issuer) {
@@ -210,12 +209,7 @@ func (s *endorsementCheck) authorityEndorsement(ctx context.Context) *Endorsemen
 			errs.add(err)
 			continue
 		}
-		if err := stillValid(pub); err != nil {
-			errs.add(err)
-			continue
-		}
-		// Claims are only trusted after the signature verifies.
-		if err := checkRegistration(p); err != nil {
+		if err := checkIssued(p); err != nil {
 			errs.add(err)
 			continue
 		}
@@ -261,7 +255,7 @@ func (s *endorsementCheck) directEndorsement(ctx context.Context) *Endorsement {
 }
 
 // candidateErrs keeps the most telling reason trusted candidates failed:
-// a transient failure, then expired evidence, then any other.
+// a transient failure, then evidence too old to count, then any other.
 type candidateErrs struct {
 	unavailable, expired, other error
 }
@@ -307,25 +301,6 @@ func canonical(addrs []Address) map[Address]bool {
 	return set
 }
 
-// checkRegistration checks the claims of an authority countersignature:
-// an iat no later than now, an exp at most 30 days after it that has not
-// passed (per RFC 7519, now must be strictly before it).
-func checkRegistration(p *head.SigningPayload) error {
-	if err := checkIssued(p); err != nil {
-		return err
-	}
-	if p.ExpiresAt == 0 {
-		return fmt.Errorf("%w: signature by %q has no exp", ErrVerifyFailed, p.Iss)
-	}
-	if time.Unix(p.ExpiresAt, 0).Sub(time.Unix(p.IssuedAt, 0)) > maxRegistrationLifetime {
-		return fmt.Errorf("%w: signature by %q has an exp more than 30 days after its iat", ErrVerifyFailed, p.Iss)
-	}
-	if expired(p.ExpiresAt) {
-		return errExpired(p.ExpiresAt)
-	}
-	return nil
-}
-
 // confirmAttestor returns the attestor an authority countersignature
 // names, after checking that it is a valid address, distinct from the
 // authority, whose own countersignature for subject is valid, and the
@@ -359,17 +334,19 @@ func (s *endorsementCheck) confirmAttestor(ctx context.Context, authority Addres
 type Attestation struct {
 	// Attestor is the countersignature's issuer.
 	Attestor Address
-	// IssuedAt and ExpiresAt are its iat and exp.
-	IssuedAt  time.Time
-	ExpiresAt time.Time
+	// IssuedAt is its iat.
+	IssuedAt time.Time
+	// Current reports whether the attestor's key is valid now. An
+	// authority requires this the first time it sees an attestation.
+	Current bool
 }
 
 // FindAttestations returns the valid countersignatures by attestor for
 // subject: each naming subject as its sub, with an iat no later than now
-// (allowing clock skew), and an exp that has not passed and is at most a
-// year after it. An authority sets its own exp no later than theirs. It
-// returns an error when there are none, or when the envelope's document
-// does not match its digest.
+// (allowing clock skew) and no more than a year ago, within its key's
+// validity period. It returns an error when there are none, or when the
+// envelope has a document that does not match its digest. An envelope
+// without a document is accepted: the signatures cover its header.
 func (c *Client) FindAttestations(ctx context.Context, env *gobl.Envelope, attestor, subject Address) ([]*Attestation, error) {
 	if env == nil || env.Head == nil || !env.Signed() {
 		return nil, fmt.Errorf("%w: envelope is not signed", ErrVerifyFailed)
@@ -378,8 +355,10 @@ func (c *Client) FindAttestations(ctx context.Context, env *gobl.Envelope, attes
 		return nil, fmt.Errorf("%w: envelope carries %d signatures (max %d)",
 			ErrVerifyFailed, len(env.Signatures), maxEnvelopeSignatures)
 	}
-	if err := checkDigest(env); err != nil {
-		return nil, err
+	if hasDocument(env) {
+		if err := checkDigest(env); err != nil {
+			return nil, err
+		}
 	}
 	attestor, err := ParseAddress(string(attestor))
 	if err != nil {
@@ -389,35 +368,41 @@ func (c *Client) FindAttestations(ctx context.Context, env *gobl.Envelope, attes
 	if err != nil {
 		return nil, err
 	}
-	ps, err := c.attestationsBy(ctx, env, attestor, subject, make(issuerBudget))
+	fs, err := c.attestationsBy(ctx, env, attestor, subject, make(issuerBudget))
 	if err != nil {
 		return nil, err
 	}
-	if len(ps) == 0 {
+	if len(fs) == 0 {
 		return nil, noAttestation(attestor, subject)
 	}
-	vs := make([]*Attestation, len(ps))
-	for i, p := range ps {
+	vs := make([]*Attestation, len(fs))
+	for i, f := range fs {
 		vs[i] = &Attestation{
-			Attestor:  attestor,
-			IssuedAt:  issuedAt(p),
-			ExpiresAt: time.Unix(p.ExpiresAt, 0).UTC(),
+			Attestor: attestor,
+			IssuedAt: issuedAt(f.p),
+			Current:  f.current,
 		}
 	}
 	return vs, nil
 }
 
+// foundAttestation is a valid attestation's payload, and whether its key
+// is valid now.
+type foundAttestation struct {
+	p       *head.SigningPayload
+	current bool
+}
+
 // attestationsBy returns the payloads of the valid attestation
 // countersignatures by addr for subject, those naming it as their sub
 // without an attestor claim,
-// each with an iat no later than now (allowing clock skew), and an exp
-// that has not passed and is at most a year after it. Each signature
-// checked against a key spends budget for addr; an expired one is skipped
-// first.
-// The error is set only when there are candidates and none is valid,
-// and reports a transient failure over expired evidence over any other.
-func (c *Client) attestationsBy(ctx context.Context, env *gobl.Envelope, addr, subject Address, budget issuerBudget) ([]*head.SigningPayload, error) {
-	var valid []*head.SigningPayload
+// each with an iat no later than now (allowing clock skew) and no more
+// than a year ago. Each signature checked against a key spends budget for
+// addr; one too old to count is skipped first.
+// The error is set only when there are candidates and none is valid, and
+// reports a transient failure over evidence too old over any other.
+func (c *Client) attestationsBy(ctx context.Context, env *gobl.Envelope, addr, subject Address, budget issuerBudget) ([]foundAttestation, error) {
+	var valid []foundAttestation
 	var errs candidateErrs
 	for _, sig := range env.Signatures {
 		p, err := head.SignedPayload(sig)
@@ -437,8 +422,8 @@ func (c *Client) attestationsBy(ctx context.Context, env *gobl.Envelope, addr, s
 		if p.Att != "" {
 			continue // a registration, not an attestation
 		}
-		if expired(p.ExpiresAt) {
-			errs.add(errExpired(p.ExpiresAt))
+		if err := checkAge(p, attestationAge); err != nil {
+			errs.add(err)
 			continue
 		}
 		if !budget.spend(issuer) {
@@ -453,23 +438,11 @@ func (c *Client) attestationsBy(ctx context.Context, env *gobl.Envelope, addr, s
 			errs.add(err)
 			continue
 		}
-		if err := stillValid(pub); err != nil {
-			errs.add(err)
-			continue
-		}
 		if err := checkIssued(p); err != nil {
 			errs.add(err)
 			continue
 		}
-		if p.ExpiresAt == 0 {
-			errs.add(fmt.Errorf("%w: signature by %q has no exp", ErrVerifyFailed, addr))
-			continue
-		}
-		if time.Unix(p.ExpiresAt, 0).Sub(time.Unix(p.IssuedAt, 0)) > maxAttestationLifetime {
-			errs.add(fmt.Errorf("%w: signature by %q has an exp more than a year after its iat", ErrVerifyFailed, addr))
-			continue
-		}
-		valid = append(valid, p)
+		valid = append(valid, foundAttestation{p: p, current: stillValid(pub) == nil})
 	}
 	if len(valid) > 0 {
 		return valid, nil
@@ -486,16 +459,14 @@ func noAttestation(attestor, subject Address) error {
 	return fmt.Errorf("%w: no signature from %q for %q", ErrVerifyFailed, attestor, subject)
 }
 
-// expired reports whether a signed exp claim (zero when absent) has
-// passed.
-func expired(exp int64) bool {
-	return exp != 0 && time.Now().UTC().Unix() >= exp
-}
-
-// errExpired reports that a signed exp claim has passed.
-func errExpired(exp int64) error {
-	return fmt.Errorf("%w: exp %s has passed", ErrSignatureExpired,
-		time.Unix(exp, 0).UTC().Format(time.RFC3339))
+// checkAge fails when a countersignature's iat is more than limit ago: it
+// no longer counts.
+func checkAge(p *head.SigningPayload, limit time.Duration) error {
+	if p.IssuedAt != 0 && time.Since(issuedAt(p)) > limit {
+		return fmt.Errorf("%w: signature by %q was made at %s", ErrSignatureExpired,
+			p.Iss, issuedAt(p).Format(time.RFC3339))
+	}
+	return nil
 }
 
 // issuedAt returns a signature's iat as a time.
@@ -503,11 +474,11 @@ func issuedAt(p *head.SigningPayload) time.Time {
 	return time.Unix(p.IssuedAt, 0).UTC()
 }
 
-// latestIssued returns the most recent iat of ps, which is not empty.
-func latestIssued(ps []*head.SigningPayload) time.Time {
-	at := issuedAt(ps[0])
-	for _, p := range ps[1:] {
-		if t := issuedAt(p); t.After(at) {
+// latestIssued returns the most recent iat of fs, which is not empty.
+func latestIssued(fs []foundAttestation) time.Time {
+	at := issuedAt(fs[0].p)
+	for _, f := range fs[1:] {
+		if t := issuedAt(f.p); t.After(at) {
 			at = t
 		}
 	}

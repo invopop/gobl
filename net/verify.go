@@ -48,8 +48,8 @@ func routingAddress(field string, uri cbc.URI) (Address, error) {
 // document must match its digest, its header's from and to fields must
 // hold gobl: addresses, to must be self, and a valid signature must carry
 // from as its iss and to as its aud, with no sub, an iat no later than now,
-// no exp that has passed, and a key that is still valid. The from address
-// is then the sender.
+// and a key whose validity period includes both the iat and now. The from
+// address is then the sender.
 func (c *Client) VerifyDelivery(ctx context.Context, env *gobl.Envelope, self Address) error {
 	if env == nil || env.Head == nil || !env.Signed() {
 		return fmt.Errorf("%w: envelope is not signed", ErrVerifyFailed)
@@ -57,6 +57,30 @@ func (c *Client) VerifyDelivery(ctx context.Context, env *gobl.Envelope, self Ad
 	if err := checkDigest(env); err != nil {
 		return err
 	}
+	return c.verifyDelivery(ctx, env, self)
+}
+
+// VerifyHeaderDelivery is VerifyDelivery for an envelope that may have no
+// document (README.md §8.3): its signatures cover the header, and a
+// document, when present, must match the digest. It is for an authority
+// asked to countersign, and for a participant receiving countersignatures
+// for an envelope it holds, which it adds with AddCountersignatures.
+func (c *Client) VerifyHeaderDelivery(ctx context.Context, env *gobl.Envelope, self Address) error {
+	if env == nil || env.Head == nil || !env.Signed() {
+		return fmt.Errorf("%w: envelope is not signed", ErrVerifyFailed)
+	}
+	if env.Head.Digest == nil {
+		return fmt.Errorf("%w: envelope has no digest", ErrVerifyFailed)
+	}
+	if hasDocument(env) {
+		if err := checkDigest(env); err != nil {
+			return err
+		}
+	}
+	return c.verifyDelivery(ctx, env, self)
+}
+
+func (c *Client) verifyDelivery(ctx context.Context, env *gobl.Envelope, self Address) error {
 	want, err := ParseAddress(string(self))
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrVerifyFailed, err)
@@ -73,8 +97,7 @@ func (c *Client) VerifyDelivery(ctx context.Context, env *gobl.Envelope, self Ad
 
 // confirmed fails unless env carries a valid signature by from with to as
 // its audience, no sub (a countersignature confirms nothing), an iat no
-// later than now, no exp that has passed, and a
-// key that is still valid.
+// later than now, and a key valid both at the iat and now.
 func (c *Client) confirmed(ctx context.Context, env *gobl.Envelope, from, to Address) error {
 	if len(env.Signatures) > maxEnvelopeSignatures {
 		return fmt.Errorf("%w: envelope carries %d signatures (max %d)",
@@ -100,11 +123,6 @@ func (c *Client) confirmed(ctx context.Context, env *gobl.Envelope, from, to Add
 			reason = err
 			continue
 		}
-		if expired(p.ExpiresAt) {
-			reason = fmt.Errorf("%w: exp %s has passed", ErrSignatureExpired,
-				time.Unix(p.ExpiresAt, 0).UTC().Format(time.RFC3339))
-			continue
-		}
 		if candidates++; candidates > maxIssuerCandidates {
 			break
 		}
@@ -121,8 +139,8 @@ func (c *Client) confirmed(ctx context.Context, env *gobl.Envelope, from, to Add
 			reason = err
 			continue
 		}
-		// The signature's iat is within the key's validity; the key must
-		// also not have been retired since.
+		// The signature's iat is within the key's validity; a delivery's
+		// key must also be valid on receipt.
 		if err := stillValid(pub); err != nil {
 			reason = err
 			continue
@@ -138,7 +156,7 @@ func (c *Client) confirmed(ctx context.Context, env *gobl.Envelope, from, to Add
 	return fmt.Errorf("%w: no valid signature from %q to %q", ErrVerifyFailed, from, to)
 }
 
-// stillValid fails when pub's valid_until has passed: a signature counts
+// stillValid fails when pub's valid_until has passed: a delivery counts
 // only while its key can be trusted, whatever its iat says.
 func stillValid(pub *dsig.PublicKey) error {
 	if pub.ValidUntil != nil && time.Now().After(pub.ValidUntil.Time) {
@@ -151,6 +169,11 @@ func stillValid(pub *dsig.PublicKey) error {
 // issuer are checked against its keys: each can cost a key fetch from
 // that issuer.
 const maxIssuerCandidates = 4
+
+// hasDocument reports whether env carries a document.
+func hasDocument(env *gobl.Envelope) bool {
+	return env.Document != nil && !env.Document.IsEmpty()
+}
 
 // checkDigest fails unless env has a document matching the digest in
 // its header, which is what signatures cover.

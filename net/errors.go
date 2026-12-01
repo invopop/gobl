@@ -36,8 +36,8 @@ var (
 	// ErrNotEndorsed is returned when a party envelope carries no
 	// countersignature from a trusted authority or attestor.
 	ErrNotEndorsed = errors.New("net: no trusted authority or attestor endorses the party")
-	// ErrSignatureExpired is returned when a countersignature verifies
-	// but its exp claim is in the past.
+	// ErrSignatureExpired is returned when a countersignature is too old
+	// to count: a registration after 30 days, an attestation after a year.
 	ErrSignatureExpired = errors.New("net: signature expired")
 	// ErrPartyMissing is returned when an identity envelope has no org.Party.
 	ErrPartyMissing = errors.New("net: /who response did not contain a party document")

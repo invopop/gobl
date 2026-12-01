@@ -86,14 +86,20 @@ func (m *mapFetcher) Post(_ context.Context, _ string, _ []byte) error {
 // address's key endpoint serves it under its kid.
 var testSubjectKey = dsig.NewES256Key()
 
-// regExp returns the exp an authority countersignature needs.
-func regExp() head.SignOption {
-	return head.WithExpiration(time.Now().Add(30 * 24 * time.Hour))
-}
-
-// attExp returns the exp an attestor countersignature needs.
-func attExp() head.SignOption {
-	return head.WithExpiration(time.Now().Add(300 * 24 * time.Hour))
+// countersignAt adds a countersignature by iss for sub to env, made at the
+// given time. An authority names att; an attestor leaves it empty.
+func countersignAt(t *testing.T, env *gobl.Envelope, key *dsig.PrivateKey, at time.Time, iss, sub, att Address) {
+	t.Helper()
+	sig, err := dsig.NewSignature(key, &head.SigningPayload{
+		UUID:     env.Head.UUID,
+		Digest:   env.Head.Digest,
+		Iss:      iss.String(),
+		Sub:      sub.String(),
+		Att:      att.String(),
+		IssuedAt: at.Unix(),
+	})
+	require.NoError(t, err)
+	env.Signatures = append(env.Signatures, sig)
 }
 
 // testAttestor countersigns subjects in authority tests; any address's
@@ -112,7 +118,7 @@ func regAttestor() head.SignOption {
 // testSubjectKey.
 func addAttestation(t *testing.T, env *gobl.Envelope, subject Address) {
 	t.Helper()
-	require.NoError(t, env.Sign(testAttestorKey, attExp(),
+	require.NoError(t, env.Sign(testAttestorKey,
 		head.WithIssuer(testAttestor.String()),
 		head.WithSubject(subject.String())))
 }
@@ -151,7 +157,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		signPair(t, env)
 		// Subject's self-signature (not an authority) + authority countersignature.
 		require.NoError(t, env.Sign(subjKey, head.WithIssuer(subjectAddr.String())))
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithIssuer(authorityAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 
@@ -173,7 +179,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		require.NoError(t, err)
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
-		require.NoError(t, env.Sign(authKey, regExp(), regAttestor(),
+		require.NoError(t, env.Sign(authKey, regAttestor(),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		addAttestation(t, env, subjectAddr)
@@ -200,11 +206,11 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
 		require.NoError(t, env.Sign(subjKey, head.WithIssuer(subjectAddr.String())))
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithIssuer(authorityAddr.String()),
 			head.WithSubject(subjectAddr.String()),
 			head.WithAttestor(attestorAddr.String())))
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 
@@ -229,7 +235,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor(authorityAddr.String())))
@@ -253,7 +259,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor("attest.example.net")))
@@ -269,7 +275,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		assert.Contains(t, err.Error(), "no signature from")
 	})
 
-	t.Run("rejects when the attestor signature is expired", func(t *testing.T) {
+	t.Run("rejects when the attestor signature is over a year old", func(t *testing.T) {
 		attestorAddr := Address("attest.example.net")
 		attKey := dsig.NewES256Key()
 		msg := &note.Message{Content: "party doc"}
@@ -279,13 +285,11 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor(attestorAddr.String())))
-		require.NoError(t, env.Sign(attKey, head.WithSubject(subjectAddr.String()),
-			head.WithIssuer(attestorAddr.String()),
-			head.WithExpiration(time.Now().Add(-time.Hour))))
+		countersignAt(t, env, attKey, time.Now().Add(-367*24*time.Hour), attestorAddr, subjectAddr, "")
 
 		c := NewClient(
 			WithAuthorities(authorityAddr),
@@ -310,11 +314,11 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor(attestorAddr.String())))
-		require.NoError(t, env.Sign(attKey, attExp(), head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
+		require.NoError(t, env.Sign(attKey, head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
 
 		other := dsig.NewES256Key()
 		c := NewClient(
@@ -336,7 +340,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor("https://attest.example.net")))
@@ -352,7 +356,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		assert.Contains(t, err.Error(), "invalid attestor")
 	})
 
-	t.Run("rejects an expired countersignature", func(t *testing.T) {
+	t.Run("rejects a registration over 30 days old", func(t *testing.T) {
 		msg := &note.Message{Content: "party doc"}
 		msg.SetUUID(uuid.V7())
 		env, err := gobl.Envelop(msg)
@@ -360,10 +364,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey,
-			head.WithSubject(subjectAddr.String()),
-			head.WithIssuer(authorityAddr.String()),
-			head.WithExpiration(time.Now().Add(-time.Hour))))
+		countersignAt(t, env, authKey, time.Now().Add(-31*24*time.Hour), authorityAddr, subjectAddr, "")
 
 		c := NewClient(
 			WithAuthorities(authorityAddr),
@@ -386,7 +387,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(), regAttestor(),
+		require.NoError(t, env.Sign(authKey, regAttestor(),
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer("KYC.Example.COM.")))
 		addAttestation(t, env, subjectAddr)
@@ -401,34 +402,8 @@ func TestVerifyEndorsement(t *testing.T) {
 		assert.NoError(t, err)
 	})
 
-	t.Run("rejects a pre-epoch expiry", func(t *testing.T) {
-		// A negative exp is a valid NumericDate before 1970 and must be
-		// enforced, not treated as an absent claim.
-		msg := &note.Message{Content: "party doc"}
-		msg.SetUUID(uuid.V7())
-		env, err := gobl.Envelop(msg)
-		require.NoError(t, err)
-		env.Head.From = subjectAddr.URI()
-		env.Head.To = testRequester.URI()
-		signPair(t, env)
-		require.NoError(t, env.Sign(authKey,
-			head.WithSubject(subjectAddr.String()),
-			head.WithIssuer(authorityAddr.String()),
-			head.WithExpiration(time.Unix(-1000, 0))))
-
-		c := NewClient(
-			WithAuthorities(authorityAddr),
-			WithFetcher(&mapFetcher{data: map[string][]byte{
-				authorityAddr.KeyURL(authKey.ID()): jwkOf(authKey),
-			}}),
-		)
-		_, err = c.VerifyEndorsement(ctx, env)
-		require.Error(t, err)
-		assert.True(t, errors.Is(err, ErrSignatureExpired))
-	})
-
-	t.Run("expiry outlives later candidate failures", func(t *testing.T) {
-		// An expired countersignature followed by a candidate whose key
+	t.Run("age outlives later candidate failures", func(t *testing.T) {
+		// A registration too old to count followed by a candidate whose key
 		// cannot be fetched must still surface ErrSignatureExpired, not
 		// the generic ErrVerifyFailed from the later failure.
 		otherAuth := Address("auth.example.org")
@@ -440,11 +415,8 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey,
-			head.WithSubject(subjectAddr.String()),
-			head.WithIssuer(authorityAddr.String()),
-			head.WithExpiration(time.Now().Add(-time.Hour))))
-		require.NoError(t, env.Sign(otherKey, regExp(),
+		countersignAt(t, env, authKey, time.Now().Add(-31*24*time.Hour), authorityAddr, subjectAddr, "")
+		require.NoError(t, env.Sign(otherKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(otherAuth.String())))
 
 		c := NewClient(
@@ -459,7 +431,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		assert.True(t, errors.Is(err, ErrSignatureExpired))
 	})
 
-	t.Run("accepts a countersignature within its exp window", func(t *testing.T) {
+	t.Run("accepts a registration 20 days old", func(t *testing.T) {
 		msg := &note.Message{Content: "party doc"}
 		msg.SetUUID(uuid.V7())
 		env, err := gobl.Envelop(msg)
@@ -467,10 +439,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regAttestor(),
-			head.WithSubject(subjectAddr.String()),
-			head.WithIssuer(authorityAddr.String()),
-			head.WithExpiration(time.Now().Add(20*24*time.Hour))))
+		countersignAt(t, env, authKey, time.Now().Add(-20*24*time.Hour), authorityAddr, subjectAddr, testAttestor)
 		addAttestation(t, env, subjectAddr)
 
 		c := NewClient(
@@ -511,7 +480,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(), regAttestor(),
+		require.NoError(t, env.Sign(authKey, regAttestor(),
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String())))
 		addAttestation(t, env, subjectAddr)
@@ -539,7 +508,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer("localhost")))
 
 		c := NewClient(WithAuthorities(authorityAddr))
@@ -558,7 +527,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(authorityAddr.String())))
 		env.Head.Digest = dsig.NewSHA256Digest([]byte("tampered"))
 
@@ -583,7 +552,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(authorityAddr.String())))
 		env.Head = nil
 
@@ -624,7 +593,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(authorityAddr.String())))
 
 		c := NewClient() // empty authorities
@@ -643,7 +612,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(lookupKey, regExp(), regAttestor(),
+		require.NoError(t, env.Sign(lookupKey, regAttestor(),
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(lookup.String())))
 		addAttestation(t, env, subjectAddr)
 
@@ -666,7 +635,7 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(authorityAddr.String())))
 
 		other := dsig.NewES256Key()
@@ -727,11 +696,11 @@ func TestVerifySignatureByEdgeCases(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor(attestorAddr.String())))
-		require.NoError(t, env.Sign(attKey, attExp(), head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
+		require.NoError(t, env.Sign(attKey, head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
 		bad, err := dsig.NewSignature(attKey, "not-an-object")
 		require.NoError(t, err)
 		env.Signatures = append(env.Signatures, bad)
@@ -762,13 +731,13 @@ func TestVerifySignatureByEdgeCases(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(authorityAddr.String())))
-		require.NoError(t, env.Sign(secondKey, regExp(),
+		require.NoError(t, env.Sign(secondKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(secondAddr.String()),
 			head.WithAttestor(attestorAddr.String())))
-		require.NoError(t, env.Sign(attestorKey, attExp(), head.WithSubject(subjectAddr.String()),
+		require.NoError(t, env.Sign(attestorKey, head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(attestorAddr.String())))
 
 		c := NewClient(
@@ -819,7 +788,7 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 		return env
 	}
 	register := func(t *testing.T, env *gobl.Envelope, aud Address) {
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithIssuer(authorityAddr.String()),
 			head.WithSubject(aud.String()),
 			head.WithAttestor(attestorAddr.String())))
@@ -842,7 +811,7 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 
 	t.Run("ignores a registration without an audience", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(authKey, regExp(), head.WithIssuer(authorityAddr.String())))
+		require.NoError(t, env.Sign(authKey, head.WithIssuer(authorityAddr.String())))
 		_, err := client().VerifyEndorsement(ctx, env)
 		assert.ErrorIs(t, err, ErrNotEndorsed)
 	})
@@ -851,7 +820,7 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 		// A copied envelope registered at another address does not
 		// keep the attestation, so the registration fails.
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		register(t, env, subjectAddr)
@@ -869,7 +838,7 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 	t.Run("each address needs its own attestation", func(t *testing.T) {
 		env := newEnv(t)
 		for _, addr := range []Address{subjectAddr, "second.example"} {
-			require.NoError(t, env.Sign(attKey, attExp(),
+			require.NoError(t, env.Sign(attKey,
 				head.WithIssuer(attestorAddr.String()),
 				head.WithSubject(addr.String())))
 			register(t, env, addr)
@@ -882,31 +851,17 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 		}
 	})
 
-	t.Run("attestor signature without an exp is rejected", func(t *testing.T) {
+	t.Run("attestor signature over a year old is rejected", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey,
-			head.WithIssuer(attestorAddr.String()),
-			head.WithSubject(subjectAddr.String())))
+		countersignAt(t, env, attKey, time.Now().Add(-367*24*time.Hour), attestorAddr, subjectAddr, "")
 		register(t, env, subjectAddr)
 		_, err := client().VerifyEndorsement(ctx, env)
-		require.ErrorIs(t, err, ErrVerifyFailed)
-	})
-
-	t.Run("attestor signature lasting more than a year is rejected", func(t *testing.T) {
-		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey,
-			head.WithExpiration(time.Now().Add(367*24*time.Hour)),
-			head.WithIssuer(attestorAddr.String()),
-			head.WithSubject(subjectAddr.String())))
-		register(t, env, subjectAddr)
-		_, err := client().VerifyEndorsement(ctx, env)
-		require.ErrorIs(t, err, ErrVerifyFailed)
-		assert.Contains(t, err.Error(), "more than a year")
+		require.ErrorIs(t, err, ErrSignatureExpired)
 	})
 
 	t.Run("attestor signature without a subject is rejected", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(), head.WithIssuer(attestorAddr.String())))
+		require.NoError(t, env.Sign(attKey, head.WithIssuer(attestorAddr.String())))
 		register(t, env, subjectAddr)
 		_, err := client().VerifyEndorsement(ctx, env)
 		require.ErrorIs(t, err, ErrVerifyFailed)
@@ -915,11 +870,10 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 	t.Run("registration without iat is rejected", func(t *testing.T) {
 		env := newEnv(t)
 		sig, err := dsig.NewSignature(authKey, &head.SigningPayload{
-			UUID:      env.Head.UUID,
-			Digest:    env.Head.Digest,
-			Iss:       authorityAddr.String(),
-			Sub:       subjectAddr.String(),
-			ExpiresAt: time.Now().Add(time.Hour).Unix(),
+			UUID:   env.Head.UUID,
+			Digest: env.Head.Digest,
+			Iss:    authorityAddr.String(),
+			Sub:    subjectAddr.String(),
 		})
 		require.NoError(t, err)
 		env.Signatures = append(env.Signatures, sig)
@@ -928,93 +882,59 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 		assert.Contains(t, err.Error(), "no iat")
 	})
 
-	t.Run("registration without exp is rejected", func(t *testing.T) {
+	t.Run("registration over 30 days old is rejected", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(authKey,
-			head.WithIssuer(authorityAddr.String()),
-			head.WithSubject(subjectAddr.String())))
+		countersignAt(t, env, authKey, time.Now().Add(-31*24*time.Hour), authorityAddr, subjectAddr, attestorAddr)
 		_, err := client().VerifyEndorsement(ctx, env)
-		require.ErrorIs(t, err, ErrVerifyFailed)
-		assert.Contains(t, err.Error(), "no exp")
+		require.ErrorIs(t, err, ErrSignatureExpired)
 	})
 
-	t.Run("registration lasting more than 30 days is rejected", func(t *testing.T) {
-		env := newEnv(t)
-		require.NoError(t, env.Sign(authKey,
-			head.WithIssuer(authorityAddr.String()),
-			head.WithSubject(subjectAddr.String()),
-			head.WithExpiration(time.Now().Add(31*24*time.Hour))))
-		_, err := client().VerifyEndorsement(ctx, env)
-		require.ErrorIs(t, err, ErrVerifyFailed)
-		assert.Contains(t, err.Error(), "more than 30 days")
-	})
+	t.Run("a countersignature counts by its key's period, not by now", func(t *testing.T) {
+		ended := cal.TimestampOf(time.Now().Add(-time.Hour))
+		keys := func(auth, att []byte) *Client {
+			return NewClient(
+				WithAuthorities(authorityAddr),
+				WithFetcher(&mapFetcher{data: map[string][]byte{
+					authorityAddr.KeyURL(authKey.ID()): auth,
+					attestorAddr.KeyURL(attKey.ID()):   att,
+				}}),
+			)
+		}
+		authEnded := keys(publishedJWK(t, authKey, nil, &ended), jwkOf(attKey))
+		attEnded := keys(jwkOf(authKey), publishedJWK(t, attKey, nil, &ended))
 
-	t.Run("a registration is rejected once the authority's key has ended", func(t *testing.T) {
-		// Signed inside the key's period, but the key has ended since.
+		// Signed before the keys ended: still counts.
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		before := time.Now().Add(-2 * time.Hour)
+		countersignAt(t, env, attKey, before, attestorAddr, subjectAddr, "")
+		countersignAt(t, env, authKey, before, authorityAddr, subjectAddr, attestorAddr)
+		_, err := authEnded.VerifyEndorsement(ctx, env)
+		require.NoError(t, err)
+		_, err = attEnded.VerifyEndorsement(ctx, env)
+		require.NoError(t, err)
+		vs, err := attEnded.FindAttestations(ctx, env, attestorAddr, subjectAddr)
+		require.NoError(t, err)
+		require.Len(t, vs, 1)
+		assert.False(t, vs[0].Current)
+
+		// Signed after: does not.
+		env = newEnv(t)
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		register(t, env, subjectAddr)
-		until := cal.TimestampOf(time.Now().Add(time.Second))
-		c := NewClient(
-			WithAuthorities(authorityAddr),
-			WithFetcher(&mapFetcher{data: map[string][]byte{
-				authorityAddr.KeyURL(authKey.ID()): publishedJWK(t, authKey, nil, &until),
-				attestorAddr.KeyURL(attKey.ID()):   jwkOf(attKey),
-			}}),
-		)
-		_, err := c.VerifyEndorsement(ctx, env)
-		require.NoError(t, err)
-
-		ended := cal.TimestampOf(time.Now().Add(-time.Hour))
-		c = NewClient(
-			WithAuthorities(authorityAddr),
-			WithFetcher(&mapFetcher{data: map[string][]byte{
-				authorityAddr.KeyURL(authKey.ID()): publishedJWK(t, authKey, nil, &ended),
-				attestorAddr.KeyURL(attKey.ID()):   jwkOf(attKey),
-			}}),
-		)
-		env = newEnv(t)
-		backdated := func(key *dsig.PrivateKey, p head.SigningPayload) {
-			p.UUID, p.Digest = env.Head.UUID, env.Head.Digest
-			p.Sub = subjectAddr.String()
-			p.IssuedAt = time.Now().Add(-2 * time.Hour).Unix()
-			sig, err := dsig.NewSignature(key, &p)
-			require.NoError(t, err)
-			env.Signatures = append(env.Signatures, sig)
-		}
-		backdated(attKey, head.SigningPayload{
-			Iss:       attestorAddr.String(),
-			ExpiresAt: time.Now().Add(300 * 24 * time.Hour).Unix(),
-		})
-		backdated(authKey, head.SigningPayload{
-			Iss:       authorityAddr.String(),
-			Att:       attestorAddr.String(),
-			ExpiresAt: time.Now().Add(20 * 24 * time.Hour).Unix(),
-		})
-		_, err = c.VerifyEndorsement(ctx, env)
+		_, err = authEnded.VerifyEndorsement(ctx, env)
 		require.ErrorIs(t, err, ErrVerifyFailed)
-		assert.Contains(t, err.Error(), "was retired")
-
-		// The same holds for the attestor's key.
-		c = NewClient(
-			WithAuthorities(authorityAddr),
-			WithFetcher(&mapFetcher{data: map[string][]byte{
-				authorityAddr.KeyURL(authKey.ID()): jwkOf(authKey),
-				attestorAddr.KeyURL(attKey.ID()):   publishedJWK(t, attKey, nil, &ended),
-			}}),
-		)
-		_, err = c.VerifyEndorsement(ctx, env)
+		assert.Contains(t, err.Error(), "valid_until")
+		_, err = attEnded.VerifyEndorsement(ctx, env)
 		require.ErrorIs(t, err, ErrVerifyFailed)
-		assert.Contains(t, err.Error(), "was retired")
-		_, err = c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
+		_, err = attEnded.FindAttestations(ctx, env, attestorAddr, subjectAddr)
 		require.ErrorIs(t, err, ErrVerifyFailed)
 	})
 
 	t.Run("endorsement reports when the attestor signed", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		register(t, env, subjectAddr)
@@ -1023,15 +943,12 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 		assert.WithinDuration(t, time.Now(), end.AttestedAt, time.Minute)
 	})
 
-	t.Run("expired registrations do not use up the authority's checks", func(t *testing.T) {
+	t.Run("old registrations do not use up the authority's checks", func(t *testing.T) {
 		env := newEnv(t)
 		for range maxIssuerCandidates {
-			require.NoError(t, env.Sign(dsig.NewES256Key(), regAttestor(),
-				head.WithIssuer(authorityAddr.String()),
-				head.WithSubject(subjectAddr.String()),
-				head.WithExpiration(time.Now().Add(-time.Hour))))
+			countersignAt(t, env, dsig.NewES256Key(), time.Now().Add(-31*24*time.Hour), authorityAddr, subjectAddr, attestorAddr)
 		}
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		register(t, env, subjectAddr)
@@ -1044,7 +961,7 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 		// the first few are tried.
 		env := newEnv(t)
 		for range 2 * maxIssuerCandidates {
-			require.NoError(t, env.Sign(dsig.NewES256Key(), regExp(),
+			require.NoError(t, env.Sign(dsig.NewES256Key(),
 				head.WithIssuer(authorityAddr.String()),
 				head.WithSubject(subjectAddr.String())))
 		}
@@ -1062,8 +979,6 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 			Digest: env.Head.Digest,
 			Iss:    attestorAddr.String(),
 			Sub:    subjectAddr.String(),
-
-			ExpiresAt: time.Now().Add(2 * time.Hour).Unix(),
 		})
 		require.NoError(t, err)
 		env.Signatures = append(env.Signatures, sig)
@@ -1080,8 +995,6 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 			Iss:      attestorAddr.String(),
 			Sub:      subjectAddr.String(),
 			IssuedAt: time.Now().Add(time.Hour).Unix(),
-
-			ExpiresAt: time.Now().Add(2 * time.Hour).Unix(),
 		})
 		require.NoError(t, err)
 		env.Signatures = append(env.Signatures, sig)
@@ -1124,11 +1037,11 @@ func TestVerifyEndorsementUnavailability(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor(attestorAddr.String())))
-		require.NoError(t, env.Sign(attKey, attExp(), head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
+		require.NoError(t, env.Sign(attKey, head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
 		return env
 	}
 
@@ -1167,7 +1080,7 @@ func TestVerifyEndorsementUnavailability(t *testing.T) {
 		assert.False(t, errors.Is(err, ErrVerifyFailed))
 	})
 
-	t.Run("an unreachable attestor key outranks an expired attestation", func(t *testing.T) {
+	t.Run("an unreachable attestor key outranks an old attestation", func(t *testing.T) {
 		otherKey := dsig.NewES256Key()
 		msg := &note.Message{Content: "party doc"}
 		msg.SetUUID(uuid.V7())
@@ -1176,10 +1089,9 @@ func TestVerifyEndorsementUnavailability(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(otherKey, attExp(),
+		require.NoError(t, env.Sign(otherKey,
 			head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
-		require.NoError(t, env.Sign(attKey, head.WithExpiration(time.Now().Add(-time.Minute)),
-			head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
+		countersignAt(t, env, attKey, time.Now().Add(-367*24*time.Hour), attestorAddr, subjectAddr, "")
 		c := NewClient(
 			WithAuthorities(),
 			WithAttestors(attestorAddr),
@@ -1196,12 +1108,12 @@ func TestVerifyEndorsementUnavailability(t *testing.T) {
 
 	t.Run("checks at most four signatures per issuer across a whole check", func(t *testing.T) {
 		env := buildVerified(t)
-		require.NoError(t, env.Sign(authKey, regExp(),
+		require.NoError(t, env.Sign(authKey,
 			head.WithSubject(subjectAddr.String()),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithAttestor(attestorAddr.String())))
 		for range 4 {
-			require.NoError(t, env.Sign(dsig.NewES256Key(), attExp(),
+			require.NoError(t, env.Sign(dsig.NewES256Key(),
 				head.WithSubject(subjectAddr.String()), head.WithIssuer(attestorAddr.String())))
 		}
 		f := &countingFetcher{inner: &mapFetcher{
@@ -1287,23 +1199,21 @@ func TestFindAttestations(t *testing.T) {
 
 	t.Run("returns the attestor's times", func(t *testing.T) {
 		env := newEnv(t)
-		exp := time.Now().Add(365 * 24 * time.Hour).Truncate(time.Second)
 		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
-			head.WithSubject(subjectAddr.String()),
-			head.WithExpiration(exp)))
+			head.WithSubject(subjectAddr.String())))
 		vs, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
 		require.NoError(t, err)
 		require.Len(t, vs, 1)
 		v := vs[0]
 		assert.Equal(t, attestorAddr, v.Attestor)
 		assert.WithinDuration(t, time.Now(), v.IssuedAt, time.Minute)
-		assert.True(t, exp.Equal(v.ExpiresAt))
+		assert.True(t, v.Current)
 	})
 
 	t.Run("ignores a registration by the attestor", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, regExp(), regAttestor(),
+		require.NoError(t, env.Sign(attKey, regAttestor(),
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
@@ -1313,7 +1223,7 @@ func TestFindAttestations(t *testing.T) {
 
 	t.Run("rejects party details changed after signing", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		env = tamper(t, env, `"Subject"`, `"Somebody Else"`)
@@ -1324,7 +1234,7 @@ func TestFindAttestations(t *testing.T) {
 
 	t.Run("ignores a countersignature with an audience", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String()),
 			head.WithAudience(subjectAddr.String())))
@@ -1334,7 +1244,7 @@ func TestFindAttestations(t *testing.T) {
 
 	t.Run("ignores a signature naming the subject only as audience", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithAudience(subjectAddr.String())))
 		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
@@ -1343,40 +1253,16 @@ func TestFindAttestations(t *testing.T) {
 
 	t.Run("ignores an attestation for another address", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject("other.example")))
 		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
 		require.ErrorIs(t, err, ErrVerifyFailed)
 	})
 
-	t.Run("rejects an attestation without an exp", func(t *testing.T) {
+	t.Run("rejects an attestation over a year old", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey,
-			head.WithIssuer(attestorAddr.String()),
-			head.WithSubject(subjectAddr.String())))
-		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
-		require.ErrorIs(t, err, ErrVerifyFailed)
-		assert.Contains(t, err.Error(), "no exp")
-	})
-
-	t.Run("rejects an attestation lasting more than a year", func(t *testing.T) {
-		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey,
-			head.WithExpiration(time.Now().Add(367*24*time.Hour)),
-			head.WithIssuer(attestorAddr.String()),
-			head.WithSubject(subjectAddr.String())))
-		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
-		require.ErrorIs(t, err, ErrVerifyFailed)
-		assert.Contains(t, err.Error(), "more than a year")
-	})
-
-	t.Run("rejects an expired attestation", func(t *testing.T) {
-		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey,
-			head.WithIssuer(attestorAddr.String()),
-			head.WithSubject(subjectAddr.String()),
-			head.WithExpiration(time.Now().Add(-time.Hour))))
+		countersignAt(t, env, attKey, time.Now().Add(-367*24*time.Hour), attestorAddr, subjectAddr, "")
 		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
 		require.ErrorIs(t, err, ErrSignatureExpired)
 	})
@@ -1400,7 +1286,7 @@ func TestFindAttestations(t *testing.T) {
 
 	t.Run("rejects invalid addresses", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(attKey, attExp(),
+		require.NoError(t, env.Sign(attKey,
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		_, err := c.FindAttestations(ctx, env, "not an address", subjectAddr)
@@ -1411,7 +1297,7 @@ func TestFindAttestations(t *testing.T) {
 
 	t.Run("reports an attestor key that cannot be fetched", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(dsig.NewES256Key(), attExp(),
+		require.NoError(t, env.Sign(dsig.NewES256Key(),
 			head.WithIssuer(attestorAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		_, err := c.FindAttestations(ctx, env, attestorAddr, subjectAddr)
@@ -1421,7 +1307,7 @@ func TestFindAttestations(t *testing.T) {
 	t.Run("checks a bounded number of attestations", func(t *testing.T) {
 		env := newEnv(t)
 		for range maxIssuerCandidates + 1 {
-			require.NoError(t, env.Sign(attKey, attExp(),
+			require.NoError(t, env.Sign(attKey,
 				head.WithIssuer(attestorAddr.String()),
 				head.WithSubject(subjectAddr.String())))
 		}
@@ -1433,7 +1319,7 @@ func TestFindAttestations(t *testing.T) {
 	t.Run("returns every valid attestation", func(t *testing.T) {
 		env := newEnv(t)
 		for range 2 {
-			require.NoError(t, env.Sign(attKey, attExp(),
+			require.NoError(t, env.Sign(attKey,
 				head.WithIssuer(attestorAddr.String()),
 				head.WithSubject(subjectAddr.String())))
 		}
@@ -1484,7 +1370,7 @@ func TestVerifyEndorsementDirect(t *testing.T) {
 
 	t.Run("does not count a registration as an attestation", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(authKey, regExp(), regAttestor(),
+		require.NoError(t, env.Sign(authKey, regAttestor(),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		_, err := client(WithAuthorities(), WithAttestors(authorityAddr)).VerifyEndorsement(ctx, env)
@@ -1518,7 +1404,7 @@ func TestVerifyEndorsementDirect(t *testing.T) {
 	t.Run("prefers the authority", func(t *testing.T) {
 		env := newEnv(t)
 		addAttestation(t, env, subjectAddr)
-		require.NoError(t, env.Sign(authKey, regExp(), regAttestor(),
+		require.NoError(t, env.Sign(authKey, regAttestor(),
 			head.WithIssuer(authorityAddr.String()),
 			head.WithSubject(subjectAddr.String())))
 		end, err := client(WithAttestors(testAttestor)).VerifyEndorsement(ctx, env)
@@ -1527,12 +1413,9 @@ func TestVerifyEndorsementDirect(t *testing.T) {
 		assert.Equal(t, testAttestor, end.Attestor)
 	})
 
-	t.Run("rejects an expired attestation", func(t *testing.T) {
+	t.Run("rejects an attestation over a year old", func(t *testing.T) {
 		env := newEnv(t)
-		require.NoError(t, env.Sign(testAttestorKey,
-			head.WithExpiration(time.Now().Add(-time.Hour)),
-			head.WithIssuer(testAttestor.String()),
-			head.WithSubject(subjectAddr.String())))
+		countersignAt(t, env, testAttestorKey, time.Now().Add(-367*24*time.Hour), testAttestor, subjectAddr, "")
 		_, err := client(WithAttestors(testAttestor)).VerifyEndorsement(ctx, env)
 		require.ErrorIs(t, err, ErrSignatureExpired)
 	})
