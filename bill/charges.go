@@ -196,8 +196,10 @@ func calculateChargeSum(charges []*Charge, cur currency.Code) *num.Amount {
 	return &total
 }
 
-func (m *Charge) round(cur currency.Code) {
-	// Default round to currency, or use base if present
+func (m *Charge) round(cur currency.Code, rr cbc.Key) {
+	if rr == tax.RoundingRulePrecise && m.Percent == nil {
+		return
+	}
 	e := cur.Def().Subunits
 	if m.Base != nil {
 		e = m.Base.Exp()
@@ -205,10 +207,10 @@ func (m *Charge) round(cur currency.Code) {
 	m.Amount = m.Amount.RescaleDown(e)
 }
 
-func roundCharges(lines []*Charge, cur currency.Code) {
+func roundCharges(lines []*Charge, cur currency.Code, rr cbc.Key) {
 	for _, l := range lines {
 		if l != nil {
-			l.round(cur)
+			l.round(cur, rr)
 		}
 	}
 }
