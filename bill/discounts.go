@@ -197,8 +197,10 @@ func calculateDiscountSum(discounts []*Discount, cur currency.Code) *num.Amount 
 	return &total
 }
 
-func (m *Discount) round(cur currency.Code) {
-	// Default round to currency, or use base if present
+func (m *Discount) round(cur currency.Code, rr cbc.Key) {
+	if rr == tax.RoundingRulePrecise && m.Percent == nil {
+		return
+	}
 	e := cur.Def().Subunits
 	if m.Base != nil {
 		e = m.Base.Exp()
@@ -206,10 +208,10 @@ func (m *Discount) round(cur currency.Code) {
 	m.Amount = m.Amount.RescaleDown(e)
 }
 
-func roundDiscounts(lines []*Discount, cur currency.Code) {
+func roundDiscounts(lines []*Discount, cur currency.Code, rr cbc.Key) {
 	for _, l := range lines {
 		if l != nil {
-			l.round(cur)
+			l.round(cur, rr)
 		}
 	}
 }
