@@ -279,6 +279,8 @@ identifies the sender and delivering an envelope twice changes nothing
 | `iat` | Required issue time. |
 | `exp` | Required expiry. |
 | `jti` | Optional unique identifier, to let a server detect replay. |
+| `htm` | Optional HTTP method of the request, as in RFC 9449. |
+| `htu` | Optional URL of the request, without query and fragment, as in RFC 9449. |
 
 A server checks the token against the requester's published key: the
 signature, the audience, the key's validity bounds, and freshness. The
@@ -297,6 +299,14 @@ A requester MUST NOT mint a token whose lifetime is outside the minimum and
 maximum. A server MUST apply the clock skew to both `iat` and `exp`, and MUST
 reject a token issued more than the maximum age ago even if its `exp` has not
 passed.
+
+A requester MAY bind a token to one request with `htm` and `htu`, given
+together, so that whoever receives it cannot use it for any other. A server
+MUST reject a token with only one of them, or whose `htm` is not the
+request's method or whose `htu` is not the URL the requester used, after
+syntax-based and scheme-based normalization (RFC 3986 §6.2.2, §6.2.3). A
+server behind a proxy compares the URL the requester used, not the one it
+receives. A token without them is accepted at any URL its `aud` serves.
 
 If the requester's key cannot be fetched because of a temporary failure, the
 token cannot be checked, which is not the same as being invalid: the server
@@ -758,7 +768,7 @@ with each column filled or a reason it need not be.
 | An attestor vouches for the party at this address (§7) | An attestation countersignature | As above | `sub` is the subject | Published by the attestor | Signing time within the key's period, not in the future, and at most a year ago |
 | An authority registered the subject (§7.2) | A registration countersignature | As above | `sub` is the subject; the named attestor's countersignature has the same `sub` | Published by the authority | Signing time within the key's period, not in the future, and at most 30 days ago |
 | A registered subject held this document at a given time (§7.3) | An authority's countersignature | As above | `sub` is the subject | Published by the authority, time-stamped before its period | Signing time within the key's period, a day at most |
-| A requester asking `/who` is who it says (§6) | A request token | None | Issuer is the requester, audience is the address queried | Published by the requester | Lifetime and age limits of §6 |
+| A requester asking `/who` is who it says (§6) | A request token | None, or the request's method and URL when `htm` and `htu` are present | Issuer is the requester, audience is the address queried | Published by the requester | Lifetime and age limits of §6 |
 
 Whose signatures count is never read from the envelope: only the trust lists
 decide which authorities and attestors are evidence, and live and sandbox
@@ -787,6 +797,8 @@ Nothing binds these, so they are never evidence:
 - RFC 7519: JSON Web Token
 - RFC 7638: JSON Web Key Thumbprint
 - RFC 3161: Time-Stamp Protocol
+- RFC 3986: Uniform Resource Identifier (URI): Generic Syntax
 - RFC 8555: Automatic Certificate Management Environment (ACME)
+- RFC 9449: OAuth 2.0 Demonstrating Proof of Possession (DPoP)
 - `github.com/invopop/gobl/dsig`: signature and key primitives
 - `github.com/invopop/gobl/org`: party schema

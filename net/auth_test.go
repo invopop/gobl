@@ -452,3 +452,97 @@ func TestVerifyTokenUnavailableKeyEndpoint(t *testing.T) {
 	assert.True(t, errors.Is(err, ErrUnavailable))
 	assert.False(t, errors.Is(err, ErrTokenInvalid))
 }
+
+func TestTokenRequest(t *testing.T) {
+	ctx := context.Background()
+	key := dsig.NewES256Key()
+	requester := Address("sender.example.com")
+	target := Address("receiver.example.com")
+	const uri = "https://api.receiver.example.com/catalog"
+
+	keyData, err := json.Marshal(key.Public())
+	require.NoError(t, err)
+	client := NewClient(WithFetcher(&mapFetcher{data: map[string][]byte{
+		requester.KeyURL(key.ID()): keyData,
+	}}))
+
+	t.Run("sets htm and htu without query or fragment", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, 0, WithRequest(http.MethodGet, uri+"?q=bolt#top"))
+		require.NoError(t, err)
+		claims := tokenPayload(t, token)
+		assert.Equal(t, "GET", claims.Htm)
+		assert.Equal(t, uri, claims.Htu)
+	})
+
+	t.Run("omits htm and htu by default", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, 0)
+		require.NoError(t, err)
+		claims := tokenPayload(t, token)
+		assert.Empty(t, claims.Htm)
+		assert.Empty(t, claims.Htu)
+	})
+
+	t.Run("rejects a request without method or absolute URL", func(t *testing.T) {
+		_, err := NewToken(key, requester, target, 0, WithRequest("", uri))
+		assert.ErrorContains(t, err, "method is required")
+		_, err = NewToken(key, requester, target, 0, WithRequest(http.MethodGet, "/catalog"))
+		assert.ErrorContains(t, err, "not an absolute URL")
+	})
+
+	t.Run("accepts the request it was made for", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, 0, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		iss, err := client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, uri+"?page=2"))
+		require.NoError(t, err)
+		assert.Equal(t, requester, iss)
+		iss, err = client.VerifyAuthorization(ctx, "Bearer "+token, target, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		assert.Equal(t, requester, iss)
+	})
+
+	t.Run("compares normalized URLs", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, 0, WithRequest(http.MethodGet, "HTTPS://API.Receiver.example.com:443/a/./b/../%7euser/%2f"))
+		require.NoError(t, err)
+		assert.Equal(t, "https://api.receiver.example.com/a/~user/%2F", tokenPayload(t, token).Htu)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, "https://api.receiver.example.com/a/~user/%2f"))
+		require.NoError(t, err)
+	})
+
+	t.Run("rejects another method or URL", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, 0, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodPost, uri))
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, "https://api.receiver.example.com/orders"))
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+	})
+
+	t.Run("rejects a bound token checked without a request", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, 0, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		_, err = client.VerifyToken(ctx, token, target)
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+		assert.ErrorContains(t, err, "none was given")
+	})
+
+	t.Run("accepts an unbound token checked with a request", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, 0)
+		require.NoError(t, err)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+	})
+
+	t.Run("rejects htm without htu", func(t *testing.T) {
+		now := time.Now().UTC()
+		token := signClaims(t, key, &TokenClaims{
+			Iss: requester,
+			Aud: target,
+			Iat: now.Unix(),
+			Exp: now.Add(time.Minute).Unix(),
+			Htm: http.MethodGet,
+		})
+		_, err := client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, uri))
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+		assert.ErrorContains(t, err, "together")
+	})
+}

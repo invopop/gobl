@@ -24,7 +24,7 @@
 //	§5.1 party identities    Client.Who
 //	§5.2 deliveries          Client.VerifyDelivery
 //	§6  request tokens       NewToken, Client.VerifyToken,
-//	                         Client.VerifyAuthorization
+//	                         Client.VerifyAuthorization, WithRequest
 //	§7  sender policy        WithAuthorities, WithAttestors, WithSandbox
 //	§7.2 sender status       Client.VerifyEndorsement, Endorsement,
 //	                         Client.VerifySender
