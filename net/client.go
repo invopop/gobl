@@ -382,7 +382,7 @@ func WithIdentity(addr Address, key *dsig.PrivateKey) ClientOption {
 // freshly minted bearer token from the client's identity.
 func (c *Client) authHeader(aud Address) (http.Header, error) {
 	h := http.Header{}
-	token, err := NewToken(c.identity.key, c.identity.addr, aud, 0)
+	token, err := NewToken(c.identity.key, c.identity.addr, aud)
 	if err != nil {
 		return nil, err
 	}
