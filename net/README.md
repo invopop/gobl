@@ -277,26 +277,29 @@ identifies the sender and delivering an envelope twice changes nothing
 | `iss` | The requester's address. |
 | `aud` | The address queried. |
 | `iat` | Required issue time. |
-| `exp` | Required expiry. |
-| `jti` | Optional unique identifier, to let a server detect replay. |
+| `jti` | Optional identifier, unique to the token. |
 
-A server checks the token against the requester's published key: the
-signature, the audience, the key's validity bounds, and freshness. The
-freshness parameters are normative, because peers using other values would
-reject each other's tokens:
+A token has no `exp`: the requester says when it signed, and the server
+decides how long that counts. A server checks the token against the
+requester's published key: the signature, the audience, the key's validity
+bounds, and the age of its `iat`. The limits are normative, because peers
+using other values would reject each other's tokens:
 
 | Parameter | Value |
 |---|---|
-| Default token lifetime | 60 seconds |
-| Minimum accepted lifetime | 30 seconds |
-| Maximum accepted lifetime | 5 minutes |
+| Maximum age | 5 minutes |
 | Permitted clock skew | 30 seconds |
-| Maximum age, regardless of `exp` | 5 minutes |
 
-A requester MUST NOT mint a token whose lifetime is outside the minimum and
-maximum. A server MUST apply the clock skew to both `iat` and `exp`, and MUST
-reject a token issued more than the maximum age ago even if its `exp` has not
-passed.
+A server MUST reject a token whose `iat` is later than now by more than the
+clock skew, or earlier than now by more than the maximum age and the clock
+skew together. A requester SHOULD mint a token for each request.
+
+A token is a bearer credential: whoever sees one can present it again to the
+same `aud` until it is too old. The response is signed for the requester, so
+a replay gains little, but a server MAY refuse one. A requester SHOULD give
+each token a `jti` no other of its tokens has. A server that refuses replays
+remembers each `jti`, by `iss`, until the token is too old to be accepted,
+and rejects another token with the same one.
 
 If the requester's key cannot be fetched because of a temporary failure, the
 token cannot be checked, which is not the same as being invalid: the server
@@ -383,8 +386,8 @@ its word on which attestors are worth naming, since a countersignature does
 not say how thorough a check was (§12).
 
 **Trust lists.** Each receiver keeps a trust list of the authorities it
-relies on. The default live authority is `lookup.gobl.org`, and the default
-sandbox authority is `lookup.sandbox.gobl.org`. Live and sandbox lists MUST
+relies on. The default live authority is `authority.gobl.org`, and the default
+sandbox authority is `authority.sandbox.gobl.org`. Live and sandbox lists MUST
 NOT be combined: their registrations look the same, so a receiver trusting
 both could not tell a test identity from a real one.
 
@@ -758,7 +761,7 @@ with each column filled or a reason it need not be.
 | An attestor vouches for the party at this address (§7) | An attestation countersignature | As above | `sub` is the subject | Published by the attestor | Signing time within the key's period, not in the future, and at most a year ago |
 | An authority registered the subject (§7.2) | A registration countersignature | As above | `sub` is the subject; the named attestor's countersignature has the same `sub` | Published by the authority | Signing time within the key's period, not in the future, and at most 30 days ago |
 | A registered subject held this document at a given time (§7.3) | An authority's countersignature | As above | `sub` is the subject | Published by the authority, time-stamped before its period | Signing time within the key's period, a day at most |
-| A requester asking `/who` is who it says (§6) | A request token | None | Issuer is the requester, audience is the address queried | Published by the requester | Lifetime and age limits of §6 |
+| A requester asking `/who` is who it says (§6) | A request token | None | Issuer is the requester, audience is the address queried | Published by the requester | Age limit of §6 |
 
 Whose signatures count is never read from the envelope: only the trust lists
 decide which authorities and attestors are evidence, and live and sandbox

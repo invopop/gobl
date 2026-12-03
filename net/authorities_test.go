@@ -603,8 +603,8 @@ func TestVerifyEndorsement(t *testing.T) {
 	})
 
 	t.Run("trusts the default authority out of the box", func(t *testing.T) {
-		lookupKey := dsig.NewES256Key()
-		lookup := Address("lookup.gobl.org")
+		authorityKey := dsig.NewES256Key()
+		authority := Address("authority.gobl.org")
 		msg := &note.Message{Content: "party doc"}
 		msg.SetUUID(uuid.V7())
 		env, err := gobl.Envelop(msg)
@@ -612,16 +612,16 @@ func TestVerifyEndorsement(t *testing.T) {
 		env.Head.From = subjectAddr.URI()
 		env.Head.To = testRequester.URI()
 		signPair(t, env)
-		require.NoError(t, env.Sign(lookupKey, regAttestor(),
-			head.WithSubject(subjectAddr.String()), head.WithIssuer(lookup.String())))
+		require.NoError(t, env.Sign(authorityKey, regAttestor(),
+			head.WithSubject(subjectAddr.String()), head.WithIssuer(authority.String())))
 		addAttestation(t, env, subjectAddr)
 
 		c := NewClient(WithFetcher(&mapFetcher{data: map[string][]byte{
-			lookup.KeyURL(lookupKey.ID()): jwkOf(lookupKey),
+			authority.KeyURL(authorityKey.ID()): jwkOf(authorityKey),
 		}}))
 		end, err := c.VerifyEndorsement(ctx, env)
 		require.NoError(t, err)
-		assert.Equal(t, lookup, end.Authority)
+		assert.Equal(t, authority, end.Authority)
 	})
 
 	t.Run("rejects when authority signature does not verify against published key", func(t *testing.T) {
@@ -1007,7 +1007,7 @@ func TestVerifyEndorsementSubjectBinding(t *testing.T) {
 func TestWithAuthoritiesReplacesDefault(t *testing.T) {
 	original := Authorities
 	t.Cleanup(func() { Authorities = original })
-	Authorities = []Address{"lookup.gobl.org"}
+	Authorities = []Address{"authority.gobl.org"}
 
 	// A closed deployment states its full trust list: the default
 	// authority must not be implicitly trusted alongside it.
@@ -1160,7 +1160,7 @@ func TestVerifyEndorsementUnavailability(t *testing.T) {
 func TestWithSandbox(t *testing.T) {
 	original := Authorities
 	t.Cleanup(func() { Authorities = original })
-	Authorities = []Address{"lookup.gobl.org"}
+	Authorities = []Address{"authority.gobl.org"}
 
 	t.Run("switches to the sandbox trust list", func(t *testing.T) {
 		c := NewClient(WithSandbox())

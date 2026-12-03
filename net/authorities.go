@@ -13,13 +13,13 @@ import (
 // Authorities is the default list of trusted registration authorities.
 // There is no default list of trusted attestors; see WithAttestors.
 var Authorities = []Address{
-	"lookup.gobl.org",
+	"authority.gobl.org",
 }
 
 // SandboxAuthorities is the trust list selected by WithSandbox. Sandbox
 // endorsements must not be accepted in live contexts.
 var SandboxAuthorities = []Address{
-	"lookup.sandbox.gobl.org",
+	"authority.sandbox.gobl.org",
 }
 
 // maxEnvelopeSignatures bounds how many signatures VerifyEndorsement is

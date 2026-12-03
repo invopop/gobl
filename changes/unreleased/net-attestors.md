@@ -6,6 +6,7 @@
 - `net`: **breaking**: `Client.VerifyEndorsement` replaces `Client.VerifyAuthority`. A registration must name an attestor whose attestation is valid; there is no registered-only status, and `ErrNotEndorsed` replaces `ErrUnknownAuthority` and `ErrNotVerified`.
 - `net`: **breaking**: `Client.VerifySender(ctx, env)` takes a delivered envelope and requires a verified sender.
 - `net`: **breaking**: a delivery's key must be valid both at its `iat` and on receipt. A countersignature's key must be valid at its `iat`.
+- `net`: **breaking**: the default authorities are `authority.gobl.org` and `authority.sandbox.gobl.org`, replacing `lookup.gobl.org` and `lookup.sandbox.gobl.org`.
 - `net`: `WithAttestors` sets attestors a client accepts directly, without an authority. There are none by default.
 - `net`: `HeaderOnly`, `Client.VerifyHeaderDelivery`, `Countersign` and `AddCountersignatures` let an attestor or authority countersign an envelope without receiving its document.
 - `net`: `Client.FindAttestations` reads an attestor's valid countersignatures, for authorities registering a subject.
@@ -13,6 +14,7 @@
 - `dsig`: `PublicKey.Timestamp` holds a key's `timestamp` member, an RFC 3161 token.
 - `net`: only the first four signatures by one issuer are checked against its keys, and `Client.FetchKey` rejects a malformed `kid` without fetching it.
 - `net`: `WithKeyCacheTTL` keeps fetched keys for at most an hour.
+- `net`: **breaking**: request tokens have no `exp`: `NewToken` takes no TTL, `TokenClaims.Exp` is removed, and a token is accepted for five minutes from its `iat`. A token with an `exp` is still accepted, and the claim ignored.
 
 ## Fixed
 
