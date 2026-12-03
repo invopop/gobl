@@ -134,13 +134,17 @@ func billInvoiceRules() *rules.Set {
 				rules.Assert("04", "supplier addresses are required (BR-8)", is.Present),
 			),
 		),
-		// Customer: BR-10 requires addresses when customer is provided
+		// Customer: BR-10 requires addresses and BR-7 the name when customer is provided
 		rules.Field("customer",
 			rules.Field("addresses",
 				rules.Assert("05", "customer addresses are required (BR-10)", is.Present),
 			),
+			rules.Field("name",
+				rules.Assert("09", "customer name is required (BR-7)", is.Present),
+			),
 		),
-		// Payment: BR-CO-25 requires payment details when amount is due
+		// Payment: BR-CO-25 requires payment details when amount is due. It is
+		// still in EN 16931-1, though the validation artefacts dropped it in 1.3.16.
 		rules.When(is.Func("is due standard invoice", isDueStandardInvoice),
 			rules.Field("payment",
 				rules.Assert("06", "payment details are required when amount is due (BR-CO-25)", is.Present),
@@ -167,8 +171,8 @@ func billDiscountRules() *rules.Set {
 
 func billLineDiscountRules() *rules.Set {
 	return rules.For(new(bill.LineDiscount),
-		// BR-41: either reason or allowance type extension required
-		rules.Assert("01", "either a reason or an allowance type extension is required (BR-41)",
+		// BR-42: either reason or allowance type extension required
+		rules.Assert("01", "either a reason or an allowance type extension is required (BR-42)",
 			is.Func("reason or allowance", billLineDiscountHasReasonOrAllowance),
 		),
 	)
@@ -176,8 +180,8 @@ func billLineDiscountRules() *rules.Set {
 
 func billChargeRules() *rules.Set {
 	return rules.For(new(bill.Charge),
-		// BR-36: either reason or charge type extension required
-		rules.Assert("01", "either a reason or a charge type extension is required (BR-36)",
+		// BR-38: either reason or charge type extension required
+		rules.Assert("01", "either a reason or a charge type extension is required (BR-38)",
 			is.Func("reason or charge", billChargeHasReasonOrExt),
 		),
 	)
