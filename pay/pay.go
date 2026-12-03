@@ -28,6 +28,7 @@ func init() {
 	rules.Register(
 		"pay",
 		rules.GOBL.Add("PAY"),
+		directDebitRules(),
 		dueDateRules(),
 		earlyDiscountRules(),
 		instructionsRules(),

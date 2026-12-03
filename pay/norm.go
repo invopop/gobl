@@ -13,6 +13,7 @@ func init() {
 	norm.Register(
 		norm.For(normalizeRecord),
 		norm.For(normalizeInstructions),
+		norm.For(normalizeDirectDebit),
 		norm.For(normalizeTerms),
 	)
 }
@@ -25,6 +26,10 @@ func normalizeRecord(r *Record) {
 func normalizeInstructions(i *Instructions) {
 	i.Detail = cbc.NormalizeString(i.Detail)
 	i.Notes = cbc.NormalizeString(i.Notes)
+}
+
+func normalizeDirectDebit(dd *DirectDebit) {
+	dd.Name = cbc.NormalizeString(dd.Name)
 }
 
 func normalizeTerms(t *Terms) {

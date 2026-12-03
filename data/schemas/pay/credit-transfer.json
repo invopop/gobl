@@ -32,8 +32,8 @@
         },
         "name": {
           "type": "string",
-          "title": "Name",
-          "description": "Name of the bank."
+          "title": "Account Name",
+          "description": "Name of the account to be credited."
         },
         "branch": {
           "$ref": "https://gobl.org/draft-0/org/address",
