@@ -45,29 +45,31 @@ func TestNewToken(t *testing.T) {
 	target := Address("receiver.example.com")
 
 	t.Run("mints default window claims", func(t *testing.T) {
-		token, err := NewToken(key, requester, target, 0)
+		token, err := NewToken(key, requester, target)
 		require.NoError(t, err)
 		claims := tokenPayload(t, token)
 		assert.Equal(t, requester, claims.Iss)
 		assert.Equal(t, target, claims.Aud)
 		assert.NotEmpty(t, claims.JTI)
-		assert.Equal(t, int64(60), claims.Exp-claims.Iat)
+		assert.WithinDuration(t, time.Now(), time.Unix(claims.Iat, 0), 5*time.Second)
 	})
 
-	t.Run("clamps the ttl to the allowed window", func(t *testing.T) {
-		token, err := NewToken(key, requester, target, time.Second)
+	t.Run("has no exp, and a jti of its own", func(t *testing.T) {
+		token, err := NewToken(key, requester, target)
 		require.NoError(t, err)
-		claims := tokenPayload(t, token)
-		assert.Equal(t, int64(30), claims.Exp-claims.Iat)
+		sig, err := dsig.ParseSignature(token)
+		require.NoError(t, err)
+		raw := map[string]any{}
+		require.NoError(t, sig.UnsafePayload(&raw))
+		assert.NotContains(t, raw, "exp")
 
-		token, err = NewToken(key, requester, target, time.Hour)
+		other, err := NewToken(key, requester, target)
 		require.NoError(t, err)
-		claims = tokenPayload(t, token)
-		assert.Equal(t, int64(300), claims.Exp-claims.Iat)
+		assert.NotEqual(t, tokenPayload(t, token).JTI, tokenPayload(t, other).JTI)
 	})
 
 	t.Run("canonicalizes addresses", func(t *testing.T) {
-		token, err := NewToken(key, "Sender.Example.COM.", "RECEIVER.example.com", 0)
+		token, err := NewToken(key, "Sender.Example.COM.", "RECEIVER.example.com")
 		require.NoError(t, err)
 		claims := tokenPayload(t, token)
 		assert.Equal(t, requester, claims.Iss)
@@ -75,7 +77,7 @@ func TestNewToken(t *testing.T) {
 	})
 
 	t.Run("rejects an invalid address", func(t *testing.T) {
-		_, err := NewToken(key, "not valid!", target, 0)
+		_, err := NewToken(key, "not valid!", target)
 		require.Error(t, err)
 		assert.True(t, errors.Is(err, ErrAddressInvalid))
 	})
@@ -94,7 +96,7 @@ func TestVerifyToken(t *testing.T) {
 	}}))
 
 	t.Run("verifies a fresh token", func(t *testing.T) {
-		token, err := NewToken(key, requester, target, 0)
+		token, err := NewToken(key, requester, target)
 		require.NoError(t, err)
 		iss, err := client.VerifyToken(ctx, token, target)
 		require.NoError(t, err)
@@ -112,7 +114,7 @@ func TestVerifyToken(t *testing.T) {
 	})
 
 	t.Run("rejects an audience mismatch", func(t *testing.T) {
-		token, err := NewToken(key, requester, "other.example.com", 0)
+		token, err := NewToken(key, requester, "other.example.com")
 		require.NoError(t, err)
 		_, err = client.VerifyToken(ctx, token, target)
 		assert.True(t, errors.Is(err, ErrTokenInvalid))
@@ -121,7 +123,7 @@ func TestVerifyToken(t *testing.T) {
 
 	t.Run("rejects a signer whose key is not published", func(t *testing.T) {
 		otherKey := dsig.NewES256Key()
-		token, err := NewToken(otherKey, requester, target, 0)
+		token, err := NewToken(otherKey, requester, target)
 		require.NoError(t, err)
 		_, err = client.VerifyToken(ctx, token, target)
 		assert.True(t, errors.Is(err, ErrTokenInvalid))
@@ -137,7 +139,7 @@ func TestVerifyToken(t *testing.T) {
 			requester.KeyURL(otherKey.ID()): otherData,
 			requester.KeyURL(key.ID()):      otherData,
 		}}))
-		token, err := NewToken(key, requester, target, 0)
+		token, err := NewToken(key, requester, target)
 		require.NoError(t, err)
 		_, err = c.VerifyToken(ctx, token, target)
 		assert.True(t, errors.Is(err, ErrTokenInvalid))
@@ -149,41 +151,49 @@ func TestVerifyToken(t *testing.T) {
 			Iss: "https://sender.example.com",
 			Aud: target,
 			Iat: now.Unix(),
-			Exp: now.Add(time.Minute).Unix(),
 		})
 		_, err := client.VerifyToken(ctx, token, target)
 		assert.True(t, errors.Is(err, ErrTokenInvalid))
 	})
 
-	t.Run("rejects missing iat or exp", func(t *testing.T) {
+	t.Run("rejects a missing iat", func(t *testing.T) {
 		token := signClaims(t, key, &TokenClaims{
 			Iss: requester,
 			Aud: target,
 		})
 		_, err := client.VerifyToken(ctx, token, target)
 		assert.True(t, errors.Is(err, ErrTokenInvalid))
-		assert.Contains(t, err.Error(), "iat and exp are required")
+		assert.Contains(t, err.Error(), "iat is required")
 	})
 
-	t.Run("rejects a passed exp", func(t *testing.T) {
+	t.Run("accepts an iat within the maximum age and clock skew", func(t *testing.T) {
 		now := time.Now().UTC()
-		token := signClaims(t, key, &TokenClaims{
-			Iss: requester,
-			Aud: target,
-			Iat: now.Add(-2 * time.Minute).Unix(),
-			Exp: now.Add(-time.Minute).Unix(),
-		})
-		_, err := client.VerifyToken(ctx, token, target)
-		assert.True(t, errors.Is(err, ErrTokenExpired))
+		for _, age := range []time.Duration{4 * time.Minute, maxTokenAge + tokenClockSkew - 5*time.Second, -tokenClockSkew + 5*time.Second} {
+			token := signClaims(t, key, &TokenClaims{Iss: requester, Aud: target, Iat: now.Add(-age).Unix()})
+			_, err := client.VerifyToken(ctx, token, target)
+			require.NoError(t, err, age)
+		}
 	})
 
-	t.Run("rejects an iat older than the ceiling even with a live exp", func(t *testing.T) {
+	t.Run("ignores an exp claim", func(t *testing.T) {
+		now := time.Now().UTC()
+		payload := map[string]any{
+			"iss": requester, "aud": target,
+			"iat": now.Add(-2 * time.Minute).Unix(),
+			"exp": now.Add(-time.Minute).Unix(),
+		}
+		sig, err := dsig.NewSignature(key, payload)
+		require.NoError(t, err)
+		_, err = client.VerifyToken(ctx, sig.String(), target)
+		require.NoError(t, err)
+	})
+
+	t.Run("rejects an iat older than the maximum age", func(t *testing.T) {
 		now := time.Now().UTC()
 		token := signClaims(t, key, &TokenClaims{
 			Iss: requester,
 			Aud: target,
 			Iat: now.Add(-10 * time.Minute).Unix(),
-			Exp: now.Add(10 * time.Minute).Unix(),
 		})
 		_, err := client.VerifyToken(ctx, token, target)
 		assert.True(t, errors.Is(err, ErrTokenExpired))
@@ -196,7 +206,6 @@ func TestVerifyToken(t *testing.T) {
 			Iss: requester,
 			Aud: target,
 			Iat: now.Add(5 * time.Minute).Unix(),
-			Exp: now.Add(6 * time.Minute).Unix(),
 		})
 		_, err := client.VerifyToken(ctx, token, target)
 		assert.True(t, errors.Is(err, ErrTokenExpired))
@@ -216,7 +225,7 @@ func TestVerifyAuthorization(t *testing.T) {
 		requester.KeyURL(key.ID()): keyData,
 	}}))
 
-	token, err := NewToken(key, requester, target, 0)
+	token, err := NewToken(key, requester, target)
 	require.NoError(t, err)
 
 	t.Run("accepts a bearer header", func(t *testing.T) {
@@ -345,13 +354,13 @@ func TestNewTokenEdgeCases(t *testing.T) {
 	key := dsig.NewES256Key()
 
 	t.Run("rejects an invalid audience", func(t *testing.T) {
-		_, err := NewToken(key, "sender.example.com", "not valid!", 0)
+		_, err := NewToken(key, "sender.example.com", "not valid!")
 		require.Error(t, err)
 		assert.True(t, errors.Is(err, ErrAddressInvalid))
 	})
 
 	t.Run("rejects an unusable key", func(t *testing.T) {
-		_, err := NewToken(new(dsig.PrivateKey), "sender.example.com", "receiver.example.com", 0)
+		_, err := NewToken(new(dsig.PrivateKey), "sender.example.com", "receiver.example.com")
 		require.Error(t, err)
 	})
 }
@@ -369,7 +378,7 @@ func TestVerifyTokenEdgeCases(t *testing.T) {
 	}}))
 
 	t.Run("rejects an invalid audience argument", func(t *testing.T) {
-		token, err := NewToken(key, requester, target, 0)
+		token, err := NewToken(key, requester, target)
 		require.NoError(t, err)
 		_, err = client.VerifyToken(ctx, token, "not valid!")
 		require.Error(t, err)
@@ -390,7 +399,6 @@ func TestVerifyTokenEdgeCases(t *testing.T) {
 			Iss: requester,
 			Aud: target,
 			Iat: now.Unix(),
-			Exp: now.Add(time.Minute).Unix(),
 		})
 		_, err := client.VerifyToken(ctx, token, target)
 		require.Error(t, err)
@@ -405,7 +413,7 @@ func TestVerifyTokenEdgeCases(t *testing.T) {
 		c := NewClient(WithFetcher(&mapFetcher{data: map[string][]byte{
 			requester.KeyURL(key.ID()): spoofKID(t, other, key.ID()),
 		}}))
-		token, err := NewToken(key, requester, target, 0)
+		token, err := NewToken(key, requester, target)
 		require.NoError(t, err)
 		_, err = c.VerifyToken(ctx, token, target)
 		require.Error(t, err)
@@ -427,7 +435,7 @@ func TestVerifyTokenEdgeCases(t *testing.T) {
 		c := NewClient(WithFetcher(&mapFetcher{data: map[string][]byte{
 			requester.KeyURL(key.ID()): retired,
 		}}))
-		token, err := NewToken(key, requester, target, 0)
+		token, err := NewToken(key, requester, target)
 		require.NoError(t, err)
 		_, err = c.VerifyToken(ctx, token, target)
 		require.Error(t, err)
@@ -445,7 +453,7 @@ func TestVerifyTokenUnavailableKeyEndpoint(t *testing.T) {
 	c := NewClient(WithFetcher(&mapFetcher{errs: map[string]error{
 		requester.KeyURL(key.ID()): fmt.Errorf("%w: HTTP 503", ErrUnavailable),
 	}}))
-	token, err := NewToken(key, requester, target, 0)
+	token, err := NewToken(key, requester, target)
 	require.NoError(t, err)
 	_, err = c.VerifyToken(context.Background(), token, target)
 	require.Error(t, err)

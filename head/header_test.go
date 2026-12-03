@@ -2,7 +2,6 @@ package head_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
@@ -225,7 +224,7 @@ func TestHeaderContains(t *testing.T) {
 }
 
 func TestHeaderSignNoJKU(t *testing.T) {
-	// jku is intentionally not auto-stamped — generic JWT verifiers
+	// jku is intentionally not auto-stamped — generic JWT attestors
 	// resolve keys via <iss>/.well-known/jwks.json.
 	priv := dsig.NewES256Key()
 	h := head.NewHeader()
@@ -330,10 +329,10 @@ func TestSignedPayload(t *testing.T) {
 	assert.Equal(t, "alice.example", p.Iss)
 	assert.Equal(t, "bob.example", p.Aud)
 	assert.NotZero(t, p.IssuedAt)
-	assert.Empty(t, p.Verifier, "no verifier by default")
+	assert.Empty(t, p.Att, "no attestor by default")
 }
 
-func TestHeaderSignWithVerifier(t *testing.T) {
+func TestHeaderSignWithAttestor(t *testing.T) {
 	priv := dsig.NewES256Key()
 	h := head.NewHeader()
 	h.UUID = uuid.V7()
@@ -341,39 +340,16 @@ func TestHeaderSignWithVerifier(t *testing.T) {
 
 	sig, err := h.Sign(priv,
 		head.WithIssuer("authority.example"),
-		head.WithAudience("subject.example"),
-		head.WithVerifier("verify.example"))
+		head.WithSubject("subject.example"),
+		head.WithAttestor("attest.example"))
 	require.NoError(t, err)
 
 	p, err := head.SignedPayload(sig)
 	require.NoError(t, err)
-	assert.Equal(t, "verify.example", p.Verifier)
+	assert.Equal(t, "attest.example", p.Att)
+	assert.Equal(t, "subject.example", p.Sub)
+	assert.Empty(t, p.Aud)
 	assert.Equal(t, "authority.example", p.Iss)
-}
-
-func TestHeaderSignWithExpiration(t *testing.T) {
-	priv := dsig.NewES256Key()
-	h := head.NewHeader()
-	h.UUID = uuid.V7()
-	h.Digest = dsig.NewSHA256Digest([]byte(`{"x":1}`))
-
-	exp := time.Now().Add(90 * 24 * time.Hour)
-	sig, err := h.Sign(priv,
-		head.WithIssuer("authority.example"),
-		head.WithExpiration(exp))
-	require.NoError(t, err)
-
-	p, err := head.SignedPayload(sig)
-	require.NoError(t, err)
-	assert.Equal(t, exp.UTC().Unix(), p.ExpiresAt)
-	assert.LessOrEqual(t, p.IssuedAt, p.ExpiresAt)
-
-	// Without the option, exp is unset.
-	sig, err = h.Sign(priv, head.WithIssuer("authority.example"))
-	require.NoError(t, err)
-	p, err = head.SignedPayload(sig)
-	require.NoError(t, err)
-	assert.Zero(t, p.ExpiresAt)
 }
 
 func TestSignedPayloadDecodeError(t *testing.T) {
@@ -471,4 +447,14 @@ func TestNilSignatureGuards(t *testing.T) {
 
 	h := head.NewHeader()
 	require.ErrorIs(t, h.Verify(nil), head.ErrSignaturePayload)
+}
+
+func TestSignWithSignerOption(t *testing.T) {
+	h := head.NewHeader()
+	h.Digest = dsig.NewSHA256Digest([]byte("doc"))
+	sig, err := h.Sign(dsig.NewES256Key(), head.WithSignerOption(dsig.WithJKU("https://example.com/jwks.json")))
+	require.NoError(t, err)
+	sig, err = dsig.ParseSignature(sig.String())
+	require.NoError(t, err)
+	assert.Equal(t, "https://example.com/jwks.json", sig.JKU())
 }

@@ -11,29 +11,26 @@ import (
 	"github.com/invopop/gobl/uuid"
 )
 
-// Request token limits: clients keep issuing windows short, and
-// verifiers enforce a hard ceiling on token age regardless of the
-// token's own exp claim.
+// Request token limits (README.md §6): the server receiving a token
+// accepts it for maxTokenAge from its iat, allowing for clock skew.
 const (
-	minTokenTTL     = 30 * time.Second
-	maxTokenTTL     = 5 * time.Minute
-	defaultTokenTTL = time.Minute
-	tokenClockSkew  = 30 * time.Second
+	maxTokenAge    = 5 * time.Minute
+	tokenClockSkew = 30 * time.Second
 )
 
 // TokenClaims is the signed payload of a /who request token. Iss is the
-// requester and Aud the address queried.
+// requester and Aud the address queried. JTI is unique to the token, so
+// a server can refuse one it has already seen.
 type TokenClaims struct {
 	Iss Address `json:"iss"`
 	Aud Address `json:"aud"`
 	Iat int64   `json:"iat"`
-	Exp int64   `json:"exp"`
 	JTI string  `json:"jti,omitempty"`
 }
 
-// NewToken creates a compact ES256 request token from iss to aud. A zero TTL
-// uses one minute; other values are clamped to 30 seconds through five minutes.
-func NewToken(key *dsig.PrivateKey, iss, aud Address, ttl time.Duration) (string, error) {
+// NewToken creates a compact ES256 request token from iss to aud, issued
+// now and with a unique jti. Servers accept it for five minutes.
+func NewToken(key *dsig.PrivateKey, iss, aud Address) (string, error) {
 	iss, err := ParseAddress(string(iss))
 	if err != nil {
 		return "", err
@@ -42,20 +39,10 @@ func NewToken(key *dsig.PrivateKey, iss, aud Address, ttl time.Duration) (string
 	if err != nil {
 		return "", err
 	}
-	switch {
-	case ttl == 0:
-		ttl = defaultTokenTTL
-	case ttl < minTokenTTL:
-		ttl = minTokenTTL
-	case ttl > maxTokenTTL:
-		ttl = maxTokenTTL
-	}
-	now := time.Now().UTC()
 	claims := &TokenClaims{
 		Iss: iss,
 		Aud: aud,
-		Iat: now.Unix(),
-		Exp: now.Add(ttl).Unix(),
+		Iat: time.Now().UTC().Unix(),
 		JTI: uuid.V7().String(),
 	}
 	sig, err := dsig.NewSignature(key, claims)
@@ -108,18 +95,15 @@ func (c *Client) VerifyToken(ctx context.Context, token string, aud Address) (Ad
 	if got, err := ParseAddress(string(verified.Aud)); err != nil || got != aud {
 		return "", fmt.Errorf("%w: audience mismatch (got %q, want %q)", ErrTokenInvalid, verified.Aud, aud)
 	}
-	if verified.Iat == 0 || verified.Exp == 0 {
-		return "", fmt.Errorf("%w: iat and exp are required", ErrTokenInvalid)
+	if verified.Iat == 0 {
+		return "", fmt.Errorf("%w: iat is required", ErrTokenInvalid)
 	}
 	now := time.Now().UTC()
 	iat := time.Unix(verified.Iat, 0)
 	if iat.After(now.Add(tokenClockSkew)) {
 		return "", fmt.Errorf("%w: issued in the future", ErrTokenExpired)
 	}
-	if now.After(time.Unix(verified.Exp, 0).Add(tokenClockSkew)) {
-		return "", fmt.Errorf("%w: exp has passed", ErrTokenExpired)
-	}
-	if now.Sub(iat) > maxTokenTTL+tokenClockSkew {
+	if now.Sub(iat) > maxTokenAge+tokenClockSkew {
 		return "", fmt.Errorf("%w: iat is too old", ErrTokenExpired)
 	}
 	if err := key.Allows(iat); err != nil {
