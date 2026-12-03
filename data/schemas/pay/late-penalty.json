@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/pay/late-penalty",
+  "$ref": "#/$defs/pay.LatePenalty",
+  "$defs": {
+    "pay.LatePenalty": {
+      "properties": {
+        "start": {
+          "$ref": "https://gobl.org/draft-0/cal/date",
+          "title": "Start Date",
+          "description": "Date from which the penalty applies."
+        },
+        "percent": {
+          "$ref": "https://gobl.org/draft-0/num/percentage",
+          "title": "Yearly Interest Percent",
+          "description": "Yearly interest percentage of the total with tax."
+        },
+        "amount": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Amount",
+          "description": "Fixed amount, including tax, to be added."
+        }
+      },
+      "type": "object",
+      "required": [
+        "start"
+      ],
+      "description": "LatePenalty describes a penalty added to the amount to be paid if payment is made after the start date."
+    }
+  }
+}

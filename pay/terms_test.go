@@ -209,3 +209,59 @@ func TestTermsJSONSchemaExtend(t *testing.T) {
 	assert.Len(t, prop.OneOf, 10)
 	assert.Equal(t, cbc.Key("end-of-month"), prop.OneOf[0].Const)
 }
+
+func TestTermsDiscountsAndPenalties(t *testing.T) {
+	t.Run("valid", func(t *testing.T) {
+		tm := &pay.Terms{
+			Key: pay.TermKeyDueDate,
+			Discounts: []*pay.EarlyDiscount{
+				{
+					End:     cal.NewDate(2026, 12, 10),
+					Percent: num.NewPercentage(2, 2),
+				},
+				{
+					End:    cal.NewDate(2026, 12, 20),
+					Amount: num.NewAmount(500, 2),
+				},
+			},
+			Penalties: []*pay.LatePenalty{
+				{
+					Start:   cal.NewDate(2027, 1, 1),
+					Percent: num.NewPercentage(8, 2),
+					Amount:  num.NewAmount(4000, 2),
+				},
+			},
+		}
+		assert.NoError(t, rules.Validate(tm))
+	})
+	t.Run("missing discount end date", func(t *testing.T) {
+		tm := &pay.Terms{
+			Discounts: []*pay.EarlyDiscount{
+				{Percent: num.NewPercentage(2, 2)},
+			},
+		}
+		err := rules.Validate(tm)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "[GOBL-PAY-EARLYDISCOUNT-01] ($.discounts[0].end) end date is required")
+	})
+	t.Run("missing penalty start date", func(t *testing.T) {
+		tm := &pay.Terms{
+			Penalties: []*pay.LatePenalty{
+				{Amount: num.NewAmount(4000, 2)},
+			},
+		}
+		err := rules.Validate(tm)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "[GOBL-PAY-LATEPENALTY-01] ($.penalties[0].start) start date is required")
+	})
+	t.Run("json round trip", func(t *testing.T) {
+		in := `{"key":"due-date","notes":"2% discount if paid within 10 days.","discounts":[{"end":"2026-12-10","percent":"2%"}],"penalties":[{"start":"2027-01-01","percent":"8%","amount":"40.00"}]}`
+		tm := new(pay.Terms)
+		require.NoError(t, json.Unmarshal([]byte(in), tm))
+		assert.Equal(t, "2026-12-10", tm.Discounts[0].End.String())
+		assert.Equal(t, "8%", tm.Penalties[0].Percent.String())
+		out, err := json.Marshal(tm)
+		require.NoError(t, err)
+		assert.JSONEq(t, in, string(out))
+	})
+}

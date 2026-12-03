@@ -23,6 +23,10 @@ type Terms struct {
 	DueDates []*DueDate `json:"due_dates,omitempty" jsonschema:"title=Due Dates"`
 	// Description of the conditions for payment.
 	Notes string `json:"notes,omitempty" jsonschema:"title=Notes"`
+	// Discounts offered for paying early. Only the highest applicable discount applies.
+	Discounts []*EarlyDiscount `json:"discounts,omitempty" jsonschema:"title=Early Payment Discounts"`
+	// Penalties applied for paying late. The one with the latest start date applies.
+	Penalties []*LatePenalty `json:"penalties,omitempty" jsonschema:"title=Late Payment Penalties"`
 	// Extensions to the terms for local codes.
 	Ext tax.Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
 }
@@ -132,6 +136,44 @@ func dueDateRules() *rules.Set {
 		),
 		rules.Field("amount",
 			rules.Assert("02", "amount must not be zero", num.NotZero),
+		),
+	)
+}
+
+// EarlyDiscount describes a discount offered on the amount to be paid if payment
+// is made before the end date. It does not alter the document's totals.
+type EarlyDiscount struct {
+	// Last date on which payment qualifies for the discount.
+	End *cal.Date `json:"end" jsonschema:"title=End Date"`
+	// Percentage of the total with tax to be discounted.
+	Percent *num.Percentage `json:"percent,omitempty" jsonschema:"title=Percent"`
+	// Amount, including tax, to be discounted.
+	Amount *num.Amount `json:"amount,omitempty" jsonschema:"title=Amount"`
+}
+
+func earlyDiscountRules() *rules.Set {
+	return rules.For(new(EarlyDiscount),
+		rules.Field("end",
+			rules.Assert("01", "end date is required", is.Present),
+		),
+	)
+}
+
+// LatePenalty describes a penalty added to the amount to be paid if payment is
+// made after the start date. It does not alter the document's totals.
+type LatePenalty struct {
+	// Date from which the penalty applies.
+	Start *cal.Date `json:"start" jsonschema:"title=Start Date"`
+	// Yearly interest percentage of the total with tax.
+	Percent *num.Percentage `json:"percent,omitempty" jsonschema:"title=Yearly Interest Percent"`
+	// Fixed amount, including tax, to be added.
+	Amount *num.Amount `json:"amount,omitempty" jsonschema:"title=Amount"`
+}
+
+func latePenaltyRules() *rules.Set {
+	return rules.For(new(LatePenalty),
+		rules.Field("start",
+			rules.Assert("01", "start date is required", is.Present),
 		),
 	)
 }

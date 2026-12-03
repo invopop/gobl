@@ -29,6 +29,22 @@
       ]
     },
     {
+      "id": "GOBL-PAY-EARLYDISCOUNT",
+      "object": "pay.EarlyDiscount",
+      "subsets": [
+        {
+          "field": "end",
+          "assert": [
+            {
+              "id": "GOBL-PAY-EARLYDISCOUNT-01",
+              "desc": "end date is required",
+              "tests": "present"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GOBL-PAY-INSTRUCTIONS",
       "object": "pay.Instructions",
       "subsets": [
@@ -51,6 +67,22 @@
                   "tests": "be or starts with one of [any, card, card+credit, card+debit, credit-transfer, credit-transfer+sepa, debit-transfer, cash, cheque, bank-draft, direct-debit, direct-debit+sepa, online, promissory-note, netting, other]"
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-PAY-LATEPENALTY",
+      "object": "pay.LatePenalty",
+      "subsets": [
+        {
+          "field": "start",
+          "assert": [
+            {
+              "id": "GOBL-PAY-LATEPENALTY-01",
+              "desc": "start date is required",
+              "tests": "present"
             }
           ]
         }
