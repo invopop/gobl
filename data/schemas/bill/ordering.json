@@ -96,6 +96,14 @@
           "title": "Despatch Advice",
           "description": "Despatch advice documents."
         },
+        "delivery_notes": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/org/document-ref"
+          },
+          "type": "array",
+          "title": "Delivery Notes",
+          "description": "Delivery note documents."
+        },
         "tender": {
           "items": {
             "$ref": "https://gobl.org/draft-0/org/document-ref"
