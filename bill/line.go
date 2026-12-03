@@ -29,6 +29,12 @@ type Line struct {
 	Order cbc.Code `json:"order,omitempty" jsonschema:"title=Order Reference"`
 	// Buyer accounting reference cost code to associate with the line.
 	Cost cbc.Code `json:"cost,omitempty" jsonschema:"title=Cost Reference"`
+	// References to lines in sales orders, despatch or receiving advice.
+	Ordering *LineOrdering `json:"ordering,omitempty" jsonschema:"title=Ordering Details"`
+	// Delivery details for the line, if different from those of the document.
+	Delivery *DeliveryDetails `json:"delivery,omitempty" jsonschema:"title=Delivery Details"`
+	// Document references for previous invoices that this line corrects or extends.
+	Preceding []*org.DocumentRef `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
 	// Details about the item, service, or good being sold.
 	Item *org.Item `json:"item" jsonschema:"title=Item"`
 	// Breakdown of the line item for more detailed information. The sum of all lines

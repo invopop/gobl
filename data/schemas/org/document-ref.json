@@ -49,6 +49,11 @@
           "title": "Lines",
           "description": "Line index numbers inside the document, if relevant."
         },
+        "line": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Line Reference",
+          "description": "Identifier of a specific line inside the document, if relevant."
+        },
         "identities": {
           "items": {
             "$ref": "https://gobl.org/draft-0/org/identity"

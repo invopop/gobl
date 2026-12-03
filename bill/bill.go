@@ -24,6 +24,7 @@ func init() {
 		Line{},
 		LineCharge{},
 		LineDiscount{},
+		LineOrdering{},
 		Ordering{},
 		PaymentDetails{},
 		PaymentLine{},

@@ -75,3 +75,13 @@ func TestDocumentRefCalculate(t *testing.T) {
 		assert.Equal(t, "2.10", dr.Tax.Sum.String())
 	})
 }
+
+func TestDocumentRefLine(t *testing.T) {
+	dr := &org.DocumentRef{
+		Code: "PO-123",
+		Line: " 10A ",
+	}
+	norm.Normalize(dr)
+	assert.Equal(t, "10A", dr.Line.String())
+	assert.NoError(t, rules.Validate(dr))
+}

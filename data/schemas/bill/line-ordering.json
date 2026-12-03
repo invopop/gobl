@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/bill/line-ordering",
+  "$ref": "#/$defs/bill.LineOrdering",
+  "$defs": {
+    "bill.LineOrdering": {
+      "properties": {
+        "sales": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/org/document-ref"
+          },
+          "type": "array",
+          "title": "Sales Orders",
+          "description": "Sales orders issued by the supplier or seller."
+        },
+        "despatch": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/org/document-ref"
+          },
+          "type": "array",
+          "title": "Despatch Advice",
+          "description": "Despatch advice documents, including delivery notes."
+        },
+        "receiving": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/org/document-ref"
+          },
+          "type": "array",
+          "title": "Receiving Advice",
+          "description": "Receiving advice documents."
+        }
+      },
+      "type": "object",
+      "description": "LineOrdering contains references to lines inside other documents that an invoice line relates to."
+    }
+  }
+}
