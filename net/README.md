@@ -281,11 +281,10 @@ identifies the sender and delivering an envelope twice changes nothing
 | `htm` | Optional HTTP method of the request, as in RFC 9449. |
 | `htu` | Optional URL of the request, without query and fragment, as in RFC 9449. |
 
-A token has no `exp`: the requester says when it signed, and the server
-decides how long that counts. A server checks the token against the
-requester's published key: the signature, the audience, the key's validity
-bounds, and the age of its `iat`. The limits are normative, because peers
-using other values would reject each other's tokens:
+A server checks the token against the requester's published key: the
+signature, the audience, the key's validity bounds, and the age of its
+`iat`. The limits are normative, because peers using other values would
+reject each other's tokens:
 
 | Parameter | Value |
 |---|---|
