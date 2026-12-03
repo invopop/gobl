@@ -13,9 +13,9 @@ import (
 	"github.com/invopop/gobl/uuid"
 )
 
-// Request token limits: clients keep issuing windows short, and
-// attestors enforce a hard ceiling on token age regardless of the
-// token's own exp claim.
+// Request token limits: clients keep issuing windows short, and the
+// server receiving a token enforces a hard ceiling on its age
+// regardless of the token's own exp claim.
 const (
 	minTokenTTL     = 30 * time.Second
 	maxTokenTTL     = 5 * time.Minute

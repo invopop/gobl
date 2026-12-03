@@ -345,8 +345,9 @@ type Attestation struct {
 // subject: each naming subject as its sub, with an iat no later than now
 // (allowing clock skew) and no more than a year ago, within its key's
 // validity period. It returns an error when there are none, or when the
-// envelope has a document that does not match its digest. An envelope
-// without a document is accepted: the signatures cover its header.
+// envelope has no digest or a document that does not match it. An
+// envelope without a document is accepted: the signatures cover its
+// header.
 func (c *Client) FindAttestations(ctx context.Context, env *gobl.Envelope, attestor, subject Address) ([]*Attestation, error) {
 	if env == nil || env.Head == nil || !env.Signed() {
 		return nil, fmt.Errorf("%w: envelope is not signed", ErrVerifyFailed)
@@ -354,6 +355,9 @@ func (c *Client) FindAttestations(ctx context.Context, env *gobl.Envelope, attes
 	if len(env.Signatures) > maxEnvelopeSignatures {
 		return nil, fmt.Errorf("%w: envelope carries %d signatures (max %d)",
 			ErrVerifyFailed, len(env.Signatures), maxEnvelopeSignatures)
+	}
+	if env.Head.Digest == nil {
+		return nil, fmt.Errorf("%w: envelope has no digest", ErrVerifyFailed)
 	}
 	if hasDocument(env) {
 		if err := checkDigest(env); err != nil {

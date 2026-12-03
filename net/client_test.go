@@ -533,3 +533,30 @@ func TestHTTPFetcherWrapsTransportErrors(t *testing.T) {
 	require.ErrorIs(t, err, ErrUnavailable)
 	assert.ErrorIs(t, err, context.Canceled)
 }
+
+func TestWithKeyCacheTTL(t *testing.T) {
+	assert.Equal(t, 10*time.Minute, NewClient(WithKeyCacheTTL(10*time.Minute)).keyTTL)
+	assert.Equal(t, time.Hour, NewClient(WithKeyCacheTTL(2*time.Hour)).keyTTL, "capped at an hour")
+	assert.Zero(t, NewClient(WithKeyCacheTTL(0)).keyTTL)
+}
+
+func TestHTTPFetcherSendsHeaders(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, []string{"a", "b"}, r.Header.Values("X-Test"))
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+	h := http.Header{"X-Test": {"a", "b"}}
+	_, err := newHTTPFetcher(true).Fetch(context.Background(), srv.URL, h)
+	require.NoError(t, err)
+}
+
+func TestHTTPFetcherPostUnexpectedStatus(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+	err := newHTTPFetcher(true).Post(context.Background(), srv.URL, []byte(`{}`))
+	require.ErrorIs(t, err, ErrFetchFailed)
+	assert.NotErrorIs(t, err, ErrUnavailable)
+}

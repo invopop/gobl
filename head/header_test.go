@@ -448,3 +448,13 @@ func TestNilSignatureGuards(t *testing.T) {
 	h := head.NewHeader()
 	require.ErrorIs(t, h.Verify(nil), head.ErrSignaturePayload)
 }
+
+func TestSignWithSignerOption(t *testing.T) {
+	h := head.NewHeader()
+	h.Digest = dsig.NewSHA256Digest([]byte("doc"))
+	sig, err := h.Sign(dsig.NewES256Key(), head.WithSignerOption(dsig.WithJKU("https://example.com/jwks.json")))
+	require.NoError(t, err)
+	sig, err = dsig.ParseSignature(sig.String())
+	require.NoError(t, err)
+	assert.Equal(t, "https://example.com/jwks.json", sig.JKU())
+}

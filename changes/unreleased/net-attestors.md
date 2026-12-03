@@ -12,6 +12,7 @@
 - `net`: `Client.VerifyRecord` reads an authority's countersignature on any document as a `Record` of when its subject was registered.
 - `dsig`: `PublicKey.Timestamp` holds a key's `timestamp` member, an RFC 3161 token.
 - `net`: only the first four signatures by one issuer are checked against its keys, and `Client.FetchKey` rejects a malformed `kid` without fetching it.
+- `net`: `WithKeyCacheTTL` keeps fetched keys for at most an hour.
 
 ## Fixed
 

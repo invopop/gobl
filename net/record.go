@@ -19,16 +19,23 @@ const maxAuthorityKeyPeriod = 24 * time.Hour
 
 // HeaderOnly returns a copy of env without its document, as a subject
 // sends it to an authority to be countersigned (README.md §7.1, §7.3).
+// The copy has its own header, so addressing or signing it leaves env
+// as it was.
 func HeaderOnly(env *gobl.Envelope) *gobl.Envelope {
 	out := *env
 	out.Document = nil
+	if env.Head != nil {
+		h := *env.Head
+		out.Head = &h
+	}
 	out.Signatures = append([]*dsig.Signature(nil), env.Signatures...)
 	return &out
 }
 
 // Countersign adds issuer's countersignature for subject to env, replacing
 // any earlier one by issuer for the same subject. An authority names the
-// attestor with head.WithAttestor. The envelope needs no document.
+// attestor with head.WithAttestor. The envelope needs no document. A
+// countersignature has no audience, so head.WithAudience is ignored.
 func Countersign(env *gobl.Envelope, key *dsig.PrivateKey, issuer, subject Address, opts ...head.SignOption) error {
 	if env == nil || env.Head == nil {
 		return fmt.Errorf("%w: envelope has no header", ErrVerifyFailed)
@@ -41,7 +48,7 @@ func Countersign(env *gobl.Envelope, key *dsig.PrivateKey, issuer, subject Addre
 	if err != nil {
 		return err
 	}
-	opts = append(opts, head.WithIssuer(issuer.String()), head.WithSubject(subject.String()))
+	opts = append(opts, head.WithIssuer(issuer.String()), head.WithSubject(subject.String()), head.WithAudience(""))
 	sig, err := env.Head.Sign(key, opts...)
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrVerifyFailed, err)

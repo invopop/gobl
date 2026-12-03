@@ -210,3 +210,10 @@ func TestHTTPFetcherPost(t *testing.T) {
 		assert.True(t, errors.Is(err, ErrUnavailable))
 	})
 }
+
+func TestSendNeedsRouting(t *testing.T) {
+	env := buildSignedEnvelope(t, dsig.NewES256Key(), "sender.example.com", "receiver.example.com")
+	env.Head.To = ""
+	err := NewClient(WithFetcher(new(mockPoster))).Send(context.Background(), env)
+	require.ErrorIs(t, err, ErrVerifyFailed)
+}
