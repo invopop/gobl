@@ -41,6 +41,7 @@ type TokenClaims struct {
 type TokenOption func(*tokenRequest)
 
 type tokenRequest struct {
+	bound  bool
 	method string
 	url    string
 }
@@ -48,9 +49,11 @@ type tokenRequest struct {
 // WithRequest binds a token to an HTTP method and URL. Given to NewToken, it
 // sets the htm and htu claims. Given to VerifyToken or VerifyAuthorization, it
 // is the request the token arrived with, as the requester addressed it, which
-// those claims must match. The URL's query and fragment are ignored.
+// those claims must match. The URL must be absolute and without user
+// information; its query and fragment are ignored.
 func WithRequest(method, url string) TokenOption {
 	return func(r *tokenRequest) {
+		r.bound = true
 		r.method = method
 		r.url = url
 	}
@@ -77,7 +80,7 @@ func NewToken(key *dsig.PrivateKey, iss, aud Address, ttl time.Duration, opts ..
 	}
 	req := requestOf(opts)
 	var htu string
-	if req != (tokenRequest{}) {
+	if req.bound {
 		if req.method == "" {
 			return "", errors.New("net: request token: method is required")
 		}
@@ -219,8 +222,11 @@ func requestURL(raw string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if u.Host == "" {
+	if u.Scheme == "" || u.Host == "" {
 		return "", fmt.Errorf("%q is not an absolute URL", raw)
+	}
+	if u.User != nil {
+		return "", fmt.Errorf("%q has user information", raw)
 	}
 	scheme := strings.ToLower(u.Scheme)
 	host := strings.ToLower(u.Hostname())

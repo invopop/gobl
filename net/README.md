@@ -306,7 +306,8 @@ MUST reject a token with only one of them, or whose `htm` is not the
 request's method or whose `htu` is not the URL the requester used, after
 syntax-based and scheme-based normalization (RFC 3986 §6.2.2, §6.2.3). A
 server behind a proxy compares the URL the requester used, not the one it
-receives. A token without them is accepted at any URL its `aud` serves.
+receives. An `htu` MUST be an absolute URL without user information. A token
+without them is accepted at any URL its `aud` serves.
 
 If the requester's key cannot be fetched because of a temporary failure, the
 token cannot be checked, which is not the same as being invalid: the server
