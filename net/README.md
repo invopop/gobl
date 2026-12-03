@@ -341,7 +341,7 @@ which attestors are worth relying on, so that receivers need not. Its
 countersignature MUST have:
 
 - the subject's address as its `sub`, once the authority has confirmed the
-  subject controls it (§7.1, step 5);
+  subject controls it (§7.1);
 - a signing time; and
 - an `att` naming a different participant from the authority, whose
   attestation of the subject the authority has checked and is less than a
@@ -360,7 +360,7 @@ together. An authority under load answers `429` or `503`, and the subject
 retries (§11).
 
 **Revocation.** An authority withdraws a registration by refusing to renew
-it (§7.1, step 5), and it stops counting within 30 days. An attestor
+it (§7.1), and it stops counting within 30 days. An attestor
 withdraws an attestation the same way, by refusing to attest the subject
 again, within a year.
 
@@ -369,7 +369,7 @@ withdraws the countersignatures the key no longer covers, for every subject,
 and is not a way to withdraw one. Nobody is told. Each subject replaces what
 it lost at its next renewal: the authority signs with its current key, and
 answers `403` when the attestation no longer counts, at which the subject
-asks its attestor again (§7.1, step 2). Until then the subject is
+asks its attestor again (§7.1). Until then the subject is
 unverified.
 
 A subject whose own key is compromised has nothing to sign again: it ends
@@ -399,72 +399,56 @@ Sender status is a policy for sending, not a requirement for receiving. A
 receive-only address may publish only an inbox and keys, and may answer
 `/who` with `204`.
 
-### 7.1 The attestation exchange
+### 7.1 Getting attested and registered
 
-The subject holds its own party envelope throughout and presents it to the
-attestor, then to the authority. Nobody delivers it on the subject's behalf.
+The subject holds its own party envelope throughout. It presents it to an
+attestor, then to an authority, and each returns it with a countersignature
+added. Nobody delivers it on the subject's behalf.
 
-1. The subject prepares its party envelope.
-2. It asks an attestor of its choosing to attest it for an address, by
-   opening a session with the attestor and then delivering the envelope to
-   the attestor's inbox, from its own address to the attestor's. How a
-   session is opened and what is checked in it are the attestor's own: this
-   is where the KYC/KYB process happens. The attestor's checks MUST establish
-   that the party describes the organization presenting it, and that this
-   organization controls the address. The delivery proves control (§5.2)
-   but not who holds the address, so the attestor MUST accept it only for an
-   address named in a session it has already authenticated. The checks may
-   start before the subject has an address; the countersignature cannot. The
-   attestor answers the delivery as §8.3 describes, with `403` when it has
-   no session open for the address. A `202` means the envelope was received,
-   not that the subject is attested.
-3. On success the attestor countersigns that exact envelope, unchanged in
-   UUID and digest, as issuer, with the subject's address as `sub` and
-   a signing time. It removes any
-   earlier attestation countersignature of its own. It does not set an
-   `att`: that is the authority's to write.
-4. The attestor delivers the envelope to the subject's inbox, from its own
-   address to the subject's, and retries on temporary failures (§11). Like
-   any delivery it carries the attestor's confirming signature (§5),
-   separate from the countersignature. The subject removes the confirming
-   signature and keeps the countersignature. An attestor MAY offer the
-   envelope by other routes as well. One that refuses sends no envelope: it
-   tells the subject through the session of step 2, whenever its checks end.
-   A countersignature is a statement already made: an attestor MUST NOT treat
-   an undeliverable result as a failed attestation, and MUST NOT sign again
-   on a retry, which would make the attestation look newer than it is. A subject that
-   never received one asks again, at step 2.
-5. The subject delivers the envelope to the authority's inbox, from its own
-   address to the authority's, which shows it controls the address. It need
-   send only the header and signatures, without the document (§8.3): every
-   check the authority makes is on these. A subject MAY include the
-   document, for example to be listed in a directory the authority offers,
-   which is outside this specification. The authority decides when it receives the request, and answers
-   as §8.3 describes:
-   - Where the envelope carries an attestation countersignature for the
-     subject from an attestor the authority accepts, valid and less than a
-     year old (§7.2), the authority notes the address, the attestor, and the
-     attestation's signing time. The first time it sees an attestation, the
-     attestor's key MUST also be valid at that moment (§4).
-   - It MUST answer `403` unless it has such a note for the address, less
-     than a year old, and has not withdrawn it.
-   - A `202` means the subject is registered. The authority countersigns,
-     naming the attestor, removes any earlier countersignatures of its own,
-     and delivers the result, without the document, to the subject's
-     inbox, with its own confirming signature and retries as in step 4.
+Both exchanges are ordinary deliveries (§8.3). The subject delivers the
+envelope to the other's inbox from its own address, which shows it controls
+that address (§5.2). The attestor or authority delivers it back to the
+subject's inbox, unchanged in UUID and digest, carrying two signatures of
+its own: the confirming signature every delivery has (§5), and its
+countersignature. The subject keeps the countersignature in place of any
+earlier one by the same issuer, and discards the confirming signature.
 
-   The subject adds the countersignature to its envelope and publishes it
-   at `/who`. A subject that does not receive it repeats this step.
+A countersignature is a statement already made. A result that cannot be
+delivered is retried (§11) and MUST NOT be signed again, which would make it
+look newer than it is. A subject that never receives one asks again.
 
-Steps 3 and 5 may be far apart. Another address needs its own attestation,
-though an attestor that has already checked the organization need only confirm
-it controls the new address. A subject whose receivers rely on its attestor
-directly may stop after step 4 and publish the envelope at `/who`.
+**Attestation.** How a subject applies to an attestor, and what the attestor
+checks, are the attestor's own: this is where the KYC/KYB process happens.
+The checks MUST establish that the party describes the organization
+presenting it, and that this organization controls the address. A delivery
+proves control of an address but not who holds it, so an attestor MUST
+accept one only for an address named in an application it has already
+authenticated, and answers `403` otherwise. A `202` means the envelope was
+received, not that the subject is attested. An attestor that refuses sends
+nothing, and tells the subject through its own process.
 
-**Renewal** repeats step 5 before the registration is 30 days old, with the
-attestation countersignature still on the envelope. The new registration
-replaces the old one: an envelope carries one countersignature per
-authority, so renewals do not build up towards the limits in §9.
+An attestor MAY take the envelope and return its countersignature by other
+means, as long as it establishes that the subject controls the address.
+
+Another address needs its own attestation, though an attestor that has
+already checked the organization need only confirm it controls the new
+address. A subject whose receivers rely on its attestor directly publishes
+the attested envelope at `/who` and goes no further.
+
+**Registration.** The subject delivers the attested envelope to the
+authority. It need send only the header and signatures, without the document
+(§8.3): every check the authority makes is on these. A subject MAY include
+the document, for example to be listed in a directory the authority offers,
+which is outside this specification.
+
+The authority MUST answer `403` unless it has, on this envelope or from an
+earlier one for the same address, an attestation countersignature from an
+attestor it accepts that is valid and less than a year old (§7.2), and has
+not withdrawn it. The first time it sees an attestation, the attestor's key
+MUST also be valid at that moment (§4). A `202` means the subject is
+registered: the authority countersigns, naming the attestor, and delivers
+the header and signatures back. The subject adds the countersignature to its
+envelope and publishes it at `/who`.
 
 For each address it registers, the authority keeps the attestor and the
 attestation's signing time, and nothing else about the subject. It also
@@ -472,8 +456,11 @@ keeps what it refuses: the addresses it has withdrawn and the attestors it
 no longer names. An authority MAY limit how old an attestation it will
 accept, using its signing time.
 
-A subject asks its attestor for a new attestation (step 2) before the
-current one is a year old, and registers again with it.
+**Renewal.** The subject registers again before the registration is 30 days
+old, with the attestation countersignature still on the envelope, and asks
+its attestor again before the attestation is a year old. An envelope carries
+one countersignature per issuer, so renewals do not build up towards the
+limits in §9.
 
 An attestor needs no relationship with any authority: whether and where the
 subject registers is the subject's choice, and whether to accept the attestor
@@ -523,7 +510,7 @@ key the subject publishes as valid confirms a delivery from it.
 ### 7.3 Countersigning other documents
 
 An authority countersigns any envelope a registered subject sends it, not
-only a party envelope. The exchange and the rule are those of §7.1, step 5:
+only a party envelope. The exchange and the rule are those of registration (§7.1):
 the subject delivers the header and signatures to the authority's inbox, the
 authority answers `403` unless it has a note for the address, and otherwise
 delivers them back with its countersignature. Sent a header alone, the
