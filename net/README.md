@@ -279,11 +279,10 @@ identifies the sender and delivering an envelope twice changes nothing
 | `iat` | Required issue time. |
 | `jti` | Optional identifier, unique to the token. |
 
-A token has no `exp`: the requester says when it signed, and the server
-decides how long that counts. A server checks the token against the
-requester's published key: the signature, the audience, the key's validity
-bounds, and the age of its `iat`. The limits are normative, because peers
-using other values would reject each other's tokens:
+A server checks the token against the requester's published key: the
+signature, the audience, the key's validity bounds, and the age of its
+`iat`. The limits are normative, because peers using other values would
+reject each other's tokens:
 
 | Parameter | Value |
 |---|---|
