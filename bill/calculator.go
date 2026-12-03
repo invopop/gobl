@@ -194,19 +194,19 @@ func calculate(doc billable) error {
 		t.Taxes = nil
 	}
 
-	roundTotalsAndPreparePayments(doc, cur, t)
+	roundTotalsAndPreparePayments(doc, cur, rr, t)
 
 	return nil
 }
 
-func roundTotalsAndPreparePayments(doc billable, cur currency.Code, t *Totals) {
+func roundTotalsAndPreparePayments(doc billable, cur currency.Code, rr cbc.Key, t *Totals) {
 	zero := cur.Def().Zero()
 	// Before calculating the amount due and advances, we need to round
 	// everything. Payments reflect real monetary values and can never
 	// be fractions of the currency.
 	roundLines(doc.getLines())
-	roundDiscounts(doc.getDiscounts(), cur)
-	roundCharges(doc.getCharges(), cur)
+	roundDiscounts(doc.getDiscounts(), cur, rr)
+	roundCharges(doc.getCharges(), cur, rr)
 	t.round(zero)
 
 	if t.Rounding != nil {
