@@ -3,6 +3,27 @@
   "package": "pay",
   "subsets": [
     {
+      "id": "GOBL-PAY-DIRECTDEBIT",
+      "object": "pay.DirectDebit",
+      "subsets": [
+        {
+          "field": "bic",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-PAY-DIRECTDEBIT-01",
+                  "desc": "BIC must be valid",
+                  "tests": "matches ^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GOBL-PAY-DUEDATE",
       "object": "pay.DueDate",
       "subsets": [

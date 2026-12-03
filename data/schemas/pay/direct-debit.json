@@ -25,6 +25,21 @@
           "title": "Account",
           "description": "Account identifier to be debited by the direct debit."
         },
+        "name": {
+          "type": "string",
+          "title": "Account Name",
+          "description": "Name of the account to be debited."
+        },
+        "bic": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "BIC",
+          "description": "Bank Identifier Code of the payment service provider holding the account."
+        },
+        "clearing": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Clearing Code",
+          "description": "National bank or branch clearing identifier of the payment service provider\nholding the account, when no BIC is available."
+        },
         "meta": {
           "$ref": "https://gobl.org/draft-0/cbc/meta",
           "title": "Meta",

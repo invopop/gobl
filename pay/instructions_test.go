@@ -82,3 +82,44 @@ func TestOnline(t *testing.T) {
 	assert.Equal(t, "Test", inst.Online[0].Label)
 	assert.Equal(t, "https://example.com", inst.Online[0].URL)
 }
+
+func TestDirectDebit(t *testing.T) {
+	t.Run("normalize", func(t *testing.T) {
+		dd := &pay.DirectDebit{
+			Ref:      " MANDATE-1 ",
+			Account:  "DE89370400440532013000",
+			Name:     "  Provide One GmbH\t",
+			BIC:      " COBADEFFXXX ",
+			Clearing: " 37040044 ",
+		}
+		norm.Normalize(dd)
+		assert.Equal(t, "Provide One GmbH", dd.Name)
+		assert.Equal(t, "COBADEFFXXX", dd.BIC.String())
+		assert.Equal(t, "37040044", dd.Clearing.String())
+	})
+	t.Run("valid", func(t *testing.T) {
+		dd := &pay.DirectDebit{
+			Account: "DE89370400440532013000",
+			Name:    "Provide One GmbH",
+			BIC:     "COBADEFFXXX",
+		}
+		assert.NoError(t, rules.Validate(dd))
+	})
+	t.Run("invalid BIC", func(t *testing.T) {
+		dd := &pay.DirectDebit{
+			Account: "DE89370400440532013000",
+			BIC:     "COBA",
+		}
+		err := rules.Validate(dd)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "[GOBL-PAY-DIRECTDEBIT-01] ($.bic) BIC must be valid")
+	})
+	t.Run("json", func(t *testing.T) {
+		in := `{"ref":"MANDATE-1","creditor":"DE98ZZZ09999999999","account":"DE89370400440532013000","name":"Provide One GmbH","bic":"COBADEFFXXX"}`
+		dd := new(pay.DirectDebit)
+		require.NoError(t, json.Unmarshal([]byte(in), dd))
+		out, err := json.Marshal(dd)
+		require.NoError(t, err)
+		assert.JSONEq(t, in, string(out))
+	})
+}

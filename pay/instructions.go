@@ -72,8 +72,23 @@ type DirectDebit struct {
 	Creditor string `json:"creditor,omitempty" jsonschema:"title=Creditor ID"`
 	// Account identifier to be debited by the direct debit.
 	Account string `json:"account,omitempty" jsonschema:"title=Account"`
+	// Name of the account to be debited.
+	Name string `json:"name,omitempty" jsonschema:"title=Account Name"`
+	// Bank Identifier Code of the payment service provider holding the account.
+	BIC cbc.Code `json:"bic,omitempty" jsonschema:"title=BIC"`
+	// National bank or branch clearing identifier of the payment service provider
+	// holding the account, when no BIC is available.
+	Clearing cbc.Code `json:"clearing,omitempty" jsonschema:"title=Clearing Code"`
 	// Additional semi-structured data that may be useful.
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
+}
+
+func directDebitRules() *rules.Set {
+	return rules.For(new(DirectDebit),
+		rules.Field("bic",
+			rules.AssertIfPresent("01", "BIC must be valid", IsBIC),
+		),
+	)
 }
 
 // CreditTransfer contains fields that can be used for making payments via
@@ -90,8 +105,8 @@ type CreditTransfer struct {
 	// National bank or branch clearing identifier, such as a Danish registration
 	// number, UK sort code, or US routing number.
 	Clearing cbc.Code `json:"clearing,omitempty" jsonschema:"title=Clearing Code"`
-	// Name of the bank.
-	Name string `json:"name,omitempty" jsonschema:"title=Name"`
+	// Name of the account to be credited.
+	Name string `json:"name,omitempty" jsonschema:"title=Account Name"`
 	// Bank office branch address, not normally required.
 	Branch *org.Address `json:"branch,omitempty" jsonschema:"title=Branch"`
 	// Additional semi-structured data that may be useful.
