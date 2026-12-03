@@ -569,6 +569,13 @@ func TestRequestURL(t *testing.T) {
 		"https://example.com/a/b/..":          "https://example.com/a/",
 		"https://example.com/../../a/.":       "https://example.com/a/",
 		"https://example.com/%7Euser/%2f":     "https://example.com/~user/%2F",
+		"http://example.com:080/a":            "http://example.com/a",
+		"https://example.com:000443/a":        "https://example.com/a",
+		"https://example.com:08443/a":         "https://example.com:8443/a",
+		"https://example.com:000/a":           "https://example.com:0/a",
+		"https://example.com:/a":              "https://example.com/a",
+		"https://example.com/a/%2e%2e/b":      "https://example.com/b",
+		"https://example.com/a/%2E/b":         "https://example.com/a/b",
 	} {
 		got, err := requestURL(raw)
 		require.NoError(t, err, raw)
@@ -580,6 +587,8 @@ func TestRequestURL(t *testing.T) {
 		"//example.com/a",
 		"mailto:someone@example.com",
 		"https://user:pass@example.com/a",
+		"https://:443/a",
+		"https://[fe80::1%25eth0]/a",
 	} {
 		_, err := requestURL(raw)
 		assert.Error(t, err, raw)

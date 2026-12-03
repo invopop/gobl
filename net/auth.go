@@ -206,7 +206,7 @@ func requestURL(raw string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if u.Scheme == "" || u.Host == "" {
+	if u.Scheme == "" || u.Hostname() == "" {
 		return "", fmt.Errorf("%q is not an absolute URL", raw)
 	}
 	if u.User != nil {
@@ -214,13 +214,23 @@ func requestURL(raw string) (string, error) {
 	}
 	scheme := strings.ToLower(u.Scheme)
 	host := strings.ToLower(u.Hostname())
+	if strings.Contains(host, "%") {
+		return "", fmt.Errorf("%q has an IPv6 zone", raw)
+	}
 	if strings.Contains(host, ":") {
 		host = "[" + host + "]"
 	}
 	defaultPort := map[string]string{"http": "80", "https": "443"}[scheme]
-	if port := u.Port(); port != "" && port != defaultPort {
-		host += ":" + port
+	if port := u.Port(); port != "" {
+		if port = strings.TrimLeft(port, "0"); port == "" {
+			port = "0"
+		}
+		if port != defaultPort {
+			host += ":" + port
+		}
 	}
+	// A percent-encoded dot is a dot (RFC 3986 §6.2.2.2), so encodings are
+	// normalized before dot segments are removed.
 	path := removeDotSegments(normalizePercent(u.EscapedPath()))
 	if path == "" {
 		path = "/"
