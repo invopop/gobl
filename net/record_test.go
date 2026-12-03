@@ -182,7 +182,12 @@ func TestVerifyRecord(t *testing.T) {
 	})
 
 	t.Run("ignores other signatures", func(t *testing.T) {
-		env := newEnv(t, att, head.WithAudience(subject.String()))
+		env := buildDelivery(t, dsig.NewES256Key(), subject, authority)
+		env.Signatures = nil
+		require.NoError(t, env.Sign(authKey, att,
+			head.WithIssuer(authority.String()),
+			head.WithSubject(subject.String()),
+			head.WithAudience(subject.String())))
 		_, err := good.VerifyRecord(ctx, env)
 		require.ErrorIs(t, err, ErrNotEndorsed)
 
@@ -234,4 +239,131 @@ func TestKeyTimestampImprint(t *testing.T) {
 	later := cal.TimestampOf(from.Time.Add(time.Hour))
 	pk.ValidFrom = &later
 	assert.NotEqual(t, a, KeyTimestampImprint(pk))
+}
+
+func TestHeaderOnlyCopiesHeader(t *testing.T) {
+	subject := Address("supplier.example.com")
+	authority := Address("lookup.example.org")
+	other := Address("attest.example.net")
+	key := dsig.NewES256Key()
+	own := buildDelivery(t, key, subject, authority)
+
+	req := HeaderOnly(own)
+	require.NoError(t, Sign(req, key, subject, other))
+	assert.Equal(t, other.URI(), req.Head.To)
+	assert.Equal(t, authority.URI(), own.Head.To, "the original keeps its routing")
+	assert.NotSame(t, own.Head, req.Head)
+
+	t.Run("without a header", func(t *testing.T) {
+		out := HeaderOnly(&gobl.Envelope{})
+		assert.Nil(t, out.Head)
+	})
+}
+
+func TestCountersignHasNoAudience(t *testing.T) {
+	subject := Address("supplier.example.com")
+	attestor := Address("attest.example.net")
+	env := buildDelivery(t, dsig.NewES256Key(), subject, attestor)
+	env.Signatures = nil
+
+	require.NoError(t, Countersign(env, dsig.NewES256Key(), attestor, subject, head.WithAudience("other.example")))
+	require.Len(t, env.Signatures, 1)
+	p, err := head.SignedPayload(env.Signatures[0])
+	require.NoError(t, err)
+	assert.Empty(t, p.Aud)
+	assert.Equal(t, subject.String(), p.Sub)
+	assert.Equal(t, attestor.String(), p.Iss)
+}
+
+func TestFindAttestationsNeedsDigest(t *testing.T) {
+	subject := Address("supplier.example.com")
+	attestor := Address("attest.example.net")
+	attKey := dsig.NewES256Key()
+	client := NewClient(WithFetcher(&mapFetcher{data: map[string][]byte{
+		attestor.KeyURL(attKey.ID()): jwkFromKey(t, attKey),
+	}}))
+	env := HeaderOnly(buildDelivery(t, dsig.NewES256Key(), subject, attestor))
+	env.Signatures = nil
+	env.Head.Digest = nil
+	require.NoError(t, Countersign(env, attKey, attestor, subject))
+
+	_, err := client.FindAttestations(context.Background(), env, attestor, subject)
+	require.ErrorIs(t, err, ErrVerifyFailed)
+	assert.ErrorContains(t, err, "no digest")
+}
+
+func TestAddCountersignaturesSkipsBadAddresses(t *testing.T) {
+	subject := Address("supplier.example.com")
+	authority := Address("lookup.example.org")
+	dst := buildDelivery(t, dsig.NewES256Key(), subject, authority)
+	src := HeaderOnly(dst)
+	src.Signatures = nil
+	key := dsig.NewES256Key()
+	for _, opts := range [][]head.SignOption{
+		{head.WithIssuer("not an address"), head.WithSubject(subject.String())},
+		{head.WithIssuer(authority.String()), head.WithSubject("not an address")},
+	} {
+		sig, err := src.Head.Sign(key, opts...)
+		require.NoError(t, err)
+		src.Signatures = append(src.Signatures, sig)
+	}
+	before := len(dst.Signatures)
+	require.NoError(t, AddCountersignatures(dst, src))
+	assert.Len(t, dst.Signatures, before)
+}
+
+func TestKeyTimestampImprintWithoutValidity(t *testing.T) {
+	assert.Empty(t, KeyTimestampImprint(nil))
+	assert.Empty(t, KeyTimestampImprint(dsig.NewES256Key().Public()))
+}
+
+func TestVerifyRecordCandidates(t *testing.T) {
+	ctx := context.Background()
+	subject := Address("supplier.example.com")
+	authority := Address("lookup.example.org")
+	attestor := Address("attest.example.net")
+	authKey := dsig.NewES256Key()
+	from := time.Now().Add(-time.Hour)
+	c := NewClient(WithAuthorities(authority), WithFetcher(&mapFetcher{data: map[string][]byte{
+		authority.KeyURL(authKey.ID()): authorityJWK(t, authKey, from, from.Add(24*time.Hour), "dG9rZW4="),
+	}}))
+	att := head.WithAttestor(attestor.String())
+	newEnv := func(t *testing.T) *gobl.Envelope {
+		env := buildDelivery(t, dsig.NewES256Key(), subject, authority)
+		env.Signatures = nil
+		return env
+	}
+
+	t.Run("skips a signature without a valid subject", func(t *testing.T) {
+		env := newEnv(t)
+		require.NoError(t, env.Sign(authKey, att, head.WithIssuer(authority.String())))
+		_, err := c.VerifyRecord(ctx, env)
+		require.ErrorIs(t, err, ErrNotEndorsed)
+	})
+
+	t.Run("rejects a countersignature for another envelope", func(t *testing.T) {
+		env := newEnv(t)
+		other := newEnv(t)
+		require.NoError(t, Countersign(other, authKey, authority, subject, att))
+		env.Signatures = other.Signatures
+		_, err := c.VerifyRecord(ctx, env)
+		require.ErrorIs(t, err, ErrVerifyFailed)
+	})
+
+	t.Run("checks only the first few by one authority", func(t *testing.T) {
+		env := newEnv(t)
+		other := newEnv(t)
+		for range maxIssuerCandidates {
+			sig, err := other.Head.Sign(authKey, att,
+				head.WithIssuer(authority.String()), head.WithSubject(subject.String()))
+			require.NoError(t, err)
+			env.Signatures = append(env.Signatures, sig)
+		}
+		sig, err := env.Head.Sign(authKey, att,
+			head.WithIssuer(authority.String()), head.WithSubject(subject.String()))
+		require.NoError(t, err)
+		env.Signatures = append(env.Signatures, sig)
+		_, err = c.VerifyRecord(ctx, env)
+		require.ErrorIs(t, err, ErrVerifyFailed)
+	})
 }

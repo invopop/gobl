@@ -222,8 +222,9 @@ func WithSubject(sub string) SignOption {
 // GOBL Net address (a bare FQDN) of the participant that attested the
 // party's identity (KYC/KYB). Set by registration
 // authorities on their countersignatures; the named attestor is
-// expected to countersign the same envelope. Default (no option)
-// leaves it unset — the signature asserts registration only.
+// expected to countersign the same envelope. A signature with a `sub`
+// and an `att` is a registration, one with only a `sub` is an
+// attestation, and one with neither is an ordinary signature.
 func WithAttestor(v string) SignOption {
 	return func(o *signOptions) { o.attestor = v }
 }

@@ -1420,3 +1420,44 @@ func TestVerifyEndorsementDirect(t *testing.T) {
 		require.ErrorIs(t, err, ErrSignatureExpired)
 	})
 }
+
+func TestDirectAttestorList(t *testing.T) {
+	ctx := context.Background()
+	subjectAddr := Address("subject.example")
+	newEnv := func(t *testing.T) *gobl.Envelope {
+		msg := &note.Message{Content: "party doc"}
+		msg.SetUUID(uuid.V7())
+		env, err := gobl.Envelop(msg)
+		require.NoError(t, err)
+		env.Head.From = subjectAddr.URI()
+		env.Head.To = testRequester.URI()
+		return env
+	}
+	client := func(attestors ...Address) *Client {
+		return NewClient(WithAuthorities(), WithAttestors(attestors...), WithFetcher(&mapFetcher{}))
+	}
+
+	t.Run("skips invalid and repeated entries", func(t *testing.T) {
+		env := newEnv(t)
+		signPair(t, env)
+		addAttestation(t, env, subjectAddr)
+		end, err := client("not an address", testAttestor, testAttestor).VerifyEndorsement(ctx, env)
+		require.NoError(t, err)
+		assert.Equal(t, testAttestor, end.Attestor)
+	})
+
+	t.Run("needs the subject's own signature", func(t *testing.T) {
+		env := newEnv(t)
+		addAttestation(t, env, subjectAddr)
+		_, err := client(testAttestor).VerifyEndorsement(ctx, env)
+		require.Error(t, err)
+	})
+}
+
+func TestLatestIssued(t *testing.T) {
+	at := func(sec int64) foundAttestation {
+		return foundAttestation{p: &head.SigningPayload{IssuedAt: sec}}
+	}
+	got := latestIssued([]foundAttestation{at(100), at(300), at(200)})
+	assert.Equal(t, time.Unix(300, 0).UTC(), got.UTC())
+}

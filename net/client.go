@@ -25,6 +25,7 @@ const (
 // iss/kid values growing the cache without bound.
 const (
 	defaultKeyCacheTTL = 5 * time.Minute
+	maxKeyCacheTTL     = time.Hour
 	maxKeyCacheEntries = 1024
 )
 
@@ -352,10 +353,11 @@ func WithAttestors(addrs ...Address) ClientOption {
 
 // WithKeyCacheTTL overrides how long fetched public keys are reused
 // before being fetched again. Zero disables the cache; the default is
-// five minutes.
+// five minutes, and anything over an hour is treated as an hour
+// (README.md §9).
 func WithKeyCacheTTL(d time.Duration) ClientOption {
 	return func(c *Client) {
-		c.keyTTL = d
+		c.keyTTL = min(d, maxKeyCacheTTL)
 	}
 }
 
