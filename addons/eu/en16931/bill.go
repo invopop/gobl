@@ -143,6 +143,16 @@ func billInvoiceRules() *rules.Set {
 				rules.Assert("09", "customer name is required (BR-7)", is.Present),
 			),
 		),
+		// Payment: BR-CO-25 requires payment details when amount is due. It is
+		// still in EN 16931-1, though the validation artefacts dropped it in 1.3.16.
+		rules.When(is.Func("is due standard invoice", isDueStandardInvoice),
+			rules.Field("payment",
+				rules.Assert("06", "payment details are required when amount is due (BR-CO-25)", is.Present),
+				rules.Field("terms",
+					rules.Assert("07", "payment terms are required when amount is due (BR-CO-25)", is.Present),
+				),
+			),
+		),
 	)
 }
 
@@ -242,6 +252,17 @@ func exemptTaxCatsWithoutVATEX(inv *bill.Invoice) map[cbc.Code]bool {
 		}
 	}
 	return needNote
+}
+
+func isDue(inv *bill.Invoice) bool {
+	return inv.Totals != nil &&
+		((inv.Totals.Due != nil && !inv.Totals.Due.IsZero()) ||
+			(inv.Totals.Due == nil && !inv.Totals.Payable.IsZero()))
+}
+
+func isDueStandardInvoice(val any) bool {
+	inv, ok := val.(*bill.Invoice)
+	return ok && inv != nil && inv.Type.In(bill.InvoiceTypeStandard) && isDue(inv)
 }
 
 func billDiscountHasReasonOrAllowance(val any) bool {
