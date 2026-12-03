@@ -42,6 +42,8 @@ func calculateLine(l *Line, cur currency.Code, rates []*currency.ExchangeRate, r
 	}
 	zero := cur.Def().Zero()
 
+	calculateOrgDocumentRefs(l.Preceding, cur, rr)
+
 	if len(l.Substituted) > 0 {
 		// Calculate the substituted line items, which have no consequence on the
 		// final calculations, but still need some kind of normalization.

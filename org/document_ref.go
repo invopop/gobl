@@ -31,6 +31,8 @@ type DocumentRef struct {
 	Currency currency.Code `json:"currency,omitempty" jsonschema:"title=Currency"`
 	// Line index numbers inside the document, if relevant.
 	Lines []int `json:"lines,omitempty" jsonschema:"title=Lines"`
+	// Identifier of a specific line inside the document, if relevant.
+	Line cbc.Code `json:"line,omitempty" jsonschema:"title=Line Reference"`
 	// List of additional codes, IDs, or SKUs which can be used to identify the document or its contents, agreed upon by the supplier and customer.
 	Identities []*Identity `json:"identities,omitempty" jsonschema:"title=Identities"`
 	// Tax period in which the referred document had an effect required by some tax regimes and formats.

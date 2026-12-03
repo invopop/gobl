@@ -1,0 +1,236 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "ea60ec49bb35887247b9c5adfe79e064f61ecd234f377ac2aaf5f01f21613ea0"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/bill/invoice",
+		"$regime": "DE",
+		"$addons": [
+			"eu-en16931-v2017"
+		],
+		"uuid": "0193f5c4-8e2a-7b31-9d4c-6a2f0e8b3d71",
+		"type": "standard",
+		"series": "SAMPLE",
+		"code": "004",
+		"issue_date": "2022-02-01",
+		"currency": "EUR",
+		"tax": {
+			"ext": {
+				"untdid-document-type": "380"
+			}
+		},
+		"supplier": {
+			"name": "Provide One GmbH",
+			"tax_id": {
+				"country": "DE",
+				"code": "111111125"
+			},
+			"people": [
+				{
+					"name": {
+						"given": "John",
+						"surname": "Doe"
+					},
+					"emails": [
+						{
+							"addr": "billing@example.com"
+						}
+					]
+				}
+			],
+			"inboxes": [
+				{
+					"email": "billing@example.com"
+				}
+			],
+			"addresses": [
+				{
+					"num": "16",
+					"street": "Dietmar-Hopp-Allee",
+					"locality": "Walldorf",
+					"code": "69190",
+					"country": "DE"
+				}
+			],
+			"telephones": [
+				{
+					"num": "+49100200300"
+				}
+			]
+		},
+		"customer": {
+			"name": "Sample Consumer",
+			"tax_id": {
+				"country": "DE",
+				"code": "282741168"
+			},
+			"inboxes": [
+				{
+					"email": "billing@example.com"
+				}
+			],
+			"addresses": [
+				{
+					"num": "25",
+					"street": "Werner-Heisenberg-Allee",
+					"locality": "München",
+					"code": "80939",
+					"country": "DE"
+				}
+			],
+			"emails": [
+				{
+					"addr": "email@sample.com"
+				}
+			],
+			"telephones": [
+				{
+					"num": "+49100200300"
+				}
+			]
+		},
+		"lines": [
+			{
+				"i": 1,
+				"quantity": "20",
+				"ordering": {
+					"purchases": [
+						{
+							"code": "PO-2022-0042",
+							"line": "10"
+						}
+					],
+					"delivery_notes": [
+						{
+							"code": "DN-1187",
+							"line": "1"
+						}
+					]
+				},
+				"delivery": {
+					"receiver": {
+						"name": "Sample Consumer Lager",
+						"addresses": [
+							{
+								"num": "5",
+								"street": "Industriestraße",
+								"locality": "Mannheim",
+								"code": "68159",
+								"country": "DE"
+							}
+						]
+					},
+					"date": "2022-01-28"
+				},
+				"item": {
+					"name": "Server hardware",
+					"price": "90.00",
+					"unit": "one"
+				},
+				"sum": "1800.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "general",
+						"percent": "19%",
+						"ext": {
+							"untdid-tax-category": "S"
+						}
+					}
+				],
+				"total": "1800.00"
+			},
+			{
+				"i": 2,
+				"quantity": "1",
+				"ordering": {
+					"purchases": [
+						{
+							"code": "PO-2022-0042",
+							"line": "20"
+						}
+					]
+				},
+				"preceding": [
+					{
+						"type": "standard",
+						"issue_date": "2021-12-15",
+						"code": "SAMPLE-000",
+						"line": "1"
+					}
+				],
+				"item": {
+					"name": "Installation, second phase",
+					"price": "250.00",
+					"unit": "one"
+				},
+				"sum": "250.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "general",
+						"percent": "19%",
+						"ext": {
+							"untdid-tax-category": "S"
+						}
+					}
+				],
+				"total": "250.00"
+			}
+		],
+		"ordering": {
+			"code": "12345"
+		},
+		"payment": {
+			"terms": {
+				"notes": "Please pay within 10 days"
+			},
+			"instructions": {
+				"key": "credit-transfer+sepa",
+				"credit_transfer": [
+					{
+						"iban": "DE89370400440532013000",
+						"name": "Random Bank Co."
+					}
+				],
+				"ext": {
+					"untdid-payment-means": "58"
+				}
+			}
+		},
+		"totals": {
+			"sum": "2050.00",
+			"total": "2050.00",
+			"taxes": {
+				"categories": [
+					{
+						"code": "VAT",
+						"rates": [
+							{
+								"key": "standard",
+								"ext": {
+									"untdid-tax-category": "S"
+								},
+								"base": "2050.00",
+								"percent": "19%",
+								"amount": "389.50"
+							}
+						],
+						"amount": "389.50"
+					}
+				],
+				"sum": "389.50"
+			},
+			"tax": "389.50",
+			"total_with_tax": "2439.50",
+			"payable": "2439.50"
+		}
+	}
+}

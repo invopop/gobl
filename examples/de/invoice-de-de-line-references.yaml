@@ -1,0 +1,102 @@
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$addons:
+  - "eu-en16931-v2017"
+uuid: "0193f5c4-8e2a-7b31-9d4c-6a2f0e8b3d71"
+currency: "EUR"
+issue_date: "2022-02-01"
+series: "SAMPLE"
+code: "004"
+
+supplier:
+  tax_id:
+    country: "DE"
+    code: "111111125" # random
+  name: "Provide One GmbH"
+  inboxes:
+    - email: "billing@example.com"
+  people:
+    - name:
+        given: "John"
+        surname: "Doe"
+      emails:
+        - addr: "billing@example.com"
+  addresses:
+    - num: "16"
+      street: "Dietmar-Hopp-Allee"
+      locality: "Walldorf"
+      code: "69190"
+      country: "DE"
+  telephones:
+    - num: "+49100200300"
+
+customer:
+  tax_id:
+    country: "DE"
+    code: "282741168"
+  name: "Sample Consumer"
+  inboxes:
+    - email: "billing@example.com"
+  emails:
+    - addr: "email@sample.com"
+  addresses:
+    - num: "25"
+      street: "Werner-Heisenberg-Allee"
+      locality: "München"
+      code: "80939"
+      country: "DE"
+  telephones:
+    - num: "+49100200300"
+
+lines:
+  - quantity: 20
+    ordering:
+      purchases:
+        - code: "PO-2022-0042"
+          line: "10"
+      delivery_notes:
+        - code: "DN-1187"
+          line: "1"
+    delivery:
+      receiver:
+        name: "Sample Consumer Lager"
+        addresses:
+          - num: "5"
+            street: "Industriestraße"
+            locality: "Mannheim"
+            code: "68159"
+            country: "DE"
+      date: "2022-01-28"
+    item:
+      name: "Server hardware"
+      price: "90.00"
+    taxes:
+      - cat: VAT
+        rate: standard
+  - quantity: 1
+    ordering:
+      purchases:
+        - code: "PO-2022-0042"
+          line: "20"
+    preceding:
+      - type: "standard"
+        code: "SAMPLE-000"
+        issue_date: "2021-12-15"
+        line: "1"
+    item:
+      name: "Installation, second phase"
+      price: "250.00"
+    taxes:
+      - cat: VAT
+        rate: standard
+
+ordering:
+  code: "12345"
+
+payment:
+  instructions:
+    key: "credit-transfer+sepa"
+    credit_transfer:
+      - iban: "DE89370400440532013000"
+        name: "Random Bank Co."
+  terms:
+    detail: "Please pay within 10 days"

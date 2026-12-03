@@ -42,6 +42,24 @@
           "title": "Cost Reference",
           "description": "Buyer accounting reference cost code to associate with the line."
         },
+        "ordering": {
+          "$ref": "https://gobl.org/draft-0/bill/ordering",
+          "title": "Ordering Details",
+          "description": "Ordering details for the line, such as references to lines in purchase orders\nor despatch advice."
+        },
+        "delivery": {
+          "$ref": "https://gobl.org/draft-0/bill/delivery-details",
+          "title": "Delivery Details",
+          "description": "Delivery details for the line, if different from those of the document."
+        },
+        "preceding": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/org/document-ref"
+          },
+          "type": "array",
+          "title": "Preceding Details",
+          "description": "Document references for previous invoices that this line corrects or extends."
+        },
         "item": {
           "$ref": "https://gobl.org/draft-0/org/item",
           "title": "Item",

@@ -49,6 +49,8 @@ type Ordering struct {
 	Receiving []*org.DocumentRef `json:"receiving,omitempty" jsonschema:"title=Receiving Advice"`
 	// Despatch advice documents.
 	Despatch []*org.DocumentRef `json:"despatch,omitempty" jsonschema:"title=Despatch Advice"`
+	// Delivery note documents.
+	DeliveryNotes []*org.DocumentRef `json:"delivery_notes,omitempty" jsonschema:"title=Delivery Notes"`
 	// Call for tender or lot the document relates to.
 	Tender []*org.DocumentRef `json:"tender,omitempty" jsonschema:"title=Tender Advice"`
 }
