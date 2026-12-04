@@ -64,7 +64,7 @@ func normalizeTaxNote(n *tax.Note) {
 	}
 
 	// Forward: if key is present, ensure the ext is set
-	if code := vatKeyMap.Get(n.Key); !code.IsEmpty() {
+	if code := vatCategoryCode(n.Key); !code.IsEmpty() {
 		n.Ext = n.Ext.Merge(tax.ExtensionsOf(cbc.CodeMap{
 			untdid.ExtKeyTaxCategory: code,
 		}))

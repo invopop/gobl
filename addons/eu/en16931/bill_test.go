@@ -8,6 +8,7 @@ import (
 	"github.com/invopop/gobl/addons/eu/en16931"
 	"github.com/invopop/gobl/bill"
 	"github.com/invopop/gobl/cal"
+	"github.com/invopop/gobl/catalogues/cef"
 	"github.com/invopop/gobl/catalogues/untdid"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/norm"
@@ -287,6 +288,50 @@ func TestExemptionNoteValidation(t *testing.T) {
 		inv := testInvoiceStandard(t)
 		require.NoError(t, inv.Calculate())
 		assert.NoError(t, rules.Validate(inv))
+	})
+
+	t.Run("margin scheme with its vatex code does not need note", func(t *testing.T) {
+		inv := testInvoiceStandard(t)
+		inv.Lines = append(inv.Lines, &bill.Line{
+			Quantity: num.MakeAmount(1, 0),
+			Item:     &org.Item{Name: "Painting", Price: num.NewAmount(150000, 2)},
+			Taxes: tax.Set{
+				{
+					Category: tax.CategoryVAT,
+					Key:      tax.KeyMarginArt,
+					Percent:  num.NewPercentage(0, 2),
+				},
+			},
+		})
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+		rates := inv.Totals.Taxes.Category(tax.CategoryVAT).Rates
+		require.Len(t, rates, 2)
+		assert.Equal(t, "E", rates[1].Ext.Get(untdid.ExtKeyTaxCategory).String())
+		assert.Equal(t, "VATEX-EU-I", rates[1].Ext.Get(cef.ExtKeyVATEX).String())
+		assert.Equal(t, "1500.00", rates[1].Base.String())
+		assert.Equal(t, "0.00", rates[1].Amount.String())
+		assert.Equal(t, "190.00", inv.Totals.Tax.String())
+	})
+
+	t.Run("note normalization adds tax category for margin scheme", func(t *testing.T) {
+		n := &tax.Note{
+			Category: tax.CategoryVAT,
+			Key:      tax.KeyMarginSecondHand,
+			Text:     "Margin scheme - Second-hand goods",
+		}
+		norm.Normalize(n, tax.AddonContext(en16931.V2017))
+		assert.Equal(t, "E", n.Ext.Get(untdid.ExtKeyTaxCategory).String())
+	})
+
+	t.Run("note normalization skips national margin scheme", func(t *testing.T) {
+		n := &tax.Note{
+			Category: tax.CategoryVAT,
+			Key:      tax.KeyMargin,
+			Text:     "Margin scheme",
+		}
+		norm.Normalize(n, tax.AddonContext(en16931.V2017))
+		assert.False(t, n.Ext.Has(untdid.ExtKeyTaxCategory))
 	})
 }
 

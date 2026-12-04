@@ -1,0 +1,64 @@
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$addons:
+  - "eu-en16931-v2017"
+uuid: "6f4d5f45-2d93-47cb-8a05-ab9e20d957b2"
+currency: "EUR"
+issue_date: "2026-12-04"
+series: "SAMPLE"
+code: "002"
+
+supplier:
+  tax_id:
+    country: "DE"
+    code: "111111125" # random
+  name: "Provide One GmbH"
+  inboxes:
+    - email: "billing@example.com"
+  addresses:
+    - num: "16"
+      street: "Dietmar-Hopp-Allee"
+      locality: "Walldorf"
+      code: "69190"
+      country: "DE"
+
+customer:
+  tax_id:
+    country: "DE"
+    code: "282741168"
+  name: "Sample Consumer"
+  inboxes:
+    - email: "billing@example.com"
+  addresses:
+    - num: "25"
+      street: "Werner-Heisenberg-Allee"
+      locality: "München"
+      code: "80939"
+      country: "DE"
+
+lines:
+  # EN 16931-1:2017 reports margin schemes as exempt (E) with the scheme's
+  # VATEX code, and an exempt category requires a 0% rate (BR-E-05).
+  - quantity: 1
+    item:
+      name: "Oil painting"
+      price: "1500.00"
+    taxes:
+      - cat: VAT
+        key: margin+art
+        percent: "0%"
+  - quantity: 1
+    item:
+      name: "Framing"
+      price: "120.00"
+    taxes:
+      - cat: VAT
+        rate: general
+
+payment:
+  instructions:
+    key: "credit-transfer+sepa"
+    credit_transfer:
+      - iban: "DE89370400440532013000"
+        name: "Random Bank Co."
+  terms:
+    detail: "Please pay within 10 days"

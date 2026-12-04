@@ -93,6 +93,23 @@ func newAddon() *tax.AddonDef {
 				| export | G | Export outside the EU |
 				| outside-scope | O | Not subject to VAT |
 
+				### Margin schemes
+
+				EN 16931-1:2017 has no tax categories for margin schemes, so they are reported
+				as exempt (E), with the CEF VATEX code of the scheme. The key determines the
+				VATEX code, replacing any other set in the ` + "`cef-vatex`" + ` extension.
+
+				| GOBL Tax Key | UNTDID 5305 Code | CEF VATEX Code |
+				|--------------|------------------|----------------|
+				| margin+travel | E | VATEX-EU-D |
+				| margin+second-hand | E | VATEX-EU-F |
+				| margin+art | E | VATEX-EU-I |
+				| margin+antiques | E | VATEX-EU-J |
+
+				An exempt category requires a VAT rate of 0 (BR-E-05), so the percent of
+				these combos must be 0%. The ` + "`margin`" + ` key, for national margin schemes,
+				is not supported, and neither are margin scheme keys for IGIC.
+
 				### Other
 
 				For Spanish special territories, **IGIC** (Canary Islands) maps to code **L** and **IPSI** (Ceuta and Melilla) maps to code **M**.

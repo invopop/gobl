@@ -319,6 +319,36 @@
                   "tests": "ext 'untdid-tax-category' in [AE, E, G, K, O, S, Z]"
                 }
               ]
+            },
+            {
+              "field": "key",
+              "assert": [
+                {
+                  "id": "GOBL-EU-EN16931-TAX-COMBO-08",
+                  "desc": "VAT key 'margin' is not supported by EN 16931-1:2017, which has no category for national margin schemes; use 'margin+travel', 'margin+second-hand', 'margin+art' or 'margin+antiques' if one applies",
+                  "tests": "not one of [margin]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "guard": "is margin scheme",
+          "subsets": [
+            {
+              "field": "percent",
+              "subsets": [
+                {
+                  "guard": "present",
+                  "assert": [
+                    {
+                      "id": "GOBL-EU-EN16931-TAX-COMBO-09",
+                      "desc": "margin scheme VAT percent must be 0% under EN 16931-1:2017, which reports margin schemes as exempt (BR-E-05)",
+                      "tests": "equals 0%"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -332,6 +362,16 @@
                   "id": "GOBL-EU-EN16931-TAX-COMBO-03",
                   "desc": "must use IGIC category code",
                   "tests": "ext 'untdid-tax-category' in [L]"
+                }
+              ]
+            },
+            {
+              "field": "key",
+              "assert": [
+                {
+                  "id": "GOBL-EU-EN16931-TAX-COMBO-10",
+                  "desc": "IGIC margin scheme keys are not supported by EN 16931-1:2017, which reports margin schemes only for VAT",
+                  "tests": "not (be or starts with one of [margin])"
                 }
               ]
             }
