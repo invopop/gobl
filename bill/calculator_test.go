@@ -799,3 +799,38 @@ func TestCalculatePricesIncludeCurrencyRounding(t *testing.T) {
 		assert.Equal(t, "1239.67", irpf.Base.String())
 	})
 }
+
+func TestCalculatePaymentTermsDiscountsAndPenalties(t *testing.T) {
+	inv := baseInvoiceWithLines(t)
+	inv.Tax.PricesInclude = ""
+	inv.Payment = &bill.PaymentDetails{
+		Terms: &pay.Terms{
+			DueDates: []*pay.DueDate{
+				{
+					Date:    cal.NewDate(2022, 7, 13),
+					Percent: num.NewPercentage(100, 2),
+				},
+			},
+			Discounts: []*pay.EarlyDiscount{
+				{
+					End:     cal.NewDate(2022, 6, 23),
+					Percent: num.NewPercentage(2, 2),
+					Amount:  num.NewAmount(2420, 2),
+				},
+			},
+			Penalties: []*pay.LatePenalty{
+				{
+					Start:  cal.NewDate(2022, 7, 14),
+					Amount: num.NewAmount(4000, 2),
+				},
+			},
+		},
+	}
+	require.NoError(t, inv.Calculate())
+	assert.Equal(t, "1210.00", inv.Totals.Payable.String())
+	assert.Nil(t, inv.Totals.Due)
+	assert.Equal(t, "1210.00", inv.Payment.Terms.DueDates[0].Amount.String())
+	assert.Equal(t, "24.20", inv.Payment.Terms.Discounts[0].Amount.String())
+	assert.Equal(t, "40.00", inv.Payment.Terms.Penalties[0].Amount.String())
+	require.NoError(t, rules.Validate(inv))
+}
