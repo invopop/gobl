@@ -272,6 +272,9 @@ func (ord *Order) getDiscounts() []*Discount {
 func (ord *Order) getCharges() []*Charge {
 	return ord.Charges
 }
+func (ord *Order) getOutlays() []*Outlay {
+	return nil
+}
 func (ord *Order) getPaymentDetails() *PaymentDetails {
 	return ord.Payment
 }

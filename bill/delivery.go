@@ -326,6 +326,9 @@ func (dlv *Delivery) getDiscounts() []*Discount {
 func (dlv *Delivery) getCharges() []*Charge {
 	return dlv.Charges
 }
+func (dlv *Delivery) getOutlays() []*Outlay {
+	return nil
+}
 func (dlv *Delivery) getPaymentDetails() *PaymentDetails {
 	return nil // no payment for deliveries
 }

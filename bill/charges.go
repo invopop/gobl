@@ -17,6 +17,7 @@ import (
 // and are intentionally kept lean.
 const (
 	ChargeKeyStampDuty cbc.Key = "stamp-duty"
+	// Deprecated: use invoice outlays for amounts charged on behalf of a third party.
 	ChargeKeyOutlay    cbc.Key = "outlay"
 	ChargeKeyTax       cbc.Key = "tax"
 	ChargeKeyCustoms   cbc.Key = "customs"
