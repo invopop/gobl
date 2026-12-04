@@ -106,6 +106,41 @@
             "en": "Outside scope"
           },
           "no_percent": true
+        },
+        {
+          "key": "margin",
+          "name": {
+            "en": "Margin scheme"
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+travel",
+          "name": {
+            "en": "Margin scheme: travel agents"
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+second-hand",
+          "name": {
+            "en": "Margin scheme: second-hand goods"
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+art",
+          "name": {
+            "en": "Margin scheme: works of art"
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+antiques",
+          "name": {
+            "en": "Margin scheme: collector's items and antiques"
+          },
+          "no_amount": true
         }
       ],
       "rates": [

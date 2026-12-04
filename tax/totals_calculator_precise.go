@@ -41,7 +41,7 @@ func (tc *TotalCalculator) removeIncludedTaxes(taxLines []*taxLine) error {
 			if err := tc.checkIncludedCombo(c); err != nil {
 				return err
 			}
-			if c.Percent == nil {
+			if !c.HasAmount() {
 				// no taxes, skip
 				continue
 			}
@@ -61,9 +61,9 @@ func (t *Total) calculatePreciseFinalSums(zero num.Amount) {
 		ct.Amount = zero
 		ct.Surcharge = nil
 		for _, rt := range ct.Rates {
-			if rt.Percent == nil {
+			if rt.Percent == nil || keyHasNoAmount(ct.Code, rt.Key) {
 				rt.Amount = zero
-				continue // exempt, nothing else to do
+				continue // exempt or no amount, nothing else to do
 			}
 			rt.Amount = rt.Percent.Of(rt.Base)
 			ct.Amount = ct.Amount.MatchPrecision(rt.Amount)

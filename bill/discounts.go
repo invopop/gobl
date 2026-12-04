@@ -147,7 +147,7 @@ func (m *Discount) GetTotal() num.Amount {
 func (m *Discount) removeIncludedTaxes(cat cbc.Code) *Discount {
 	accuracy := defaultTaxRemovalAccuracy
 	rate := m.Taxes.Get(cat)
-	if rate == nil || rate.Percent == nil {
+	if !rate.HasAmount() {
 		return m
 	}
 	m2 := *m

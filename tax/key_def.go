@@ -18,4 +18,14 @@ type KeyDef struct {
 
 	// When true, a tax combo using this key should not define a percent value.
 	NoPercent bool `json:"no_percent,omitempty" jsonschema:"title=No Percent"`
+	// When true, a tax combo using this key keeps its percent, but no tax amount
+	// is calculated from it. Applies to keys of the global categories.
+	NoAmount bool `json:"no_amount,omitempty" jsonschema:"title=No Amount"`
+}
+
+// keyHasNoAmount reports whether the global category definition marks the
+// key as one for which no tax amount is calculated.
+func keyHasNoAmount(cat cbc.Code, key cbc.Key) bool {
+	kd := Category(cat).KeyDef(key)
+	return kd != nil && kd.NoAmount
 }
