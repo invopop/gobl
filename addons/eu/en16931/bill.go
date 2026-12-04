@@ -31,7 +31,7 @@ var discountKeyMap = map[cbc.Key]cbc.Code{
 // sense to use the UNTDID codes directly in the extensions.
 var chargeKeyMap = map[cbc.Key]cbc.Code{
 	bill.ChargeKeyStampDuty: "ST",
-	bill.ChargeKeyOutlay:    "AAE",
+	bill.ChargeKeyOutlay:    "AAE", //nolint:staticcheck // kept while the key is deprecated
 	bill.ChargeKeyTax:       "TX",
 	bill.ChargeKeyCustoms:   "ABW",
 	bill.ChargeKeyDelivery:  "DL",

@@ -28,6 +28,8 @@ type Totals struct {
 	RetainedTax *num.Amount `json:"retained_tax,omitempty" jsonschema:"title=Retained Tax"`
 	// Adjustment amount applied to the invoice totals to meet rounding rules or expectations.
 	Rounding *num.Amount `json:"rounding,omitempty" jsonschema:"title=Rounding"`
+	// Total of amounts charged on behalf of third parties, added to the amount payable.
+	Outlays *num.Amount `json:"outlays,omitempty" jsonschema:"title=Outlays"`
 	// Final amount to be paid after retained taxes and rounding adjustments.
 	Payable num.Amount `json:"payable" jsonschema:"title=Payable"`
 	// Total amount already paid in advance by the customer.
@@ -53,6 +55,7 @@ func (t *Totals) reset(zero num.Amount) {
 	t.TotalWithTax = zero
 	t.RetainedTax = nil
 	// t.Rounding = nil // may have been provided externally
+	t.Outlays = nil
 	t.Payable = zero
 	t.Advances = nil
 	t.Due = nil
@@ -86,6 +89,9 @@ func (t *Totals) round(zero num.Amount) {
 	t.TotalWithTax = t.TotalWithTax.Rescale(e)
 	if t.RetainedTax != nil {
 		*t.RetainedTax = t.RetainedTax.Rescale(e)
+	}
+	if t.Outlays != nil {
+		*t.Outlays = t.Outlays.Rescale(e)
 	}
 	t.Payable = t.Payable.Rescale(e)
 	if t.Advances != nil {
