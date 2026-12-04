@@ -1,0 +1,44 @@
+$schema: "https://gobl.org/draft-0/bill/invoice"
+uuid: "0193f5e3-9a1d-7c62-b4e8-1f6a3c9d2b07"
+currency: "EUR"
+issue_date: "2022-02-01"
+code: "SAMPLE-MARGIN-001"
+
+supplier:
+  tax_id:
+    country: "ES"
+    code: "B98602642" # random
+  name: "Provide One S.L."
+  emails:
+    - addr: "billing@example.com"
+  addresses:
+    - num: "42"
+      street: "Calle Pradillo"
+      locality: "Madrid"
+      region: "Madrid"
+      code: "28002"
+      country: "ES"
+
+customer:
+  uuid: "00000000-0000-0000-0000-000000000000" # should be removed
+  tax_id:
+    country: "ES"
+    code: "54387763P"
+  name: "Sample Consumer"
+
+lines:
+  - quantity: 1
+    item:
+      name: "Oil painting, second-hand"
+      price: "1200.00"
+    taxes:
+      - cat: VAT
+        key: margin+art
+        rate: general
+  - quantity: 1
+    item:
+      name: "Delivery and installation"
+      price: "80.00"
+    taxes:
+      - cat: VAT
+        rate: general

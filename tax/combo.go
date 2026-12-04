@@ -94,6 +94,12 @@ func normalizeCombo(c *Combo) {
 	}
 }
 
+// HasAmount returns true when a tax amount is calculated from the combo's
+// percent: it has a percent and its key does not suppress the amount.
+func (c *Combo) HasAmount() bool {
+	return c != nil && c.Percent != nil && !keyHasNoAmount(c.Category, c.Key)
+}
+
 func (c *Combo) calculate(country l10n.TaxCountryCode, date cal.Date) error {
 	if c.Country == country {
 		c.Country = ""

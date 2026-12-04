@@ -44,6 +44,26 @@
                   {
                     "const": "outside-scope",
                     "title": "Outside scope"
+                  },
+                  {
+                    "const": "margin",
+                    "title": "Margin scheme"
+                  },
+                  {
+                    "const": "margin+travel",
+                    "title": "Margin scheme: travel agents"
+                  },
+                  {
+                    "const": "margin+second-hand",
+                    "title": "Margin scheme: second-hand goods"
+                  },
+                  {
+                    "const": "margin+art",
+                    "title": "Margin scheme: works of art"
+                  },
+                  {
+                    "const": "margin+antiques",
+                    "title": "Margin scheme: collector's items and antiques"
                   }
                 ]
               }

@@ -140,7 +140,7 @@ func (m *Charge) GetTotal() num.Amount {
 func (m *Charge) removeIncludedTaxes(cat cbc.Code) *Charge {
 	accuracy := defaultTaxRemovalAccuracy
 	rate := m.Taxes.Get(cat)
-	if rate == nil || rate.Percent == nil {
+	if !rate.HasAmount() {
 		return m
 	}
 	m2 := *m

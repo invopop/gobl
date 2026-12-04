@@ -270,7 +270,7 @@ func normalizeSubLineItemPrice(sl *SubLine) {
 func removeLineIncludedTaxes(line *Line, cat cbc.Code) *Line {
 	accuracy := defaultTaxRemovalAccuracy
 	rate := line.Taxes.Get(cat)
-	if rate == nil || rate.Percent == nil || line.Item == nil {
+	if !rate.HasAmount() || line.Item == nil {
 		return line
 	}
 
