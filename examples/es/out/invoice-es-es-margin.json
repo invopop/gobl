@@ -1,0 +1,131 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "d8891d19e10bf7796ecc6f923f137eb74c3ad9b7356bfb2c34b22c6fbc92bac3"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/bill/invoice",
+		"$regime": "ES",
+		"$tags": [
+			"second-hand-goods"
+		],
+		"uuid": "099b3981-8aa4-4045-9094-bcde58ed7733",
+		"type": "standard",
+		"series": "SAMPLE",
+		"code": "025",
+		"issue_date": "2026-12-04",
+		"currency": "EUR",
+		"tax": {
+			"prices_include": "VAT",
+			"notes": [
+				{
+					"cat": "VAT",
+					"key": "second-hand-goods",
+					"text": "Régimen especial de los bienes usados."
+				}
+			]
+		},
+		"supplier": {
+			"name": "Provide One S.L.",
+			"tax_id": {
+				"country": "ES",
+				"code": "B98602642"
+			},
+			"addresses": [
+				{
+					"num": "42",
+					"street": "Calle Pradillo",
+					"locality": "Madrid",
+					"region": "Madrid",
+					"code": "28002",
+					"country": "ES"
+				}
+			],
+			"emails": [
+				{
+					"addr": "billing@example.com"
+				}
+			]
+		},
+		"customer": {
+			"name": "Sample Consumer",
+			"tax_id": {
+				"country": "ES",
+				"code": "54387763P"
+			}
+		},
+		"lines": [
+			{
+				"i": 1,
+				"quantity": "1",
+				"item": {
+					"name": "Used road bicycle",
+					"price": "850.00"
+				},
+				"sum": "850.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "margin+second-hand",
+						"percent": "21%"
+					}
+				],
+				"total": "850.00"
+			},
+			{
+				"i": 2,
+				"quantity": "1",
+				"item": {
+					"name": "Bicycle tune-up",
+					"price": "60.50"
+				},
+				"sum": "60.50",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "general",
+						"percent": "21.0%"
+					}
+				],
+				"total": "60.50"
+			}
+		],
+		"totals": {
+			"sum": "910.50",
+			"tax_included": "10.50",
+			"total": "900.00",
+			"taxes": {
+				"categories": [
+					{
+						"code": "VAT",
+						"rates": [
+							{
+								"key": "margin+second-hand",
+								"base": "850.00",
+								"percent": "21%",
+								"no_amount": true,
+								"amount": "0.00"
+							},
+							{
+								"key": "standard",
+								"base": "50.00",
+								"percent": "21.0%",
+								"amount": "10.50"
+							}
+						],
+						"amount": "10.50"
+					}
+				],
+				"sum": "10.50"
+			},
+			"tax": "10.50",
+			"total_with_tax": "910.50",
+			"payable": "910.50"
+		}
+	}
+}

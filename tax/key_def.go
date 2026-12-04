@@ -18,4 +18,8 @@ type KeyDef struct {
 
 	// When true, a tax combo using this key should not define a percent value.
 	NoPercent bool `json:"no_percent,omitempty" jsonschema:"title=No Percent"`
+	// When true, a tax combo using this key keeps its percent, but no tax amount
+	// is calculated from it, as in margin schemes where the tax is due on the
+	// supplier's margin and is not shown on the document.
+	NoAmount bool `json:"no_amount,omitempty" jsonschema:"title=No Amount"`
 }

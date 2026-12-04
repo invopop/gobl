@@ -142,6 +142,44 @@ func TestPaymentLineCalculation(t *testing.T) {
 		assert.Equal(t, "60.50", pl.Due.String(), "should be half of the payable amount")
 	})
 
+	t.Run("with partial payments and a margin scheme", func(t *testing.T) {
+		pl := &PaymentLine{
+			Index: 1,
+			Document: &org.DocumentRef{
+				Series:    "F1",
+				Code:      "01235",
+				IssueDate: cal.NewDate(2025, 1, 24),
+				Payable:   num.NewAmount(22100, 2),
+				Tax: &tax.Total{
+					Categories: []*tax.CategoryTotal{
+						{
+							Code: "VAT",
+							Rates: []*tax.RateTotal{
+								{
+									Base:    num.MakeAmount(10000, 2),
+									Percent: num.NewPercentage(21, 2),
+								},
+								{
+									Key:      tax.KeyMarginSecondHand,
+									Base:     num.MakeAmount(10000, 2),
+									Percent:  num.NewPercentage(21, 2),
+									NoAmount: true,
+								},
+							},
+						},
+					},
+				},
+			},
+			Amount: num.MakeAmount(11050, 2),
+		}
+		require.NoError(t, pl.calculate(nil, currency.EUR, tax.RoundingRulePrecise))
+		assert.Equal(t, "10.50", pl.Tax.Sum.String(), "should be half of the standard tax only")
+		rt := pl.Tax.Categories[0].Rates[1]
+		assert.True(t, rt.NoAmount)
+		assert.Equal(t, "50.00", rt.Base.String())
+		assert.Equal(t, "0.00", rt.Amount.String())
+	})
+
 	t.Run("with partial payments and taxes 25%", func(t *testing.T) {
 		pl := &PaymentLine{
 			Index: 1,

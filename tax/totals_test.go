@@ -48,6 +48,13 @@ func TestTotalClone(t *testing.T) {
 							Amount:  num.MakeAmount(100, 2),
 						},
 					},
+					{
+						Key:      tax.KeyMarginArt,
+						Base:     num.MakeAmount(10000, 2),
+						Percent:  num.NewPercentage(210, 3),
+						NoAmount: true,
+						Amount:   num.MakeAmount(0, 2),
+					},
 				},
 				Amount:    num.MakeAmount(2100, 2),
 				Surcharge: num.NewAmount(100, 2),
@@ -366,6 +373,59 @@ func TestTotalMerge(t *testing.T) {
 		assert.Equal(t, int64(4200), tt3.Category("VAT").Rates[0].Amount.Value())
 		assert.Equal(t, tax.KeyStandard, tt3.Category("VAT").Rates[0].Key)
 	})
+	t.Run("merge with rates without amounts", func(t *testing.T) {
+		tt := &tax.Total{
+			Categories: []*tax.CategoryTotal{
+				{
+					Code: tax.CategoryVAT,
+					Rates: []*tax.RateTotal{
+						{
+							Key:     tax.KeyStandard,
+							Base:    num.MakeAmount(10000, 2),
+							Percent: num.NewPercentage(210, 3),
+							Amount:  num.MakeAmount(2100, 2),
+						},
+					},
+					Amount: num.MakeAmount(2100, 2),
+				},
+			},
+			Sum: num.MakeAmount(2100, 2),
+		}
+		tt2 := &tax.Total{
+			Categories: []*tax.CategoryTotal{
+				{
+					Code: tax.CategoryVAT,
+					Rates: []*tax.RateTotal{
+						{
+							Key:      tax.KeyMarginArt,
+							Base:     num.MakeAmount(10000, 2),
+							Percent:  num.NewPercentage(210, 3),
+							NoAmount: true,
+							Amount:   num.MakeAmount(0, 2),
+						},
+					},
+					Amount: num.MakeAmount(0, 2),
+				},
+			},
+			Sum: num.MakeAmount(0, 2),
+		}
+		tt3 := tt.Merge(tt2)
+		rates := tt3.Category("VAT").Rates
+		require.Len(t, rates, 2)
+		assert.False(t, rates[0].NoAmount)
+		assert.Equal(t, "21.00", rates[0].Amount.String())
+		assert.True(t, rates[1].NoAmount)
+		assert.Equal(t, "100.00", rates[1].Base.String())
+		assert.Equal(t, "0.00", rates[1].Amount.String())
+		assert.Equal(t, "21.00", tt3.Sum.String())
+
+		tt4 := tt3.Merge(tt2)
+		rates = tt4.Category("VAT").Rates
+		require.Len(t, rates, 2)
+		assert.Equal(t, "100.00", rates[0].Base.String())
+		assert.Equal(t, "200.00", rates[1].Base.String())
+		assert.True(t, rates[1].NoAmount)
+	})
 	t.Run("merge with different rate percents", func(t *testing.T) {
 		tt := &tax.Total{
 			Categories: []*tax.CategoryTotal{
@@ -584,6 +644,38 @@ func TestTotalCalculate(t *testing.T) {
 		assert.Equal(t, int64(2100), tt.Sum.Value())
 		assert.Equal(t, int64(2100), tt.Category("VAT").Amount.Value())
 		assert.Equal(t, int64(2100), tt.Category("VAT").Rates[0].Amount.Value())
+	})
+	t.Run("rates without amounts", func(t *testing.T) {
+		for _, rr := range []cbc.Key{tax.RoundingRulePrecise, tax.RoundingRuleCurrency} {
+			t.Run(rr.String(), func(t *testing.T) {
+				tt := &tax.Total{
+					Categories: []*tax.CategoryTotal{
+						{
+							Code: tax.CategoryVAT,
+							Rates: []*tax.RateTotal{
+								{
+									Key:     tax.KeyStandard,
+									Base:    num.MakeAmount(10000, 2),
+									Percent: num.NewPercentage(210, 3),
+								},
+								{
+									Key:      tax.KeyMarginArt,
+									Base:     num.MakeAmount(10000, 2),
+									Percent:  num.NewPercentage(210, 3),
+									NoAmount: true,
+								},
+							},
+						},
+					},
+				}
+				tt.Calculate(currency.EUR, rr)
+				tt.Round(currency.EUR.Def().Zero())
+				assert.Equal(t, "21.00", tt.Sum.String())
+				assert.Equal(t, "21.00", tt.Category(tax.CategoryVAT).Amount.String())
+				assert.Equal(t, "0.00", tt.Category(tax.CategoryVAT).Rates[1].Amount.String())
+				assert.Equal(t, "21.0%", tt.Category(tax.CategoryVAT).Rates[1].Percent.String())
+			})
+		}
 	})
 	t.Run("basic with surcharge", func(t *testing.T) {
 		tt := &tax.Total{

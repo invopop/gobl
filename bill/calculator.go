@@ -305,21 +305,22 @@ func removeIncludedTaxes(doc billable) error {
 	payable := doc.getTotals().Payable
 
 	doc.setTotals(new(Totals))
+	r := doc.RegimeDef()
 	lines := doc.getLines()
 	for i, l := range doc.getLines() {
-		lines[i] = removeLineIncludedTaxes(l, tpi)
+		lines[i] = removeLineIncludedTaxes(l, r, tpi)
 	}
 
 	discounts := doc.getDiscounts()
 	if len(discounts) > 0 {
 		for i, l := range discounts {
-			discounts[i] = l.removeIncludedTaxes(tpi)
+			discounts[i] = l.removeIncludedTaxes(r, tpi)
 		}
 	}
 	charges := doc.getCharges()
 	if len(charges) > 0 {
 		for i, l := range charges {
-			charges[i] = l.removeIncludedTaxes(tpi)
+			charges[i] = l.removeIncludedTaxes(r, tpi)
 		}
 	}
 
@@ -336,6 +337,26 @@ func removeIncludedTaxes(doc billable) error {
 
 	// Account for any rounding errors that we just can't handle
 	return recalculateKeepingPayable(doc, payable)
+}
+
+// includedTaxCombo provides the combo from the set for the category included
+// in prices, or nil if there is no tax to remove from them: the combo has no
+// percent, or its key keeps the percent without a tax amount, as in margin
+// schemes. The key definition is read from the regime, that of the combo's
+// country if set as in the calculation, as the combos of a document that
+// was not recalculated do not carry it.
+func includedTaxCombo(ts tax.Set, r *tax.RegimeDef, cat cbc.Code) *tax.Combo {
+	c := ts.Get(cat)
+	if c == nil || c.Percent == nil {
+		return nil
+	}
+	if !c.Country.Empty() {
+		r = tax.RegimeDefFor(c.Country.Code())
+	}
+	if kd := r.CategoryDef(cat).KeyDef(c.Key); kd != nil && kd.NoAmount {
+		return nil
+	}
+	return c
 }
 
 func applyCustomerRates(doc billable) {

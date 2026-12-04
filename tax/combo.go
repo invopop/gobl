@@ -37,6 +37,9 @@ type Combo struct {
 	retained bool `json:"-"`
 	// Copied from the category definition, implies this tax combo is informative
 	informative bool `json:"-"`
+	// Copied from the key definition, implies this tax combo keeps its percent
+	// without producing a tax amount
+	noAmount bool `json:"-"`
 }
 
 // normalizeCombo applies the intrinsic normalization of a tax combo: it maps
@@ -118,15 +121,25 @@ func (c *Combo) calculate(country l10n.TaxCountryCode, date cal.Date) error {
 		c.Key = KeyStandard
 	}
 
+	kd := cd.KeyDef(c.Key)
+	c.noAmount = kd != nil && kd.NoAmount
+
 	// If there is an associated key definition that does not expect percentages,
 	// clear them to avoid unexpected output.
-	if kd := cd.KeyDef(c.Key); kd != nil && kd.NoPercent {
+	if kd != nil && kd.NoPercent {
 		c.Percent = nil
 		c.Surcharge = nil
 		return nil
 	}
 
 	return c.prepareRate(cd, date)
+}
+
+// hasAmount returns true when the combo's percent produces a tax amount,
+// which is not the case for combos without a percent, or whose key keeps
+// the percent without a tax amount. Only valid after calculation.
+func (c *Combo) hasAmount() bool {
+	return c.Percent != nil && !c.noAmount
 }
 
 // prepare updates the Combo object's Percent and Retained properties using the base totals

@@ -31,6 +31,9 @@ type RateTotal struct {
 	Base num.Amount `json:"base" jsonschema:"title=Base"`
 	// Percentage of the rate. Will be nil when taxes are **exempt**.
 	Percent *num.Percentage `json:"percent,omitempty" jsonschema:"title=Percent"`
+	// When true, the percent is kept for reference, but no tax amount is
+	// calculated from the base, as in margin schemes.
+	NoAmount bool `json:"no_amount,omitempty" jsonschema:"title=No Amount"`
 	// Surcharge applied to the rate.
 	Surcharge *RateTotalSurcharge `json:"surcharge,omitempty" jsonschema:"title=Surcharge"`
 	// Total amount of the rate, excluding surcharges.
@@ -76,6 +79,7 @@ func newRateTotal(c *Combo, zero num.Amount) *RateTotal {
 		pc := *c.Percent
 		rt.Percent = &pc
 	}
+	rt.NoAmount = c.noAmount
 	rt.Base = zero
 	rt.Amount = zero
 	if c.Surcharge != nil {
@@ -107,6 +111,9 @@ func (rt *RateTotal) matches(c *Combo) bool {
 	}
 	// assume country will always be empty if same as the base
 	if rt.Country != c.Country {
+		return false
+	}
+	if rt.NoAmount != c.noAmount {
 		return false
 	}
 	if rt.Percent == nil || c.Percent == nil {
@@ -172,11 +179,11 @@ func (t *Total) Negate() *Total {
 }
 
 // Matches returns true if the two totals have the same percent, surchage,
-// and extensions, but potentially different amounts. Keys are ignored during
-// comparisons as only the output is relevant.
+// extensions, and no amount flag, but potentially different amounts. Keys are
+// ignored during comparisons as only the output is relevant.
 func (rt *RateTotal) Matches(rt2 *RateTotal) bool {
 	if rt.Ext.Equals(rt2.Ext) {
-		if rt.Country == rt2.Country {
+		if rt.Country == rt2.Country && rt.NoAmount == rt2.NoAmount {
 			if rt.Percent == nil && rt2.Percent == nil {
 				return true
 			}
@@ -219,6 +226,7 @@ func (t *Total) Clone() *Total {
 			nt.Categories[i].Rates[j].Ext = rt.Ext
 			nt.Categories[i].Rates[j].Base = rt.Base
 			nt.Categories[i].Rates[j].Percent = rt.Percent
+			nt.Categories[i].Rates[j].NoAmount = rt.NoAmount
 			nt.Categories[i].Rates[j].Amount = rt.Amount
 			if rt.Surcharge != nil {
 				nt.Categories[i].Rates[j].Surcharge = &RateTotalSurcharge{
@@ -284,6 +292,7 @@ func (t *Total) Merge(t2 *Total) *Total {
 					rateTotal.Ext = rt.Ext
 					rateTotal.Base = rt.Base
 					rateTotal.Percent = rt.Percent
+					rateTotal.NoAmount = rt.NoAmount
 					if rt.Surcharge != nil {
 						rateTotal.Surcharge = &RateTotalSurcharge{
 							Percent: rt.Surcharge.Percent,

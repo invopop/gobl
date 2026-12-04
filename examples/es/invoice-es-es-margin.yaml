@@ -1,0 +1,49 @@
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$tags:
+  - "second-hand-goods"
+uuid: "099b3981-8aa4-4045-9094-bcde58ed7733"
+currency: "EUR"
+issue_date: "2026-12-04"
+series: "SAMPLE"
+code: "025"
+tax:
+  prices_include: "VAT"
+supplier:
+  tax_id:
+    country: "ES"
+    code: "B98602642" # random
+  name: "Provide One S.L."
+  emails:
+    - addr: "billing@example.com"
+  addresses:
+    - num: "42"
+      street: "Calle Pradillo"
+      locality: "Madrid"
+      region: "Madrid"
+      code: "28002"
+      country: "ES"
+
+customer:
+  tax_id:
+    country: "ES"
+    code: "54387763P"
+  name: "Sample Consumer"
+
+lines:
+  # Second-hand goods sold under the margin scheme keep their VAT percent,
+  # but no VAT amount is calculated or removed from the price.
+  - quantity: 1
+    item:
+      name: "Used road bicycle"
+      price: "850.00"
+    taxes:
+      - cat: VAT
+        key: margin+second-hand
+        percent: "21%"
+  - quantity: 1
+    item:
+      name: "Bicycle tune-up"
+      price: "60.50"
+    taxes:
+      - cat: VAT
+        rate: general

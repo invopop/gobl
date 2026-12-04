@@ -260,10 +260,10 @@ func normalizeSubLineItemPrice(sl *SubLine) {
 	}
 }
 
-func removeLineIncludedTaxes(line *Line, cat cbc.Code) *Line {
+func removeLineIncludedTaxes(line *Line, r *tax.RegimeDef, cat cbc.Code) *Line {
 	accuracy := defaultTaxRemovalAccuracy
-	rate := line.Taxes.Get(cat)
-	if rate == nil || rate.Percent == nil || line.Item == nil {
+	rate := includedTaxCombo(line.Taxes, r, cat)
+	if rate == nil || line.Item == nil {
 		return line
 	}
 

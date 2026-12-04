@@ -100,6 +100,44 @@
             "en": "Outside scope"
           },
           "no_percent": true
+        },
+        {
+          "key": "margin",
+          "name": {
+            "en": "Margin scheme"
+          },
+          "desc": {
+            "en": "National margin scheme not covered by the specific margin scheme keys."
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+travel",
+          "name": {
+            "en": "Margin scheme - Travel agents"
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+second-hand",
+          "name": {
+            "en": "Margin scheme - Second-hand goods"
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+art",
+          "name": {
+            "en": "Margin scheme - Works of art"
+          },
+          "no_amount": true
+        },
+        {
+          "key": "margin+antiques",
+          "name": {
+            "en": "Margin scheme - Collector's items and antiques"
+          },
+          "no_amount": true
         }
       ],
       "rates": [

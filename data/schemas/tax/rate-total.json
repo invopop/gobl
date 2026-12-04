@@ -30,6 +30,11 @@
           "title": "Percent",
           "description": "Percentage of the rate. Will be nil when taxes are **exempt**."
         },
+        "no_amount": {
+          "type": "boolean",
+          "title": "No Amount",
+          "description": "When true, the percent is kept for reference, but no tax amount is\ncalculated from the base, as in margin schemes."
+        },
         "surcharge": {
           "$ref": "#/$defs/tax.RateTotalSurcharge",
           "title": "Surcharge",

@@ -22,7 +22,7 @@ func (tc *TotalCalculator) calculateCurrencyTotals(t *Total, taxLines []*taxLine
 	// rounded to the currency's precision.
 	for _, tl := range taxLines {
 		for _, c := range tl.taxes {
-			if c.Category == tc.Includes && c.Percent != nil {
+			if c.Category == tc.Includes && c.hasAmount() {
 				// base already accumulated during extraction
 				continue
 			}
@@ -51,7 +51,7 @@ func (tc *TotalCalculator) extractIncludedTaxes(t *Total, taxLines []*taxLine) e
 		if err := tc.checkIncludedCombo(c); err != nil {
 			return err
 		}
-		if c.Percent == nil {
+		if !c.hasAmount() {
 			// no taxes, skip
 			continue
 		}
@@ -86,9 +86,9 @@ func (t *Total) calculateCurrencyFinalSums(zero num.Amount, includes cbc.Code) {
 		ct.Amount = zero
 		ct.Surcharge = nil
 		for _, rt := range ct.Rates {
-			if rt.Percent == nil {
+			if rt.Percent == nil || rt.NoAmount {
 				rt.Amount = zero
-				continue // exempt, nothing else to do
+				continue // exempt or no amount, nothing else to do
 			}
 			if ct.Code != includes {
 				rt.Amount = rt.Percent.Of(rt.Base)

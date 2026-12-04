@@ -135,6 +135,38 @@ func TestSetValidation(t *testing.T) {
 			},
 		},
 		{
+			desc: "margin scheme key with percent",
+			set: tax.Set{
+				{
+					Category: "VAT",
+					Key:      tax.KeyMarginArt,
+					Percent:  num.NewPercentage(210, 3),
+				},
+			},
+		},
+		{
+			desc: "margin scheme key without percent",
+			set: tax.Set{
+				{
+					Category: "VAT",
+					Key:      tax.KeyMarginSecondHand,
+				},
+			},
+			err: "TAX-COMBO-04",
+		},
+		{
+			desc: "margin scheme key with a rate defined for the standard key",
+			set: tax.Set{
+				{
+					Category: "VAT",
+					Key:      tax.KeyMargin,
+					Rate:     tax.RateGeneral,
+					Percent:  num.NewPercentage(210, 3),
+				},
+			},
+			err: "TAX-COMBO-03",
+		},
+		{
 			desc: "undefined category code",
 			set: tax.Set{
 				{

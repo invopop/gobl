@@ -1276,6 +1276,103 @@ func TestTotalBySumCalculate(t *testing.T) {
 			},
 		},
 		{
+			desc: "margin scheme keeps its percent without a tax amount",
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Key:      tax.KeyMarginArt,
+							Percent:  num.NewPercentage(210, 3),
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:      tax.KeyMarginArt,
+								Base:     num.MakeAmount(10000, 2),
+								Percent:  num.NewPercentage(210, 3),
+								NoAmount: true,
+								Amount:   num.MakeAmount(0, 2),
+							},
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(2100, 2),
+							},
+						},
+						Amount: num.MakeAmount(2100, 2),
+					},
+				},
+				Sum: num.MakeAmount(2100, 2),
+			},
+		},
+		{
+			desc:        "margin scheme with VAT included in prices",
+			taxIncluded: tax.CategoryVAT,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Key:      tax.KeyMarginSecondHand,
+							Percent:  num.NewPercentage(210, 3),
+						},
+					},
+					amount: num.MakeAmount(12100, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(12100, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:      tax.KeyMarginSecondHand,
+								Base:     num.MakeAmount(12100, 2),
+								Percent:  num.NewPercentage(210, 3),
+								NoAmount: true,
+								Amount:   num.MakeAmount(0, 2),
+							},
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(2100, 2),
+							},
+						},
+						Amount: num.MakeAmount(2100, 2),
+					},
+				},
+				Sum: num.MakeAmount(2100, 2),
+			},
+		},
+		{
 			desc:     "currency rounding calculation",
 			country:  "GR", // Greece uses currency rounding
 			rounding: tax.RoundingRuleCurrency,
@@ -1496,6 +1593,34 @@ func TestTotalCalculatorCurrencyRoundingIncludedTaxes(t *testing.T) {
 		assert.Equal(t, "0.33", general.Amount.String())
 		assert.Equal(t, "10.00", exempt.Base.String())
 		assert.Equal(t, "0.00", exempt.Amount.String())
+	})
+
+	t.Run("with margin scheme lines", func(t *testing.T) {
+		tot := calculate(t, "ES",
+			&taxableLine{
+				taxes:  tax.Set{{Category: tax.CategoryVAT, Rate: tax.RateGeneral}},
+				amount: num.MakeAmount(193, 2),
+			},
+			&taxableLine{
+				taxes: tax.Set{{
+					Category: tax.CategoryVAT,
+					Key:      tax.KeyMarginAntiques,
+					Percent:  num.NewPercentage(21, 2),
+				}},
+				amount: num.MakeAmount(1210, 2),
+			},
+		)
+		general := tot.Categories[0].Rates[0]
+		margin := tot.Categories[0].Rates[1]
+		assert.Equal(t, "1.60", general.Base.String())
+		assert.Equal(t, "0.33", general.Amount.String())
+		// the margin scheme price is not reduced by its percent
+		assert.Equal(t, tax.KeyMarginAntiques, margin.Key)
+		assert.Equal(t, "12.10", margin.Base.String())
+		assert.Equal(t, "21%", margin.Percent.String())
+		assert.Equal(t, "0.00", margin.Amount.String())
+		assert.Equal(t, "0.33", tot.Categories[0].Amount.String())
+		assert.Equal(t, "0.33", tot.Sum.String())
 	})
 }
 

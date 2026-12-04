@@ -382,6 +382,66 @@ func TestCalculate(t *testing.T) {
 			assert.True(t, iss.Informative)
 		}
 	})
+
+	t.Run("with a margin scheme", func(t *testing.T) {
+		inv := baseInvoice(t, marginLine(num.MakeAmount(100000, 2), tax.KeyMarginArt))
+		inv.Tax = nil
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, rules.Validate(inv))
+
+		assert.Equal(t, "21%", inv.Lines[0].Taxes[0].Percent.String())
+		rt := inv.Totals.Taxes.Category(tax.CategoryVAT).Rates[0]
+		assert.Equal(t, tax.KeyMarginArt, rt.Key)
+		assert.Equal(t, "1000.00", rt.Base.String())
+		assert.Equal(t, "21%", rt.Percent.String())
+		assert.True(t, rt.NoAmount)
+		assert.Equal(t, "0.00", rt.Amount.String())
+		assert.Equal(t, "0.00", inv.Totals.Taxes.Sum.String())
+		assert.Equal(t, "0.00", inv.Totals.Tax.String())
+		assert.Equal(t, inv.Totals.Total.String(), inv.Totals.TotalWithTax.String())
+		assert.Equal(t, "1000.00", inv.Totals.Payable.String())
+	})
+
+	t.Run("with a margin scheme in a preceding document's taxes", func(t *testing.T) {
+		prev := baseInvoice(t, marginLine(num.MakeAmount(100000, 2), tax.KeyMarginArt))
+		prev.Tax = nil
+		require.NoError(t, prev.Calculate())
+		data, err := json.Marshal(prev.Totals.Taxes)
+		require.NoError(t, err)
+		pt := new(tax.Total)
+		require.NoError(t, json.Unmarshal(data, pt))
+
+		inv := baseInvoiceWithLines(t)
+		inv.Preceding = []*org.DocumentRef{
+			{
+				Code:      "ABC",
+				IssueDate: cal.NewDate(2022, 11, 6),
+				Tax:       pt,
+			},
+		}
+		require.NoError(t, inv.Calculate())
+		rt := inv.Preceding[0].Tax.Category(tax.CategoryVAT).Rates[0]
+		assert.Equal(t, "21%", rt.Percent.String())
+		assert.Equal(t, "0.00", rt.Amount.String())
+		assert.Equal(t, "0.00", inv.Preceding[0].Tax.Sum.String())
+	})
+}
+
+func marginLine(price num.Amount, key cbc.Key) *bill.Line {
+	return &bill.Line{
+		Quantity: num.MakeAmount(1, 0),
+		Item: &org.Item{
+			Name:  "Second-hand item",
+			Price: &price,
+		},
+		Taxes: tax.Set{
+			{
+				Category: tax.CategoryVAT,
+				Key:      key,
+				Percent:  num.NewPercentage(21, 2),
+			},
+		},
+	}
 }
 
 func TestRemoveIncludedTaxes(t *testing.T) {
@@ -623,6 +683,97 @@ func TestRemoveIncludedTaxes(t *testing.T) {
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, inv.RemoveIncludedTaxes())
 		assert.Equal(t, "8.26", inv.Totals.Charge.String())
+	})
+
+	t.Run("keeps margin scheme prices", func(t *testing.T) {
+		marginTaxes := func() tax.Set {
+			return tax.Set{
+				{
+					Category: tax.CategoryVAT,
+					Key:      tax.KeyMarginSecondHand,
+					Percent:  num.NewPercentage(21, 2),
+				},
+			}
+		}
+		build := func() *bill.Invoice {
+			inv := baseInvoice(t,
+				marginLine(num.MakeAmount(12100, 2), tax.KeyMarginSecondHand),
+				&bill.Line{
+					Quantity: num.MakeAmount(1, 0),
+					Item: &org.Item{
+						Name:  "Repair service",
+						Price: num.NewAmount(12100, 2),
+					},
+					Taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+				},
+			)
+			inv.Discounts = []*bill.Discount{
+				{
+					Reason: "loyalty",
+					Amount: num.MakeAmount(1000, 2),
+					Taxes:  marginTaxes(),
+				},
+			}
+			inv.Charges = []*bill.Charge{
+				{
+					Key:    bill.ChargeKeyDelivery,
+					Amount: num.MakeAmount(1000, 2),
+					Taxes:  marginTaxes(),
+				},
+			}
+			require.NoError(t, inv.Calculate())
+			assert.Equal(t, "21.00", inv.Totals.Tax.String())
+			assert.Equal(t, "242.00", inv.Totals.Payable.String())
+			return inv
+		}
+		check := func(t *testing.T, inv *bill.Invoice) {
+			t.Helper()
+			require.NoError(t, inv.RemoveIncludedTaxes())
+			assert.Equal(t, "121.00", inv.Lines[0].Item.Price.String())
+			assert.Equal(t, "100.0000", inv.Lines[1].Item.Price.String())
+			assert.Equal(t, "10.00", inv.Discounts[0].Amount.String())
+			assert.Equal(t, "10.00", inv.Charges[0].Amount.String())
+			assert.Equal(t, "221.00", inv.Totals.Sum.String())
+			assert.Equal(t, "21.00", inv.Totals.Tax.String())
+			assert.Equal(t, "242.00", inv.Totals.Payable.String())
+			assert.Nil(t, inv.Totals.Rounding)
+			rt := inv.Totals.Taxes.Category(tax.CategoryVAT).Rates[0]
+			assert.Equal(t, "121.00", rt.Base.String())
+			assert.Equal(t, "21%", rt.Percent.String())
+			assert.Equal(t, "0.00", rt.Amount.String())
+		}
+
+		t.Run("after calculating", func(t *testing.T) {
+			check(t, build())
+		})
+
+		t.Run("with the combo's own country", func(t *testing.T) {
+			// The document's regime has no VAT, so the key definition
+			// must come from the combo's country, as in the calculation.
+			inv := baseInvoice(t, marginLine(num.MakeAmount(12100, 2), tax.KeyMarginSecondHand))
+			inv.Supplier.TaxID = &tax.Identity{Country: "US"}
+			inv.Lines[0].Taxes[0].Country = "DE"
+			require.NoError(t, inv.Calculate())
+			require.NoError(t, inv.RemoveIncludedTaxes())
+			assert.Equal(t, "121.00", inv.Lines[0].Item.Price.String())
+			assert.Equal(t, "121.00", inv.Totals.Payable.String())
+			assert.Nil(t, inv.Totals.Rounding)
+		})
+
+		t.Run("after parsing without recalculating", func(t *testing.T) {
+			// The combos of a parsed document were not prepared by a
+			// calculation, so the key definition comes from the regime.
+			data, err := json.Marshal(build())
+			require.NoError(t, err)
+			inv := new(bill.Invoice)
+			require.NoError(t, json.Unmarshal(data, inv))
+			check(t, inv)
+		})
 	})
 }
 

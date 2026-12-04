@@ -136,10 +136,10 @@ func (m *Charge) GetTotal() num.Amount {
 	return m.Amount
 }
 
-func (m *Charge) removeIncludedTaxes(cat cbc.Code) *Charge {
+func (m *Charge) removeIncludedTaxes(r *tax.RegimeDef, cat cbc.Code) *Charge {
 	accuracy := defaultTaxRemovalAccuracy
-	rate := m.Taxes.Get(cat)
-	if rate == nil || rate.Percent == nil {
+	rate := includedTaxCombo(m.Taxes, r, cat)
+	if rate == nil {
 		return m
 	}
 	m2 := *m
