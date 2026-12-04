@@ -2,6 +2,7 @@ package bill
 
 import (
 	"github.com/invopop/gobl/currency"
+	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/pay"
 )
@@ -113,6 +114,7 @@ func convertLineDiscountsInto(ex *currency.ExchangeRate, discounts []*LineDiscou
 	for i, v := range discounts {
 		d := *v
 		d.Amount = d.Amount.Upscale(accuracy).Multiply(ex.Amount)
+		d.Base = convertBaseInto(ex, d.Base)
 		rows[i] = &d
 	}
 	return rows
@@ -127,6 +129,7 @@ func convertLineChargesInto(ex *currency.ExchangeRate, charges []*LineCharge) []
 	for i, v := range charges {
 		c := *v
 		c.Amount = c.Amount.Upscale(accuracy).Multiply(ex.Amount)
+		c.Base = convertBaseInto(ex, c.Base)
 		rows[i] = &c
 	}
 	return rows
@@ -147,6 +150,7 @@ func convertDiscountInto(ex *currency.ExchangeRate, m *Discount) *Discount {
 	accuracy := defaultCurrencyConversionAccuracy
 	m2 := *m
 	m2.Amount = m2.Amount.Upscale(accuracy).Multiply(ex.Amount)
+	m2.Base = convertBaseInto(ex, m2.Base)
 	return &m2
 }
 
@@ -165,6 +169,7 @@ func convertChargeInto(ex *currency.ExchangeRate, m *Charge) *Charge {
 	accuracy := defaultCurrencyConversionAccuracy
 	m2 := *m
 	m2.Amount = m2.Amount.Upscale(accuracy).Multiply(ex.Amount)
+	m2.Base = convertBaseInto(ex, m2.Base)
 	return &m2
 }
 
@@ -189,4 +194,16 @@ func convertPaymentDetailsInto(ex *currency.ExchangeRate, pd *PaymentDetails) *P
 		p2.Advances[i] = &a2
 	}
 	return &p2
+}
+
+// convertBaseInto converts the base of a discount or charge, which a
+// percent applies to. The calculation that follows a conversion works out a
+// percent's amount again from its base, so a base left in the old currency
+// would give an amount in the wrong currency.
+func convertBaseInto(ex *currency.ExchangeRate, base *num.Amount) *num.Amount {
+	if base == nil {
+		return nil
+	}
+	b := base.Upscale(defaultCurrencyConversionAccuracy).Multiply(ex.Amount)
+	return &b
 }
