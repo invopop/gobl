@@ -11,35 +11,30 @@
           "title": "UUID",
           "description": "Universally Unique Identifier."
         },
-        "owner": {
-          "$ref": "https://gobl.org/draft-0/org/party",
-          "title": "Owner",
-          "description": "Party whose books the coding is for."
+        "ledger": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Ledger",
+          "description": "Code of the ledger the coding is for, whose charts its accounts and tax\ncodes come from."
         },
         "invoice": {
           "$ref": "https://gobl.org/draft-0/org/document-ref",
           "title": "Invoice",
-          "description": "Invoice whose lines are coded."
+          "description": "Invoice that is coded."
         },
-        "party": {
-          "$ref": "https://gobl.org/draft-0/org/party",
-          "title": "Party",
-          "description": "Party whose documents' lines are coded by default."
+        "payment": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Payment",
+          "description": "Payment that is coded."
         },
-        "item": {
-          "$ref": "https://gobl.org/draft-0/org/item",
-          "title": "Item",
-          "description": "Item whose lines are coded by default. With a party, the item as that\nparty names it."
+        "order": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Order",
+          "description": "Order that is coded."
         },
-        "sale": {
-          "$ref": "https://gobl.org/draft-0/acc/assignment",
-          "title": "Sale",
-          "description": "Default coding of the lines the owner sells with the subject, when it's\na party or item."
-        },
-        "purchase": {
-          "$ref": "https://gobl.org/draft-0/acc/assignment",
-          "title": "Purchase",
-          "description": "Default coding of the lines the owner buys with the subject, when it's a\nparty or item."
+        "delivery": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Delivery",
+          "description": "Delivery that is coded."
         },
         "lines": {
           "items": {
@@ -47,7 +42,23 @@
           },
           "type": "array",
           "title": "Lines",
-          "description": "Coding of each of the invoice's lines."
+          "description": "Coding of the document's lines."
+        },
+        "charges": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/line"
+          },
+          "type": "array",
+          "title": "Charges",
+          "description": "Coding of the document's charges. Payments have none."
+        },
+        "discounts": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/line"
+          },
+          "type": "array",
+          "title": "Discounts",
+          "description": "Coding of the document's discounts. Payments have none."
         },
         "meta": {
           "$ref": "https://gobl.org/draft-0/cbc/meta",
@@ -57,17 +68,27 @@
       },
       "type": "object",
       "required": [
-        "owner"
+        "ledger"
       ],
-      "description": "Coding records how a business, the owner, assigns something to its books: the accounts, cost centers and tax codes of the lines of an invoice it issued or received, or those the lines take by default when they're for a party, an item, or a party's item.",
+      "description": "Coding records how one of the documents a business issued or received was assigned to its books, a ledger: the accounts, cost centers and tax codes of each of the document's lines, charges and discounts.",
       "examples": [
         {
+          "charges": [
+            {
+              "account": "624",
+              "i": 1,
+              "taxes": [
+                "P-VAT21"
+              ]
+            }
+          ],
           "invoice": {
             "code": "1012",
             "issue_date": "2026-11-20",
             "series": "F1",
             "uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
           },
+          "ledger": "provide-one",
           "lines": [
             {
               "account": "629",
@@ -84,33 +105,7 @@
                 "P-VAT21-ND"
               ]
             }
-          ],
-          "owner": {
-            "name": "Provide One S.L.",
-            "tax_id": {
-              "code": "B98602642",
-              "country": "ES"
-            }
-          }
-        },
-        {
-          "owner": {
-            "name": "Provide One S.L.",
-            "tax_id": {
-              "code": "B98602642",
-              "country": "ES"
-            }
-          },
-          "party": {
-            "name": "Paper Supplies S.A.",
-            "tax_id": {
-              "code": "A28017895",
-              "country": "ES"
-            }
-          },
-          "purchase": {
-            "account": "602"
-          }
+          ]
         }
       ]
     }

@@ -1,5 +1,5 @@
 // Package rel provides documents that describe the relationships between
-// parties and items: how two parties trade with each other, and what a
+// parties and items: how a supplier sells to a customer, and what a
 // supplier offers.
 package rel
 
@@ -10,19 +10,19 @@ import (
 
 // Short schema IDs of the package's documents.
 const (
-	ShortSchemaOffering = "rel/offering"
-	ShortSchemaPartner  = "rel/partner"
+	ShortSchemaOffering    = "rel/offering"
+	ShortSchemaPartnership = "rel/partnership"
 )
 
 func init() {
 	schema.Register(schema.GOBL.Add("rel"),
 		Offering{},
-		Partner{},
+		Partnership{},
 	)
 	rules.Register(
 		"rel",
 		rules.GOBL.Add("REL"),
 		offeringRules(),
-		partnerRules(),
+		partnershipRules(),
 	)
 }

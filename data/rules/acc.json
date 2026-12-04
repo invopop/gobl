@@ -81,17 +81,6 @@
       ]
     },
     {
-      "id": "GOBL-ACC-ASSIGNMENT",
-      "object": "acc.Assignment",
-      "assert": [
-        {
-          "id": "GOBL-ACC-ASSIGNMENT-01",
-          "desc": "assignment requires an account, cost center, or taxes",
-          "tests": "assigns something"
-        }
-      ]
-    },
-    {
       "id": "GOBL-ACC-CHART",
       "object": "acc.Chart",
       "assert": [
@@ -145,95 +134,23 @@
       "assert": [
         {
           "id": "GOBL-ACC-CODING-02",
-          "desc": "coding requires an invoice, party, or item",
-          "tests": "Invoice != nil || Party != nil || Item != nil"
+          "desc": "coding requires one invoice, payment, order or delivery",
+          "tests": "one document"
+        },
+        {
+          "id": "GOBL-ACC-CODING-03",
+          "desc": "coding requires lines, charges or discounts",
+          "tests": "codes something"
         }
       ],
       "subsets": [
         {
-          "field": "owner",
+          "field": "ledger",
           "assert": [
             {
               "id": "GOBL-ACC-CODING-01",
-              "desc": "coding owner is required",
+              "desc": "coding ledger is required",
               "tests": "present"
-            }
-          ]
-        },
-        {
-          "guard": "Invoice != nil",
-          "subsets": [
-            {
-              "field": "party",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-CODING-03",
-                  "desc": "coding of an invoice must not have a party",
-                  "tests": "nil"
-                }
-              ]
-            },
-            {
-              "field": "item",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-CODING-04",
-                  "desc": "coding of an invoice must not have an item",
-                  "tests": "nil"
-                }
-              ]
-            },
-            {
-              "field": "sale",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-CODING-05",
-                  "desc": "coding of an invoice must not have sale defaults",
-                  "tests": "nil"
-                }
-              ]
-            },
-            {
-              "field": "purchase",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-CODING-06",
-                  "desc": "coding of an invoice must not have purchase defaults",
-                  "tests": "nil"
-                }
-              ]
-            },
-            {
-              "field": "lines",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-CODING-07",
-                  "desc": "coding of an invoice requires lines",
-                  "tests": "present"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "guard": "Invoice == nil",
-          "assert": [
-            {
-              "id": "GOBL-ACC-CODING-09",
-              "desc": "coding of a party or item requires sale or purchase defaults",
-              "tests": "Sale != nil || Purchase != nil"
-            }
-          ],
-          "subsets": [
-            {
-              "field": "lines",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-CODING-08",
-                  "desc": "coding of a party or item must not have lines",
-                  "tests": "empty"
-                }
-              ]
             }
           ]
         },
@@ -241,9 +158,151 @@
           "field": "lines",
           "assert": [
             {
-              "id": "GOBL-ACC-CODING-10",
+              "id": "GOBL-ACC-CODING-04",
               "desc": "coding lines must be unique",
               "tests": "unique indexes"
+            }
+          ]
+        },
+        {
+          "field": "charges",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CODING-05",
+              "desc": "coding charges must be unique",
+              "tests": "unique indexes"
+            }
+          ]
+        },
+        {
+          "field": "discounts",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CODING-06",
+              "desc": "coding discounts must be unique",
+              "tests": "unique indexes"
+            }
+          ]
+        },
+        {
+          "guard": "Payment != nil",
+          "subsets": [
+            {
+              "field": "charges",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-CODING-07",
+                  "desc": "coding of a payment must not have charges",
+                  "tests": "empty"
+                }
+              ]
+            },
+            {
+              "field": "discounts",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-CODING-08",
+                  "desc": "coding of a payment must not have discounts",
+                  "tests": "empty"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-LEDGER",
+      "object": "acc.Ledger",
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGER-01",
+              "desc": "ledger code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "party",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGER-02",
+              "desc": "ledger party is required",
+              "tests": "present"
+            }
+          ],
+          "subsets": [
+            {
+              "field": "tax_id",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-LEDGER-03",
+                  "desc": "ledger party tax ID is required",
+                  "tests": "present"
+                }
+              ],
+              "subsets": [
+                {
+                  "field": "code",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-LEDGER-04",
+                      "desc": "ledger party tax ID code is required",
+                      "tests": "present"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "currency",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGER-05",
+              "desc": "ledger currency is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "fiscal_years",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGER-08",
+              "desc": "ledger fiscal years must be in order and not overlap",
+              "tests": "ordered"
+            }
+          ],
+          "subsets": [
+            {
+              "each": true,
+              "subsets": [
+                {
+                  "field": "start",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-LEDGER-06",
+                      "desc": "ledger fiscal year start is required",
+                      "tests": "present"
+                    }
+                  ]
+                },
+                {
+                  "field": "end",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-LEDGER-07",
+                      "desc": "ledger fiscal year end is required",
+                      "tests": "present"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

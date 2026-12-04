@@ -13,60 +13,50 @@ import (
 	"github.com/invopop/jsonschema"
 )
 
-// Coding records how a business, the owner, assigns something to its books:
-// the accounts, cost centers and tax codes of the lines of an invoice it
-// issued or received, or those the lines take by default when they're for a
-// party, an item, or a party's item.
+// Coding records how one of the documents a business issued or received was
+// assigned to its books, a ledger: the accounts, cost centers and tax codes
+// of each of the document's lines, charges and discounts.
 //
-// The subject of a coding is either an invoice, or a party, an item, or both
-// together, as when a supplier's item, named as the supplier names it, takes
-// an account of its own.
+// The document is an invoice, a payment, an order or a delivery, each in its
+// own property so that the kind of document is always clear. Orders and
+// deliveries aren't booked themselves, but coding them lets the invoices that
+// follow take the same coding.
 type Coding struct {
 	uuid.Identify
 
-	// Party whose books the coding is for.
-	Owner *org.Party `json:"owner" jsonschema:"title=Owner"`
+	// Code of the ledger the coding is for, whose charts its accounts and tax
+	// codes come from.
+	Ledger cbc.Code `json:"ledger" jsonschema:"title=Ledger"`
 
-	// Invoice whose lines are coded.
+	// Invoice that is coded.
 	Invoice *org.DocumentRef `json:"invoice,omitempty" jsonschema:"title=Invoice"`
-	// Party whose documents' lines are coded by default.
-	Party *org.Party `json:"party,omitempty" jsonschema:"title=Party"`
-	// Item whose lines are coded by default. With a party, the item as that
-	// party names it.
-	Item *org.Item `json:"item,omitempty" jsonschema:"title=Item"`
+	// Payment that is coded.
+	Payment *org.DocumentRef `json:"payment,omitempty" jsonschema:"title=Payment"`
+	// Order that is coded.
+	Order *org.DocumentRef `json:"order,omitempty" jsonschema:"title=Order"`
+	// Delivery that is coded.
+	Delivery *org.DocumentRef `json:"delivery,omitempty" jsonschema:"title=Delivery"`
 
-	// Default coding of the lines the owner sells with the subject, when it's
-	// a party or item.
-	Sale *Assignment `json:"sale,omitempty" jsonschema:"title=Sale"`
-	// Default coding of the lines the owner buys with the subject, when it's a
-	// party or item.
-	Purchase *Assignment `json:"purchase,omitempty" jsonschema:"title=Purchase"`
-	// Coding of each of the invoice's lines.
+	// Coding of the document's lines.
 	Lines []*Line `json:"lines,omitempty" jsonschema:"title=Lines"`
+	// Coding of the document's charges. Payments have none.
+	Charges []*Line `json:"charges,omitempty" jsonschema:"title=Charges"`
+	// Coding of the document's discounts. Payments have none.
+	Discounts []*Line `json:"discounts,omitempty" jsonschema:"title=Discounts"`
 
 	// Additional semi-structured information about the coding.
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
 
-// Assignment is what a line is assigned to in the owner's books.
-type Assignment struct {
-	// Code of the account in the owner's chart of accounts.
-	Account cbc.Code `json:"account,omitempty" jsonschema:"title=Account"`
-	// Code of the cost center.
-	CostCenter cbc.Code `json:"cost_center,omitempty" jsonschema:"title=Cost Center"`
-	// Codes from the owner's tax chart, one for each tax category.
-	Taxes []cbc.Code `json:"taxes,omitempty" jsonschema:"title=Taxes"`
-}
-
-// Line is the coding of a single line of an invoice.
+// Line is the coding of a single line, charge or discount of a document.
 type Line struct {
-	// Index of the invoice's line.
+	// Index of the document's line, charge or discount.
 	Index int `json:"i" jsonschema:"title=Index"`
-	// Code of the account in the owner's chart of accounts.
+	// Code of the account in the ledger's chart of accounts.
 	Account cbc.Code `json:"account,omitempty" jsonschema:"title=Account"`
 	// Code of the cost center.
 	CostCenter cbc.Code `json:"cost_center,omitempty" jsonschema:"title=Cost Center"`
-	// Codes from the owner's tax chart, one for each tax category.
+	// Codes from the ledger's tax chart, one for each tax category.
 	Taxes []cbc.Code `json:"taxes,omitempty" jsonschema:"title=Taxes"`
 }
 
@@ -76,12 +66,34 @@ func (c *Coding) Calculate() error {
 	return nil
 }
 
-// LineFor provides the coding of the invoice's line with the index, or nil.
+// LineFor provides the coding of the document's line with the index, or nil.
 func (c *Coding) LineFor(index int) *Line {
 	if c == nil {
 		return nil
 	}
-	for _, l := range c.Lines {
+	return lineFor(c.Lines, index)
+}
+
+// ChargeFor provides the coding of the document's charge with the index, or
+// nil.
+func (c *Coding) ChargeFor(index int) *Line {
+	if c == nil {
+		return nil
+	}
+	return lineFor(c.Charges, index)
+}
+
+// DiscountFor provides the coding of the document's discount with the index,
+// or nil.
+func (c *Coding) DiscountFor(index int) *Line {
+	if c == nil {
+		return nil
+	}
+	return lineFor(c.Discounts, index)
+}
+
+func lineFor(lines []*Line, index int) *Line {
+	for _, l := range lines {
 		if l != nil && l.Index == index {
 			return l
 		}
@@ -91,47 +103,31 @@ func (c *Coding) LineFor(index int) *Line {
 
 func codingRules() *rules.Set {
 	return rules.For(new(Coding),
-		rules.Field("owner",
-			rules.Assert("01", "coding owner is required", is.Present),
+		rules.Field("ledger",
+			rules.Assert("01", "coding ledger is required", is.Present),
 		),
-		rules.Assert("02", "coding requires an invoice, party, or item",
-			is.Expr(`Invoice != nil || Party != nil || Item != nil`),
+		rules.Assert("02", "coding requires one invoice, payment, order or delivery",
+			is.Func("one document", codingOneDocument),
 		),
-		rules.When(is.Expr(`Invoice != nil`),
-			rules.Field("party",
-				rules.Assert("03", "coding of an invoice must not have a party", is.Nil),
-			),
-			rules.Field("item",
-				rules.Assert("04", "coding of an invoice must not have an item", is.Nil),
-			),
-			rules.Field("sale",
-				rules.Assert("05", "coding of an invoice must not have sale defaults", is.Nil),
-			),
-			rules.Field("purchase",
-				rules.Assert("06", "coding of an invoice must not have purchase defaults", is.Nil),
-			),
-			rules.Field("lines",
-				rules.Assert("07", "coding of an invoice requires lines", is.Present),
-			),
-		),
-		rules.When(is.Expr(`Invoice == nil`),
-			rules.Field("lines",
-				rules.Assert("08", "coding of a party or item must not have lines", is.Empty),
-			),
-			rules.Assert("09", "coding of a party or item requires sale or purchase defaults",
-				is.Expr(`Sale != nil || Purchase != nil`),
-			),
+		rules.Assert("03", "coding requires lines, charges or discounts",
+			is.Func("codes something", codingPresent),
 		),
 		rules.Field("lines",
-			rules.Assert("10", "coding lines must be unique", is.Func("unique indexes", linesUnique)),
+			rules.Assert("04", "coding lines must be unique", is.Func("unique indexes", linesUnique)),
 		),
-	)
-}
-
-func assignmentRules() *rules.Set {
-	return rules.For(new(Assignment),
-		rules.Assert("01", "assignment requires an account, cost center, or taxes",
-			is.Func("assigns something", assignmentPresent),
+		rules.Field("charges",
+			rules.Assert("05", "coding charges must be unique", is.Func("unique indexes", linesUnique)),
+		),
+		rules.Field("discounts",
+			rules.Assert("06", "coding discounts must be unique", is.Func("unique indexes", linesUnique)),
+		),
+		rules.When(is.Expr(`Payment != nil`),
+			rules.Field("charges",
+				rules.Assert("07", "coding of a payment must not have charges", is.Empty),
+			),
+			rules.Field("discounts",
+				rules.Assert("08", "coding of a payment must not have discounts", is.Empty),
+			),
 		),
 	)
 }
@@ -147,9 +143,23 @@ func lineRules() *rules.Set {
 	)
 }
 
-func assignmentPresent(val any) bool {
-	a, ok := val.(*Assignment)
-	return !ok || a == nil || a.Account != cbc.CodeEmpty || a.CostCenter != cbc.CodeEmpty || len(a.Taxes) > 0
+func codingOneDocument(val any) bool {
+	c, ok := val.(*Coding)
+	if !ok || c == nil {
+		return true
+	}
+	n := 0
+	for _, d := range []*org.DocumentRef{c.Invoice, c.Payment, c.Order, c.Delivery} {
+		if d != nil {
+			n++
+		}
+	}
+	return n == 1
+}
+
+func codingPresent(val any) bool {
+	c, ok := val.(*Coding)
+	return !ok || c == nil || len(c.Lines) > 0 || len(c.Charges) > 0 || len(c.Discounts) > 0
 }
 
 func linePresent(val any) bool {
@@ -180,7 +190,7 @@ func (Coding) JSONSchemaExtend(s *jsonschema.Schema) {
 	exs := here.Bytes(`
 		[
 			{
-				"owner": { "name": "Provide One S.L.", "tax_id": { "country": "ES", "code": "B98602642" } },
+				"ledger": "provide-one",
 				"invoice": {
 					"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c",
 					"series": "F1",
@@ -190,12 +200,10 @@ func (Coding) JSONSchemaExtend(s *jsonschema.Schema) {
 				"lines": [
 					{ "i": 1, "account": "629", "taxes": ["P-VAT21"] },
 					{ "i": 2, "account": "629", "cost_center": "MKT", "taxes": ["P-VAT21-ND"] }
+				],
+				"charges": [
+					{ "i": 1, "account": "624", "taxes": ["P-VAT21"] }
 				]
-			},
-			{
-				"owner": { "name": "Provide One S.L.", "tax_id": { "country": "ES", "code": "B98602642" } },
-				"party": { "name": "Paper Supplies S.A.", "tax_id": { "country": "ES", "code": "A28017895" } },
-				"purchase": { "account": "602" }
 			}
 		]`)
 	if err := json.Unmarshal(exs, &s.Examples); err != nil {

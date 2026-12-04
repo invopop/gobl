@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/invopop/gobl/acc"
+	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/org"
 	_ "github.com/invopop/gobl/regimes"
@@ -19,6 +20,7 @@ func TestShortSchemas(t *testing.T) {
 	tests := map[string]any{
 		acc.ShortSchemaChart:  acc.Chart{},
 		acc.ShortSchemaCoding: acc.Coding{},
+		acc.ShortSchemaLedger: acc.Ledger{},
 	}
 	for short, obj := range tests {
 		id := schema.Lookup(obj)
@@ -100,74 +102,112 @@ func owner() *org.Party {
 	return &org.Party{Name: "Provide One S.L.", TaxID: &tax.Identity{Country: "ES", Code: "B98602642"}}
 }
 
-func supplier() *org.Party {
-	return &org.Party{Name: "Paper Supplies S.A.", TaxID: &tax.Identity{Country: "ES", Code: "A28017895"}}
-}
-
 func TestCoding(t *testing.T) {
 	t.Run("invoice", func(t *testing.T) {
 		c := &acc.Coding{
-			Owner:   owner(),
+			Ledger:  "provide-one",
 			Invoice: &org.DocumentRef{Series: "F1", Code: "1012"},
 			Lines: []*acc.Line{
 				{Index: 1, Account: "629", Taxes: []cbc.Code{"P-VAT21"}},
 				{Index: 2, CostCenter: "MKT"},
 			},
+			Charges:   []*acc.Line{{Index: 1, Account: "624"}},
+			Discounts: []*acc.Line{{Index: 1, Account: "706"}},
 		}
 		require.NoError(t, c.Calculate())
 		assert.NoError(t, rules.Validate(c))
 		assert.Equal(t, "MKT", c.LineFor(2).CostCenter.String())
 		assert.Nil(t, c.LineFor(3))
+		assert.Equal(t, "624", c.ChargeFor(1).Account.String())
+		assert.Equal(t, "706", c.DiscountFor(1).Account.String())
+		assert.Nil(t, c.DiscountFor(2))
 	})
-	t.Run("party and item", func(t *testing.T) {
+	t.Run("payment", func(t *testing.T) {
 		c := &acc.Coding{
-			Owner:    owner(),
-			Party:    supplier(),
-			Item:     &org.Item{Ref: "PA-4", Name: "Paper A4"},
-			Purchase: &acc.Assignment{Account: "602"},
+			Ledger:  "provide-one",
+			Payment: &org.DocumentRef{Code: "P-0007"},
+			Lines:   []*acc.Line{{Index: 1, Account: "572"}},
 		}
-		require.NoError(t, c.Calculate())
 		assert.NoError(t, rules.Validate(c))
+		c.Charges = []*acc.Line{{Index: 1, Account: "626"}}
+		c.Discounts = []*acc.Line{{Index: 1, Account: "626"}}
+		err := rules.Validate(c)
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-07")
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-08")
 	})
-	t.Run("requires owner and subject", func(t *testing.T) {
-		err := rules.Validate(&acc.Coding{Purchase: &acc.Assignment{Account: "602"}})
-		assert.ErrorContains(t, err, "GOBL-ACC-CODING-01")
-		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
-	})
-	t.Run("invoice excludes defaults", func(t *testing.T) {
-		err := rules.Validate(&acc.Coding{
-			Owner:    owner(),
-			Invoice:  &org.DocumentRef{Code: "1012"},
-			Party:    supplier(),
-			Item:     &org.Item{Name: "Paper"},
-			Sale:     &acc.Assignment{Account: "700"},
-			Purchase: &acc.Assignment{Account: "602"},
-		})
-		for _, code := range []string{"03", "04", "05", "06", "07"} {
+	t.Run("requires ledger, document and lines", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{})
+		for _, code := range []string{"01", "02", "03"} {
 			assert.ErrorContains(t, err, "GOBL-ACC-CODING-"+code)
 		}
 	})
-	t.Run("defaults exclude lines", func(t *testing.T) {
+	t.Run("only one document", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{
-			Owner: owner(),
-			Party: supplier(),
-			Lines: []*acc.Line{{Index: 1, Account: "602"}},
+			Ledger:  "provide-one",
+			Invoice: &org.DocumentRef{Code: "1012"},
+			Order:   &org.DocumentRef{Code: "PO-3"},
+			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
 		})
-		assert.ErrorContains(t, err, "GOBL-ACC-CODING-08")
-		assert.ErrorContains(t, err, "GOBL-ACC-CODING-09")
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
 	})
 	t.Run("lines", func(t *testing.T) {
+		dup := []*acc.Line{{Index: 1, Account: "629"}, {Index: 1, Account: "629"}}
 		err := rules.Validate(&acc.Coding{
-			Owner:   owner(),
-			Invoice: &org.DocumentRef{Code: "1012"},
-			Lines:   []*acc.Line{{Index: 0, Account: "629"}, {Index: 2}, {Index: 2, Account: "629"}},
+			Ledger:    "provide-one",
+			Delivery:  &org.DocumentRef{Code: "D-12"},
+			Lines:     []*acc.Line{{Index: 0, Account: "629"}, {Index: 2}, {Index: 2, Account: "629"}},
+			Charges:   dup,
+			Discounts: dup,
 		})
-		assert.ErrorContains(t, err, "GOBL-ACC-CODING-10")
+		for _, code := range []string{"04", "05", "06"} {
+			assert.ErrorContains(t, err, "GOBL-ACC-CODING-"+code)
+		}
 		assert.ErrorContains(t, err, "GOBL-ACC-LINE-01")
 		assert.ErrorContains(t, err, "GOBL-ACC-LINE-02")
 	})
-	t.Run("empty assignment", func(t *testing.T) {
-		err := rules.Validate(&acc.Coding{Owner: owner(), Party: supplier(), Sale: &acc.Assignment{}})
-		assert.ErrorContains(t, err, "GOBL-ACC-ASSIGNMENT-01")
+}
+
+func TestLedger(t *testing.T) {
+	t.Run("valid", func(t *testing.T) {
+		l := &acc.Ledger{
+			Code:     "provide-one",
+			Party:    owner(),
+			Currency: "EUR",
+			Chart:    "es-pgc",
+			TaxChart: "es-basic",
+			FiscalYears: []*cal.Period{
+				{Start: cal.NewDate(2025, 1, 1), End: cal.NewDate(2025, 12, 31)},
+				{Start: cal.NewDate(2026, 1, 1), End: cal.NewDate(2026, 12, 31)},
+			},
+		}
+		require.NoError(t, l.Calculate())
+		assert.NoError(t, rules.Validate(l))
+		assert.Equal(t, l.FiscalYears[1], l.FiscalYearOn(cal.MakeDate(2026, 6, 30)))
+		assert.Equal(t, l.FiscalYears[0], l.FiscalYearOn(cal.MakeDate(2025, 12, 31)))
+		assert.Nil(t, l.FiscalYearOn(cal.MakeDate(2027, 1, 1)))
+	})
+	t.Run("required", func(t *testing.T) {
+		err := rules.Validate(&acc.Ledger{})
+		for _, code := range []string{"01", "02", "05"} {
+			assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-"+code)
+		}
+	})
+	t.Run("party tax ID", func(t *testing.T) {
+		err := rules.Validate(&acc.Ledger{Code: "x", Currency: "EUR", Party: &org.Party{Name: "No Tax ID"}})
+		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-03")
+	})
+	t.Run("fiscal years", func(t *testing.T) {
+		err := rules.Validate(&acc.Ledger{
+			Code:     "provide-one",
+			Party:    owner(),
+			Currency: "EUR",
+			FiscalYears: []*cal.Period{
+				{Start: cal.NewDate(2026, 1, 1), End: cal.NewDate(2026, 12, 31)},
+				{Start: cal.NewDate(2026, 6, 1), End: cal.NewDate(2027, 5, 31)},
+				{Start: cal.NewDate(2028, 1, 1)},
+			},
+		})
+		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-07")
+		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-08")
 	})
 }

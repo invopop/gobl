@@ -1,5 +1,5 @@
 // Package acc provides documents that describe the decisions a business makes
-// to keep its books: the accounts it keeps, and how the documents it issues
+// to keep its books: the ledger it keeps them in, the accounts it uses, and how the documents it issues
 // and receives are assigned to them.
 package acc
 
@@ -12,23 +12,24 @@ import (
 const (
 	ShortSchemaChart  = "acc/chart"
 	ShortSchemaCoding = "acc/coding"
+	ShortSchemaLedger = "acc/ledger"
 )
 
 func init() {
 	schema.Register(schema.GOBL.Add("acc"),
 		Account{},
-		Assignment{},
 		Chart{},
 		Coding{},
+		Ledger{},
 		Line{},
 	)
 	rules.Register(
 		"acc",
 		rules.GOBL.Add("ACC"),
 		accountRules(),
-		assignmentRules(),
 		chartRules(),
 		codingRules(),
+		ledgerRules(),
 		lineRules(),
 	)
 }

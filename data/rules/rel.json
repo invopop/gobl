@@ -59,53 +59,33 @@
       ]
     },
     {
-      "id": "GOBL-REL-PARTNER",
-      "object": "rel.Partner",
+      "id": "GOBL-REL-PARTNERSHIP",
+      "object": "rel.Partnership",
+      "assert": [
+        {
+          "id": "GOBL-REL-PARTNERSHIP-03",
+          "desc": "partnership supplier and customer must be different parties",
+          "tests": "different parties"
+        }
+      ],
       "subsets": [
         {
-          "field": "owner",
+          "field": "supplier",
           "assert": [
             {
-              "id": "GOBL-REL-PARTNER-01",
-              "desc": "partner owner is required",
+              "id": "GOBL-REL-PARTNERSHIP-01",
+              "desc": "partnership supplier is required",
               "tests": "present"
             }
           ]
         },
         {
-          "field": "party",
+          "field": "customer",
           "assert": [
             {
-              "id": "GOBL-REL-PARTNER-02",
-              "desc": "partner party is required",
+              "id": "GOBL-REL-PARTNERSHIP-02",
+              "desc": "partnership customer is required",
               "tests": "present"
-            }
-          ]
-        },
-        {
-          "field": "roles",
-          "assert": [
-            {
-              "id": "GOBL-REL-PARTNER-03",
-              "desc": "partner roles are required",
-              "tests": "present"
-            },
-            {
-              "id": "GOBL-REL-PARTNER-04",
-              "desc": "partner roles must be unique",
-              "tests": "unique roles"
-            }
-          ],
-          "subsets": [
-            {
-              "each": true,
-              "assert": [
-                {
-                  "id": "GOBL-REL-PARTNER-05",
-                  "desc": "partner role must be valid",
-                  "tests": "one of [customer, supplier]"
-                }
-              ]
             }
           ]
         }
