@@ -55,6 +55,11 @@
           "title": "Rounding",
           "description": "Adjustment amount applied to the invoice totals to meet rounding rules or expectations."
         },
+        "outlays": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Outlays",
+          "description": "Total of amounts charged on behalf of third parties, added to the amount payable."
+        },
         "payable": {
           "$ref": "https://gobl.org/draft-0/num/amount",
           "title": "Payable",

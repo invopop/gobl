@@ -198,6 +198,14 @@
           "title": "Charges",
           "description": "Charges or surcharges applied to the complete invoice"
         },
+        "outlays": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/bill/outlay"
+          },
+          "type": "array",
+          "title": "Outlays",
+          "description": "Amounts charged on behalf of third parties that are not part of the invoice,\nbut must still be paid."
+        },
         "ordering": {
           "$ref": "https://gobl.org/draft-0/bill/ordering",
           "title": "Ordering Details",

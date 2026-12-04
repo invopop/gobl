@@ -676,6 +676,32 @@
       ]
     },
     {
+      "id": "GOBL-BILL-OUTLAY",
+      "object": "bill.Outlay",
+      "subsets": [
+        {
+          "field": "description",
+          "assert": [
+            {
+              "id": "GOBL-BILL-OUTLAY-01",
+              "desc": "description is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "amount",
+          "assert": [
+            {
+              "id": "GOBL-BILL-OUTLAY-02",
+              "desc": "amount is required",
+              "tests": "not zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GOBL-BILL-PAYMENTLINE",
       "object": "bill.PaymentLine",
       "assert": [

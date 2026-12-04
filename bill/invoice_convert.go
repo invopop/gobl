@@ -39,6 +39,7 @@ func (inv *Invoice) ConvertInto(cur currency.Code) (*Invoice, error) {
 	i2.Lines = convertLinesInto(ex, inv.Lines)
 	i2.Discounts = convertDiscountsInto(ex, inv.Discounts)
 	i2.Charges = convertChargesInto(ex, inv.Charges)
+	i2.Outlays = convertOutlaysInto(ex, inv.Outlays)
 	i2.Payment = convertPaymentDetailsInto(ex, inv.Payment)
 	i2.Currency = cur
 

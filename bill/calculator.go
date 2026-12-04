@@ -36,6 +36,7 @@ type billable interface {
 	getLines() []*Line
 	getDiscounts() []*Discount
 	getCharges() []*Charge
+	getOutlays() []*Outlay
 	getPaymentDetails() *PaymentDetails
 	getTotals() *Totals
 	getComplements() []*schema.Object
@@ -212,6 +213,9 @@ func roundTotalsAndPreparePayments(doc billable, cur currency.Code, rr cbc.Key, 
 	if t.Rounding != nil {
 		// BT-144 in EN16931
 		t.Payable = t.Payable.Add(*t.Rounding)
+	}
+	if t.Outlays = calculateOutlays(doc.getOutlays(), zero); t.Outlays != nil {
+		t.Payable = t.Payable.Add(*t.Outlays)
 	}
 	if pd := doc.getPaymentDetails(); pd != nil {
 		pd.calculateAdvances(zero, t.Payable, t.Taxes)
