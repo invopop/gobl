@@ -109,6 +109,11 @@ func (rt *RateTotal) matches(c *Combo) bool {
 	if rt.Country != c.Country {
 		return false
 	}
+	if keyHasNoAmount(c.Category, rt.Key) || keyHasNoAmount(c.Category, c.Key) {
+		if rt.Key != c.Key {
+			return false
+		}
+	}
 	if rt.Percent == nil || c.Percent == nil {
 		return rt.Percent == nil && c.Percent == nil
 	}

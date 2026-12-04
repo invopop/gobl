@@ -109,5 +109,9 @@ func (c *CategoryDef) RateDef(key, rate cbc.Key) *RateDef {
 			scnd = r
 		}
 	}
+	if scnd == nil && key != KeyStandard && keyHasNoAmount(c.Code, key) {
+		// Keys without an amount use the standard rates.
+		return c.RateDef(KeyStandard, rate)
+	}
 	return scnd
 }
