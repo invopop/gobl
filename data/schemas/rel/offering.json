@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/rel/offering",
+  "$ref": "#/$defs/rel.Offering",
+  "$defs": {
+    "rel.Offering": {
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "UUID",
+          "description": "Universally Unique Identifier."
+        },
+        "supplier": {
+          "$ref": "https://gobl.org/draft-0/org/party",
+          "title": "Supplier",
+          "description": "Party that offers the item."
+        },
+        "customer": {
+          "$ref": "https://gobl.org/draft-0/org/party",
+          "title": "Customer",
+          "description": "Party the item is offered to. Empty means anyone."
+        },
+        "item": {
+          "$ref": "https://gobl.org/draft-0/org/item",
+          "title": "Item",
+          "description": "Item as the supplier offers it: its reference, identities, name, price\nand unit."
+        },
+        "customer_item": {
+          "$ref": "https://gobl.org/draft-0/org/item",
+          "title": "Customer Item",
+          "description": "The customer's own item the offering is for."
+        },
+        "min_quantity": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Minimum Quantity",
+          "description": "Smallest quantity the item is offered in."
+        },
+        "period": {
+          "$ref": "https://gobl.org/draft-0/cal/period",
+          "title": "Period",
+          "description": "Period in which the offering holds. Empty means always."
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the offering."
+        }
+      },
+      "type": "object",
+      "required": [
+        "supplier",
+        "item"
+      ],
+      "description": "Offering describes an item a supplier offers, as the supplier names and prices it: to one customer, or to anyone when no customer is given.",
+      "examples": [
+        {
+          "customer": {
+            "name": "Provide One S.L.",
+            "tax_id": {
+              "code": "B98602642",
+              "country": "ES"
+            }
+          },
+          "customer_item": {
+            "name": "Office paper",
+            "ref": "PAPER"
+          },
+          "item": {
+            "name": "Paper A4, 80g",
+            "price": "4.00",
+            "ref": "PA-4",
+            "unit": "item"
+          },
+          "min_quantity": "10",
+          "supplier": {
+            "name": "Paper Supplies S.A.",
+            "tax_id": {
+              "code": "A28017895",
+              "country": "ES"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

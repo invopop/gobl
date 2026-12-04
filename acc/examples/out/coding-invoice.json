@@ -1,0 +1,44 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "c138684d1f348fded5e1439f54d31cddb1eb415482fc524c698089cdc0a3caee"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/coding",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c02",
+		"owner": {
+			"name": "Provide One S.L.",
+			"tax_id": {
+				"country": "ES",
+				"code": "B98602642"
+			}
+		},
+		"invoice": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c",
+			"issue_date": "2026-11-20",
+			"series": "F1",
+			"code": "1012"
+		},
+		"lines": [
+			{
+				"i": 1,
+				"account": "602",
+				"taxes": [
+					"P-VAT21"
+				]
+			},
+			{
+				"i": 2,
+				"account": "629",
+				"cost_center": "MKT",
+				"taxes": [
+					"P-VAT21-ND"
+				]
+			}
+		]
+	}
+}

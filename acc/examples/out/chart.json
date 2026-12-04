@@ -1,0 +1,64 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "0c10f3a3189ba1a1d6881a31c0a1d7aeaf51fce63c88310acbf0cd4790e168ba"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/chart",
+		"$regime": "ES",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01",
+		"code": "es-pgc",
+		"name": "Plan General de Contabilidad",
+		"accounts": [
+			{
+				"code": "43",
+				"name": "Clientes",
+				"type": "asset"
+			},
+			{
+				"code": "430",
+				"name": "Clientes",
+				"type": "asset",
+				"role": "receivables",
+				"parent": "43"
+			},
+			{
+				"code": "400",
+				"name": "Proveedores",
+				"type": "liability",
+				"role": "payables"
+			},
+			{
+				"code": "472",
+				"name": "H.P. IVA soportado",
+				"type": "asset",
+				"role": "input-tax"
+			},
+			{
+				"code": "477",
+				"name": "H.P. IVA repercutido",
+				"type": "liability",
+				"role": "output-tax"
+			},
+			{
+				"code": "602",
+				"name": "Compras de otros aprovisionamientos",
+				"type": "expense"
+			},
+			{
+				"code": "629",
+				"name": "Otros servicios",
+				"type": "expense"
+			},
+			{
+				"code": "700",
+				"name": "Ventas de mercaderías",
+				"type": "income"
+			}
+		]
+	}
+}

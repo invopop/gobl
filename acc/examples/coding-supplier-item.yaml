@@ -1,0 +1,18 @@
+$schema: "https://gobl.org/draft-0/acc/coding"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c03"
+owner:
+  name: "Provide One S.L."
+  tax_id:
+    country: "ES"
+    code: "B98602642"
+party:
+  name: "Paper Supplies S.A."
+  tax_id:
+    country: "ES"
+    code: "A28017895"
+item:
+  ref: "PA-4"
+  name: "Paper A4, 80g"
+purchase:
+  account: "602"
+  taxes: ["P-VAT21"]

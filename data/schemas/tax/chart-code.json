@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/tax/chart-code",
+  "$ref": "#/$defs/tax.ChartCode",
+  "$defs": {
+    "tax.ChartCode": {
+      "properties": {
+        "code": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Code",
+          "description": "Code that identifies the tax code in the chart."
+        },
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "Name of the tax code."
+        },
+        "description": {
+          "type": "string",
+          "title": "Description",
+          "description": "Description of when the code applies."
+        },
+        "side": {
+          "$ref": "https://gobl.org/draft-0/cbc/key",
+          "oneOf": [
+            {
+              "const": "sale",
+              "title": "Sale",
+              "description": "Lines of the documents the business issues as the supplier."
+            },
+            {
+              "const": "purchase",
+              "title": "Purchase",
+              "description": "Lines of the documents the business receives as the customer."
+            }
+          ],
+          "title": "Side",
+          "description": "Side of the books the code is limited to. Empty means either."
+        },
+        "cat": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Category",
+          "description": "Tax category code from those available inside the regime."
+        },
+        "country": {
+          "$ref": "https://gobl.org/draft-0/l10n/tax-country-code",
+          "title": "Country",
+          "description": "Country code override when the code applies to taxes of another country."
+        },
+        "key": {
+          "$ref": "https://gobl.org/draft-0/cbc/key",
+          "title": "Key",
+          "description": "Tax situation within the category."
+        },
+        "rate": {
+          "$ref": "https://gobl.org/draft-0/cbc/key",
+          "title": "Rate",
+          "description": "Rate within the category and key. The percent of a line with the code\nfollows the rate on the line's date."
+        },
+        "percent": {
+          "$ref": "https://gobl.org/draft-0/num/percentage",
+          "title": "Percent",
+          "description": "Percent of the code, when it isn't given by a rate."
+        },
+        "surcharge": {
+          "$ref": "https://gobl.org/draft-0/num/percentage",
+          "title": "Surcharge",
+          "description": "Surcharge applied with the tax, when required."
+        },
+        "ext": {
+          "$ref": "https://gobl.org/draft-0/tax/extensions",
+          "title": "Extensions",
+          "description": "Extension codes the tax combination has."
+        },
+        "profile": {
+          "$ref": "https://gobl.org/draft-0/cbc/key",
+          "oneOf": [
+            {
+              "const": "charged",
+              "title": "Charged",
+              "description": "Tax charged on the document, by the supplier or by customs on an import."
+            },
+            {
+              "const": "self-assessed",
+              "title": "Self-assessed",
+              "description": "Tax the customer accounts for itself, as under a reverse charge or an intra-community\npurchase, which is both input and output tax at once."
+            },
+            {
+              "const": "retained",
+              "title": "Retained",
+              "description": "Tax withheld by the customer and paid over to the tax authority."
+            },
+            {
+              "const": "none",
+              "title": "None",
+              "description": "No tax is due, as for exempt, not subject, or exported supplies."
+            }
+          ],
+          "title": "Profile",
+          "description": "How the tax reaches the books."
+        },
+        "exigibility": {
+          "$ref": "https://gobl.org/draft-0/cbc/key",
+          "oneOf": [
+            {
+              "const": "invoice",
+              "title": "Invoice",
+              "description": "Due when the document is issued."
+            },
+            {
+              "const": "payment",
+              "title": "Payment",
+              "description": "Due when the document is paid, as under a cash accounting scheme."
+            }
+          ],
+          "title": "Exigibility",
+          "description": "When the tax is due. Empty means when the document is issued."
+        },
+        "deductible": {
+          "$ref": "https://gobl.org/draft-0/num/percentage",
+          "title": "Deductible",
+          "description": "Percentage of the tax on a purchase the business may deduct. Empty means\nall of it."
+        },
+        "capital_goods": {
+          "type": "boolean",
+          "title": "Capital Goods",
+          "description": "Whether the code is for capital goods, which tax returns may report\napart."
+        },
+        "match": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/tax/chart-match"
+          },
+          "type": "array",
+          "title": "Match",
+          "description": "Conditions under which the code is inferred for a line: any of them.\nA code without conditions is never inferred."
+        },
+        "period": {
+          "$ref": "https://gobl.org/draft-0/cal/period",
+          "title": "Period",
+          "description": "Period in which the code may be used. Empty means always."
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the code, such as the code\nanother system knows it by."
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "cat"
+      ],
+      "description": "ChartCode describes a single tax code of a chart: the tax combination it stands for, and how its tax is treated."
+    }
+  }
+}

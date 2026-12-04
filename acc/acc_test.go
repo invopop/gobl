@@ -1,0 +1,173 @@
+package acc_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/invopop/gobl/acc"
+	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/org"
+	_ "github.com/invopop/gobl/regimes"
+	"github.com/invopop/gobl/rules"
+	"github.com/invopop/gobl/schema"
+	"github.com/invopop/gobl/tax"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestShortSchemas(t *testing.T) {
+	tests := map[string]any{
+		acc.ShortSchemaChart:  acc.Chart{},
+		acc.ShortSchemaCoding: acc.Coding{},
+	}
+	for short, obj := range tests {
+		id := schema.Lookup(obj)
+		assert.True(t, strings.HasSuffix(id.String(), "/"+short), "schema ID %s", id)
+	}
+}
+
+func testChart() *acc.Chart {
+	return &acc.Chart{
+		Regime: tax.WithRegime("ES"),
+		Code:   "es-pgc",
+		Name:   "Plan General de Contabilidad",
+		Accounts: []*acc.Account{
+			{Code: "43", Name: "Clientes", Type: acc.AccountTypeAsset},
+			{Code: "430", Name: "Clientes", Type: acc.AccountTypeAsset, Role: acc.AccountRoleReceivables, Parent: "43"},
+			{Code: "472", Name: "H.P. IVA soportado", Type: acc.AccountTypeAsset, Role: acc.AccountRoleInputTax},
+			{Code: "472001", Name: "IVA soportado, bienes de inversión", Type: acc.AccountTypeAsset,
+				Role: acc.AccountRoleInputTax, Taxes: []cbc.Code{"P-VAT21-CAP"}},
+			{Code: "62", Name: "Servicios exteriores", Type: acc.AccountTypeExpense},
+			{Code: "629", Name: "Otros servicios", Type: acc.AccountTypeExpense, Parent: "62"},
+			{Code: "6290", Name: "Old services", Type: acc.AccountTypeExpense, Inactive: true},
+			{Code: "700", Name: "Ventas de mercaderías", Type: acc.AccountTypeIncome},
+		},
+	}
+}
+
+func TestChart(t *testing.T) {
+	t.Run("valid", func(t *testing.T) {
+		c := testChart()
+		require.NoError(t, c.Calculate())
+		assert.NoError(t, rules.Validate(c))
+	})
+	t.Run("assignable", func(t *testing.T) {
+		c := testChart()
+		assert.True(t, c.Assignable("629", acc.PurchaseAccountTypes...))
+		assert.False(t, c.Assignable("629", acc.SaleAccountTypes...), "an expense")
+		assert.True(t, c.Assignable("700"))
+		assert.False(t, c.Assignable("62"), "groups others")
+		assert.False(t, c.Assignable("430"), "has a role")
+		assert.False(t, c.Assignable("6290"), "inactive")
+		assert.False(t, c.Assignable("999"), "missing")
+	})
+	t.Run("required", func(t *testing.T) {
+		err := rules.Validate(&acc.Chart{Accounts: []*acc.Account{{}}})
+		for _, code := range []string{"CHART-01", "CHART-02", "ACCOUNT-01", "ACCOUNT-02", "ACCOUNT-03"} {
+			assert.ErrorContains(t, err, "GOBL-ACC-"+code)
+		}
+	})
+	t.Run("unique codes", func(t *testing.T) {
+		c := testChart()
+		c.Accounts = append(c.Accounts, &acc.Account{Code: "700", Name: "Again", Type: acc.AccountTypeIncome})
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-CHART-04")
+	})
+	t.Run("parents", func(t *testing.T) {
+		c := testChart()
+		c.Accounts[5].Parent = "61"
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-CHART-05")
+		c.Accounts[5].Parent = "629"
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-CHART-05", "its own parent")
+	})
+	t.Run("types and roles", func(t *testing.T) {
+		c := testChart()
+		c.Accounts[0].Type = "other"
+		c.Accounts[1].Role = "other"
+		c.Accounts[2].Type = acc.AccountTypeLiability
+		err := rules.Validate(c)
+		assert.ErrorContains(t, err, "GOBL-ACC-ACCOUNT-04")
+		assert.ErrorContains(t, err, "GOBL-ACC-ACCOUNT-05")
+		assert.ErrorContains(t, err, "GOBL-ACC-ACCOUNT-06")
+	})
+	t.Run("taxes need a tax role", func(t *testing.T) {
+		c := testChart()
+		c.Accounts[7].Taxes = []cbc.Code{"S-VAT21"}
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-ACCOUNT-07")
+	})
+}
+
+func owner() *org.Party {
+	return &org.Party{Name: "Provide One S.L.", TaxID: &tax.Identity{Country: "ES", Code: "B98602642"}}
+}
+
+func supplier() *org.Party {
+	return &org.Party{Name: "Paper Supplies S.A.", TaxID: &tax.Identity{Country: "ES", Code: "A28017895"}}
+}
+
+func TestCoding(t *testing.T) {
+	t.Run("invoice", func(t *testing.T) {
+		c := &acc.Coding{
+			Owner:   owner(),
+			Invoice: &org.DocumentRef{Series: "F1", Code: "1012"},
+			Lines: []*acc.Line{
+				{Index: 1, Account: "629", Taxes: []cbc.Code{"P-VAT21"}},
+				{Index: 2, CostCenter: "MKT"},
+			},
+		}
+		require.NoError(t, c.Calculate())
+		assert.NoError(t, rules.Validate(c))
+		assert.Equal(t, "MKT", c.LineFor(2).CostCenter.String())
+		assert.Nil(t, c.LineFor(3))
+	})
+	t.Run("party and item", func(t *testing.T) {
+		c := &acc.Coding{
+			Owner:    owner(),
+			Party:    supplier(),
+			Item:     &org.Item{Ref: "PA-4", Name: "Paper A4"},
+			Purchase: &acc.Assignment{Account: "602"},
+		}
+		require.NoError(t, c.Calculate())
+		assert.NoError(t, rules.Validate(c))
+	})
+	t.Run("requires owner and subject", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{Purchase: &acc.Assignment{Account: "602"}})
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-01")
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
+	})
+	t.Run("invoice excludes defaults", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{
+			Owner:    owner(),
+			Invoice:  &org.DocumentRef{Code: "1012"},
+			Party:    supplier(),
+			Item:     &org.Item{Name: "Paper"},
+			Sale:     &acc.Assignment{Account: "700"},
+			Purchase: &acc.Assignment{Account: "602"},
+		})
+		for _, code := range []string{"03", "04", "05", "06", "07"} {
+			assert.ErrorContains(t, err, "GOBL-ACC-CODING-"+code)
+		}
+	})
+	t.Run("defaults exclude lines", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{
+			Owner: owner(),
+			Party: supplier(),
+			Lines: []*acc.Line{{Index: 1, Account: "602"}},
+		})
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-08")
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-09")
+	})
+	t.Run("lines", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{
+			Owner:   owner(),
+			Invoice: &org.DocumentRef{Code: "1012"},
+			Lines:   []*acc.Line{{Index: 0, Account: "629"}, {Index: 2}, {Index: 2, Account: "629"}},
+		})
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-10")
+		assert.ErrorContains(t, err, "GOBL-ACC-LINE-01")
+		assert.ErrorContains(t, err, "GOBL-ACC-LINE-02")
+	})
+	t.Run("empty assignment", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{Owner: owner(), Party: supplier(), Sale: &acc.Assignment{}})
+		assert.ErrorContains(t, err, "GOBL-ACC-ASSIGNMENT-01")
+	})
+}

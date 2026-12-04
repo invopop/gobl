@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/acc/line",
+  "$ref": "#/$defs/acc.Line",
+  "$defs": {
+    "acc.Line": {
+      "properties": {
+        "i": {
+          "type": "integer",
+          "title": "Index",
+          "description": "Index of the invoice's line."
+        },
+        "account": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Account",
+          "description": "Code of the account in the owner's chart of accounts."
+        },
+        "cost_center": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Cost Center",
+          "description": "Code of the cost center."
+        },
+        "taxes": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/cbc/code"
+          },
+          "type": "array",
+          "title": "Taxes",
+          "description": "Codes from the owner's tax chart, one for each tax category."
+        }
+      },
+      "type": "object",
+      "required": [
+        "i"
+      ],
+      "description": "Line is the coding of a single line of an invoice."
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "aad2a9530bdc51708f4e9729d1f5e1ad99de858f528b0f7f2ab3320e25036a3c"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/rel/partner",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c04",
+		"owner": {
+			"name": "Provide One S.L.",
+			"tax_id": {
+				"country": "ES",
+				"code": "B98602642"
+			}
+		},
+		"party": {
+			"name": "Paper Supplies S.A.",
+			"tax_id": {
+				"country": "ES",
+				"code": "A28017895"
+			}
+		},
+		"roles": [
+			"supplier"
+		],
+		"code": "S-0042",
+		"ref": "C-88213",
+		"currency": "EUR",
+		"payment_terms": {
+			"key": "end-of-month"
+		}
+	}
+}

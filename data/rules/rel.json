@@ -1,0 +1,115 @@
+{
+  "id": "GOBL-REL",
+  "package": "rel",
+  "subsets": [
+    {
+      "id": "GOBL-REL-OFFERING",
+      "object": "rel.Offering",
+      "subsets": [
+        {
+          "field": "supplier",
+          "assert": [
+            {
+              "id": "GOBL-REL-OFFERING-01",
+              "desc": "offering supplier is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "item",
+          "assert": [
+            {
+              "id": "GOBL-REL-OFFERING-02",
+              "desc": "offering item is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "guard": "CustomerItem != nil",
+          "subsets": [
+            {
+              "field": "customer",
+              "assert": [
+                {
+                  "id": "GOBL-REL-OFFERING-03",
+                  "desc": "offering with a customer item requires a customer",
+                  "tests": "present"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "min_quantity",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-REL-OFFERING-04",
+                  "desc": "offering minimum quantity must be positive",
+                  "tests": "min 0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-REL-PARTNER",
+      "object": "rel.Partner",
+      "subsets": [
+        {
+          "field": "owner",
+          "assert": [
+            {
+              "id": "GOBL-REL-PARTNER-01",
+              "desc": "partner owner is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "party",
+          "assert": [
+            {
+              "id": "GOBL-REL-PARTNER-02",
+              "desc": "partner party is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "roles",
+          "assert": [
+            {
+              "id": "GOBL-REL-PARTNER-03",
+              "desc": "partner roles are required",
+              "tests": "present"
+            },
+            {
+              "id": "GOBL-REL-PARTNER-04",
+              "desc": "partner roles must be unique",
+              "tests": "unique roles"
+            }
+          ],
+          "subsets": [
+            {
+              "each": true,
+              "assert": [
+                {
+                  "id": "GOBL-REL-PARTNER-05",
+                  "desc": "partner role must be valid",
+                  "tests": "one of [customer, supplier]"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
