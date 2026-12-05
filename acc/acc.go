@@ -4,6 +4,7 @@
 package acc
 
 import (
+	"github.com/invopop/gobl/norm"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/schema"
 )
@@ -16,12 +17,16 @@ const (
 )
 
 func init() {
+	norm.Register(
+		norm.For(normalizeRef),
+	)
 	schema.Register(schema.GOBL.Add("acc"),
 		Account{},
 		Chart{},
 		Coding{},
 		Ledger{},
 		Line{},
+		Ref{},
 	)
 	rules.Register(
 		"acc",
@@ -31,5 +36,6 @@ func init() {
 		codingRules(),
 		ledgerRules(),
 		lineRules(),
+		refRules(),
 	)
 }

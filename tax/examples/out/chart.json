@@ -4,14 +4,14 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "a88c3873f93b9e4976845d3dbe41539097585ba90e9b1699490287e81aba006a"
+			"val": "77c3cdfbfb33a9e632d9b87c98ad485982384fed41bd57c2a5521e3f0580abaf"
 		}
 	},
 	"doc": {
 		"$schema": "https://gobl.org/draft-0/tax/chart",
 		"$regime": "ES",
 		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06",
-		"code": "es-basic",
+		"code": "ES-VAT",
 		"name": "Spanish VAT and IRPF",
 		"codes": [
 			{

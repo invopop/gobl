@@ -156,7 +156,7 @@ type Chart struct {
 	tax.Regime
 	uuid.Identify
 
-	// Code used to identify the chart, such as "es-pgc".
+	// Code used to identify the chart, such as "PGC-2008".
 	Code cbc.Code `json:"code" jsonschema:"title=Code"`
 	// Name of the chart.
 	Name string `json:"name" jsonschema:"title=Name"`
@@ -340,7 +340,7 @@ func (Chart) JSONSchemaExtend(s *jsonschema.Schema) {
 		[
 			{
 				"$regime": "ES",
-				"code": "es-pgc",
+				"code": "PGC-2008",
 				"name": "Plan General de Contabilidad",
 				"accounts": [
 					{ "code": "43", "name": "Clientes", "type": "asset" },

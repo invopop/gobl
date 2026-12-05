@@ -11,15 +11,27 @@
           "title": "UUID",
           "description": "Universally Unique Identifier."
         },
-        "ledger": {
-          "$ref": "https://gobl.org/draft-0/cbc/code",
-          "title": "Ledger",
-          "description": "Code of the ledger the coding is for, whose charts its accounts and tax\ncodes come from."
+        "side": {
+          "$ref": "https://gobl.org/draft-0/cbc/key",
+          "oneOf": [
+            {
+              "const": "sale",
+              "title": "Sale",
+              "description": "The coding is for the supplier's ledger."
+            },
+            {
+              "const": "purchase",
+              "title": "Purchase",
+              "description": "The coding is for the customer's ledger."
+            }
+          ],
+          "title": "Side",
+          "description": "Side of the document whose ledger the coding is for: \"sale\" for the\nsupplier's, \"purchase\" for the customer's. The ledger's charts provide\nthe accounts and tax codes."
         },
         "invoice": {
           "$ref": "https://gobl.org/draft-0/org/document-ref",
           "title": "Invoice",
-          "description": "Invoice that is coded."
+          "description": "Invoice that is coded. Like the payment, order or delivery, it's linked\nby its UUID; the series, code and issue date are for people to read."
         },
         "payment": {
           "$ref": "https://gobl.org/draft-0/org/document-ref",
@@ -68,9 +80,9 @@
       },
       "type": "object",
       "required": [
-        "ledger"
+        "side"
       ],
-      "description": "Coding records how one of the documents a business issued or received was assigned to its books, a ledger: the accounts, cost centers and tax codes of each of the document's lines, charges and discounts.",
+      "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers and tax codes of each of the document's lines, charges and discounts.",
       "examples": [
         {
           "charges": [
@@ -88,7 +100,6 @@
             "series": "F1",
             "uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
           },
-          "ledger": "provide-one",
           "lines": [
             {
               "account": "629",
@@ -105,7 +116,8 @@
                 "P-VAT21-ND"
               ]
             }
-          ]
+          ],
+          "side": "purchase"
         }
       ]
     }

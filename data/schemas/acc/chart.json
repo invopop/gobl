@@ -19,7 +19,7 @@
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",
-          "description": "Code used to identify the chart, such as \"es-pgc\"."
+          "description": "Code used to identify the chart, such as \"PGC-2008\"."
         },
         "name": {
           "type": "string",
@@ -85,7 +85,7 @@
               "type": "income"
             }
           ],
-          "code": "es-pgc",
+          "code": "PGC-2008",
           "name": "Plan General de Contabilidad"
         }
       ]

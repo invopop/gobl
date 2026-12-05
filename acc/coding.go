@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/norm"
 	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/pkg/here"
@@ -13,9 +14,35 @@ import (
 	"github.com/invopop/jsonschema"
 )
 
+// Sides of a coded document whose books a coding is for.
+const (
+	CodingSideSale     cbc.Key = "sale"
+	CodingSidePurchase cbc.Key = "purchase"
+)
+
+// CodingSides describes the sides of a coded document whose books a coding
+// may be for.
+var CodingSides = []*cbc.Definition{
+	{
+		Key:  CodingSideSale,
+		Name: i18n.String{i18n.EN: "Sale"},
+		Desc: i18n.String{i18n.EN: "The coding is for the supplier's ledger."},
+	},
+	{
+		Key:  CodingSidePurchase,
+		Name: i18n.String{i18n.EN: "Purchase"},
+		Desc: i18n.String{i18n.EN: "The coding is for the customer's ledger."},
+	},
+}
+
 // Coding records how one of the documents a business issued or received was
-// assigned to its books, a ledger: the accounts, cost centers and tax codes
+// assigned to its books, its ledger: the accounts, cost centers and tax codes
 // of each of the document's lines, charges and discounts.
+//
+// The coding doesn't name its ledger. Its side says whether it's for the
+// document's supplier, for a sale, or its customer, for a purchase, and the
+// ledger is that party's. Two parties that both keep their books in the same
+// place each have their own coding of the documents between them.
 //
 // The document is an invoice, a payment, an order or a delivery, each in its
 // own property so that the kind of document is always clear. Orders and
@@ -24,11 +51,13 @@ import (
 type Coding struct {
 	uuid.Identify
 
-	// Code of the ledger the coding is for, whose charts its accounts and tax
-	// codes come from.
-	Ledger cbc.Code `json:"ledger" jsonschema:"title=Ledger"`
+	// Side of the document whose ledger the coding is for: "sale" for the
+	// supplier's, "purchase" for the customer's. The ledger's charts provide
+	// the accounts and tax codes.
+	Side cbc.Key `json:"side" jsonschema:"title=Side"`
 
-	// Invoice that is coded.
+	// Invoice that is coded. Like the payment, order or delivery, it's linked
+	// by its UUID; the series, code and issue date are for people to read.
 	Invoice *org.DocumentRef `json:"invoice,omitempty" jsonschema:"title=Invoice"`
 	// Payment that is coded.
 	Payment *org.DocumentRef `json:"payment,omitempty" jsonschema:"title=Payment"`
@@ -103,11 +132,15 @@ func lineFor(lines []*Line, index int) *Line {
 
 func codingRules() *rules.Set {
 	return rules.For(new(Coding),
-		rules.Field("ledger",
-			rules.Assert("01", "coding ledger is required", is.Present),
+		rules.Field("side",
+			rules.Assert("01", "coding side is required", is.Present),
+			rules.Assert("09", "coding side must be sale or purchase", cbc.InKeyDefs(CodingSides)),
 		),
 		rules.Assert("02", "coding requires one invoice, payment, order or delivery",
 			is.Func("one document", codingOneDocument),
+		),
+		rules.Assert("10", "coding document requires a UUID",
+			is.Func("document UUID", codingDocumentUUID),
 		),
 		rules.Assert("03", "coding requires lines, charges or discounts",
 			is.Func("codes something", codingPresent),
@@ -157,6 +190,19 @@ func codingOneDocument(val any) bool {
 	return n == 1
 }
 
+func codingDocumentUUID(val any) bool {
+	c, ok := val.(*Coding)
+	if !ok || c == nil {
+		return true
+	}
+	for _, d := range []*org.DocumentRef{c.Invoice, c.Payment, c.Order, c.Delivery} {
+		if d != nil && d.UUID == uuid.Empty {
+			return false
+		}
+	}
+	return true
+}
+
 func codingPresent(val any) bool {
 	c, ok := val.(*Coding)
 	return !ok || c == nil || len(c.Lines) > 0 || len(c.Charges) > 0 || len(c.Discounts) > 0
@@ -185,12 +231,16 @@ func linesUnique(val any) bool {
 	return true
 }
 
-// JSONSchemaExtend adds examples to the JSON Schema.
+// JSONSchemaExtend adds examples and the definitions of the sides to the
+// JSON Schema.
 func (Coding) JSONSchemaExtend(s *jsonschema.Schema) {
+	if prop, ok := s.Properties.Get("side"); ok {
+		prop.OneOf = keyDefsSchema(CodingSides)
+	}
 	exs := here.Bytes(`
 		[
 			{
-				"ledger": "provide-one",
+				"side": "purchase",
 				"invoice": {
 					"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c",
 					"series": "F1",

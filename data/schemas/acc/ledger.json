@@ -11,11 +11,6 @@
           "title": "UUID",
           "description": "Universally Unique Identifier."
         },
-        "code": {
-          "$ref": "https://gobl.org/draft-0/cbc/code",
-          "title": "Code",
-          "description": "Code other accounting documents use to name the ledger."
-        },
         "name": {
           "type": "string",
           "title": "Name",
@@ -32,14 +27,14 @@
           "description": "Currency the books are kept in."
         },
         "chart": {
-          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "$ref": "https://gobl.org/draft-0/acc/ref",
           "title": "Chart",
-          "description": "Code of the chart of accounts the ledger uses. Empty means none yet."
+          "description": "Chart of accounts the ledger uses. Empty means none yet."
         },
         "tax_chart": {
-          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "$ref": "https://gobl.org/draft-0/acc/ref",
           "title": "Tax Chart",
-          "description": "Code of the tax chart the ledger uses. Empty means none yet."
+          "description": "Tax chart the ledger uses. Empty means none yet."
         },
         "fiscal_years": {
           "items": {
@@ -57,15 +52,17 @@
       },
       "type": "object",
       "required": [
-        "code",
         "party",
         "currency"
       ],
       "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the charts of accounts and tax codes they use, and their fiscal years.",
       "examples": [
         {
-          "chart": "es-pgc",
-          "code": "provide-one",
+          "chart": {
+            "code": "PGC-2008",
+            "name": "Plan General de Contabilidad",
+            "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01"
+          },
           "currency": "EUR",
           "fiscal_years": [
             {
@@ -81,7 +78,10 @@
               "country": "ES"
             }
           },
-          "tax_chart": "es-basic"
+          "tax_chart": {
+            "code": "ES-VAT",
+            "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06"
+          }
         }
       ]
     }

@@ -4,13 +4,12 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "075009ebbe02392513b5b7bf192fb5f56b1965018dd811b506435167f96522b7"
+			"val": "620e9b03dcabd5cf0ac7b2d84ceabd54ea6be4e37d4fa09542a07f00861ec5d5"
 		}
 	},
 	"doc": {
 		"$schema": "https://gobl.org/draft-0/acc/ledger",
 		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c05",
-		"code": "provide-one",
 		"party": {
 			"name": "Provide One S.L.",
 			"tax_id": {
@@ -19,8 +18,15 @@
 			}
 		},
 		"currency": "EUR",
-		"chart": "es-pgc",
-		"tax_chart": "es-basic",
+		"chart": {
+			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01",
+			"code": "PGC-2008",
+			"name": "Plan General de Contabilidad"
+		},
+		"tax_chart": {
+			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06",
+			"code": "ES-VAT"
+		},
 		"fiscal_years": [
 			{
 				"label": "2026",

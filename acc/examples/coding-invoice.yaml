@@ -1,6 +1,6 @@
 $schema: "https://gobl.org/draft-0/acc/coding"
 uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c02"
-ledger: "provide-one"
+side: "purchase"
 invoice:
   uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
   series: "F1"

@@ -1,7 +1,7 @@
 $schema: "https://gobl.org/draft-0/acc/chart"
 uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01"
 $regime: "ES"
-code: "es-pgc"
+code: "PGC-2008"
 name: "Plan General de Contabilidad"
 accounts:
   - code: "43"

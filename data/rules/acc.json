@@ -138,6 +138,11 @@
           "tests": "one document"
         },
         {
+          "id": "GOBL-ACC-CODING-10",
+          "desc": "coding document requires a UUID",
+          "tests": "document UUID"
+        },
+        {
           "id": "GOBL-ACC-CODING-03",
           "desc": "coding requires lines, charges or discounts",
           "tests": "codes something"
@@ -145,12 +150,17 @@
       ],
       "subsets": [
         {
-          "field": "ledger",
+          "field": "side",
           "assert": [
             {
               "id": "GOBL-ACC-CODING-01",
-              "desc": "coding ledger is required",
+              "desc": "coding side is required",
               "tests": "present"
+            },
+            {
+              "id": "GOBL-ACC-CODING-09",
+              "desc": "coding side must be sale or purchase",
+              "tests": "one of [sale, purchase]"
             }
           ]
         },
@@ -216,20 +226,10 @@
       "object": "acc.Ledger",
       "subsets": [
         {
-          "field": "code",
-          "assert": [
-            {
-              "id": "GOBL-ACC-LEDGER-01",
-              "desc": "ledger code is required",
-              "tests": "present"
-            }
-          ]
-        },
-        {
           "field": "party",
           "assert": [
             {
-              "id": "GOBL-ACC-LEDGER-02",
+              "id": "GOBL-ACC-LEDGER-01",
               "desc": "ledger party is required",
               "tests": "present"
             }
@@ -239,7 +239,7 @@
               "field": "tax_id",
               "assert": [
                 {
-                  "id": "GOBL-ACC-LEDGER-03",
+                  "id": "GOBL-ACC-LEDGER-02",
                   "desc": "ledger party tax ID is required",
                   "tests": "present"
                 }
@@ -249,7 +249,7 @@
                   "field": "code",
                   "assert": [
                     {
-                      "id": "GOBL-ACC-LEDGER-04",
+                      "id": "GOBL-ACC-LEDGER-03",
                       "desc": "ledger party tax ID code is required",
                       "tests": "present"
                     }
@@ -263,7 +263,7 @@
           "field": "currency",
           "assert": [
             {
-              "id": "GOBL-ACC-LEDGER-05",
+              "id": "GOBL-ACC-LEDGER-04",
               "desc": "ledger currency is required",
               "tests": "present"
             }
@@ -273,7 +273,7 @@
           "field": "fiscal_years",
           "assert": [
             {
-              "id": "GOBL-ACC-LEDGER-08",
+              "id": "GOBL-ACC-LEDGER-07",
               "desc": "ledger fiscal years must be in order and not overlap",
               "tests": "ordered"
             }
@@ -286,7 +286,7 @@
                   "field": "start",
                   "assert": [
                     {
-                      "id": "GOBL-ACC-LEDGER-06",
+                      "id": "GOBL-ACC-LEDGER-05",
                       "desc": "ledger fiscal year start is required",
                       "tests": "present"
                     }
@@ -296,7 +296,7 @@
                   "field": "end",
                   "assert": [
                     {
-                      "id": "GOBL-ACC-LEDGER-07",
+                      "id": "GOBL-ACC-LEDGER-06",
                       "desc": "ledger fiscal year end is required",
                       "tests": "present"
                     }
@@ -326,6 +326,22 @@
               "id": "GOBL-ACC-LINE-01",
               "desc": "coding line index must be positive",
               "tests": "present, at least 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-REF",
+      "object": "acc.Ref",
+      "subsets": [
+        {
+          "field": "uuid",
+          "assert": [
+            {
+              "id": "GOBL-ACC-REF-01",
+              "desc": "reference UUID is required",
+              "tests": "present"
             }
           ]
         }

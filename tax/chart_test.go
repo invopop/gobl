@@ -15,7 +15,7 @@ import (
 func testChart() *tax.Chart {
 	return &tax.Chart{
 		Regime: tax.WithRegime("ES"),
-		Code:   "es-basic",
+		Code:   "ES-VAT",
 		Name:   "Spanish VAT and IRPF",
 		Codes: []*tax.ChartCode{
 			{

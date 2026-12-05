@@ -19,7 +19,7 @@
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",
-          "description": "Code used to identify the chart, such as \"es-pgc\"."
+          "description": "Code used to identify the chart, such as \"ES-VAT\"."
         },
         "name": {
           "type": "string",
@@ -55,7 +55,7 @@
       "examples": [
         {
           "$regime": "ES",
-          "code": "es-basic",
+          "code": "ES-VAT",
           "codes": [
             {
               "cat": "VAT",
