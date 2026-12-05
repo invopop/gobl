@@ -460,3 +460,160 @@ func TestVerifyTokenUnavailableKeyEndpoint(t *testing.T) {
 	assert.True(t, errors.Is(err, ErrUnavailable))
 	assert.False(t, errors.Is(err, ErrTokenInvalid))
 }
+
+func TestTokenRequest(t *testing.T) {
+	ctx := context.Background()
+	key := dsig.NewES256Key()
+	requester := Address("sender.example.com")
+	target := Address("receiver.example.com")
+	const uri = "https://api.receiver.example.com/catalog"
+
+	keyData, err := json.Marshal(key.Public())
+	require.NoError(t, err)
+	client := NewClient(WithFetcher(&mapFetcher{data: map[string][]byte{
+		requester.KeyURL(key.ID()): keyData,
+	}}))
+
+	t.Run("sets htm and htu without query or fragment", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, WithRequest(http.MethodGet, uri+"?q=bolt#top"))
+		require.NoError(t, err)
+		claims := tokenPayload(t, token)
+		assert.Equal(t, "GET", claims.Htm)
+		assert.Equal(t, uri, claims.Htu)
+	})
+
+	t.Run("omits htm and htu by default", func(t *testing.T) {
+		token, err := NewToken(key, requester, target)
+		require.NoError(t, err)
+		claims := tokenPayload(t, token)
+		assert.Empty(t, claims.Htm)
+		assert.Empty(t, claims.Htu)
+	})
+
+	t.Run("rejects a request without method or absolute URL", func(t *testing.T) {
+		_, err := NewToken(key, requester, target, WithRequest("", uri))
+		assert.ErrorContains(t, err, "method is required")
+		_, err = NewToken(key, requester, target, WithRequest(http.MethodGet, "/catalog"))
+		assert.ErrorContains(t, err, "not an absolute URL")
+		_, err = NewToken(key, requester, target, WithRequest(http.MethodGet, "//api.receiver.example.com/catalog"))
+		assert.ErrorContains(t, err, "not an absolute URL")
+		_, err = NewToken(key, requester, target, WithRequest("", ""))
+		assert.ErrorContains(t, err, "method is required")
+		_, err = NewToken(key, requester, target, WithRequest(http.MethodGet, "https://alice@api.receiver.example.com/catalog"))
+		assert.ErrorContains(t, err, "user information")
+	})
+
+	t.Run("accepts the request it was made for", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		iss, err := client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, uri+"?page=2"))
+		require.NoError(t, err)
+		assert.Equal(t, requester, iss)
+		iss, err = client.VerifyAuthorization(ctx, "Bearer "+token, target, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		assert.Equal(t, requester, iss)
+	})
+
+	t.Run("compares normalized URLs", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, WithRequest(http.MethodGet, "HTTPS://API.Receiver.example.com:443/a/./b/../%7euser/%2f"))
+		require.NoError(t, err)
+		assert.Equal(t, "https://api.receiver.example.com/a/~user/%2F", tokenPayload(t, token).Htu)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, "https://api.receiver.example.com/a/~user/%2f"))
+		require.NoError(t, err)
+	})
+
+	t.Run("rejects another method or URL", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodPost, uri))
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, "https://api.receiver.example.com/orders"))
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+	})
+
+	t.Run("rejects a bound token checked without a request", func(t *testing.T) {
+		token, err := NewToken(key, requester, target, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+		_, err = client.VerifyToken(ctx, token, target)
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+		assert.ErrorContains(t, err, "none was given")
+	})
+
+	t.Run("accepts an unbound token checked with a request", func(t *testing.T) {
+		token, err := NewToken(key, requester, target)
+		require.NoError(t, err)
+		_, err = client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, uri))
+		require.NoError(t, err)
+	})
+
+	t.Run("rejects htm without htu", func(t *testing.T) {
+		now := time.Now().UTC()
+		token := signClaims(t, key, &TokenClaims{
+			Iss: requester,
+			Aud: target,
+			Iat: now.Unix(),
+			Htm: http.MethodGet,
+		})
+		_, err := client.VerifyToken(ctx, token, target, WithRequest(http.MethodGet, uri))
+		assert.ErrorIs(t, err, ErrTokenInvalid)
+		assert.ErrorContains(t, err, "together")
+	})
+}
+
+func TestRequestURL(t *testing.T) {
+	for raw, want := range map[string]string{
+		"https://example.com":                 "https://example.com/",
+		"HTTP://Example.com:80/a":             "http://example.com/a",
+		"https://example.com:8443/a?q=1#frag": "https://example.com:8443/a",
+		"https://[2001:DB8::1]:443/a":         "https://[2001:db8::1]/a",
+		"https://example.com/a/b/..":          "https://example.com/a/",
+		"https://example.com/../../a/.":       "https://example.com/a/",
+		"https://example.com/%7Euser/%2f":     "https://example.com/~user/%2F",
+		"http://example.com:080/a":            "http://example.com/a",
+		"https://example.com:000443/a":        "https://example.com/a",
+		"https://example.com:08443/a":         "https://example.com:8443/a",
+		"https://example.com:000/a":           "https://example.com:0/a",
+		"https://example.com:/a":              "https://example.com/a",
+		"https://example.com/a/%2e%2e/b":      "https://example.com/b",
+		"https://example.com/a/%2E/b":         "https://example.com/a/b",
+	} {
+		got, err := requestURL(raw)
+		require.NoError(t, err, raw)
+		assert.Equal(t, want, got, raw)
+	}
+	for _, raw := range []string{
+		"://broken",
+		"/relative",
+		"//example.com/a",
+		"mailto:someone@example.com",
+		"https://user:pass@example.com/a",
+		"https://:443/a",
+		"https://[fe80::1%25eth0]/a",
+	} {
+		_, err := requestURL(raw)
+		assert.Error(t, err, raw)
+	}
+}
+
+func TestCheckRequestURLs(t *testing.T) {
+	claims := &TokenClaims{Htm: http.MethodGet, Htu: "https://example.com/a"}
+
+	t.Run("the request URL must be absolute", func(t *testing.T) {
+		err := checkRequest(claims, tokenRequest{bound: true, method: http.MethodGet, url: "/a"})
+		require.Error(t, err)
+		assert.NotErrorIs(t, err, ErrTokenInvalid)
+	})
+
+	t.Run("the htu must be absolute and without user information", func(t *testing.T) {
+		req := tokenRequest{bound: true, method: http.MethodGet, url: "https://example.com/a"}
+		for _, htu := range []string{"/a", "//example.com/a", "https://bob@example.com/a"} {
+			err := checkRequest(&TokenClaims{Htm: http.MethodGet, Htu: htu}, req)
+			assert.ErrorIs(t, err, ErrTokenInvalid, htu)
+		}
+		require.NoError(t, checkRequest(claims, req))
+	})
+}
+
+func TestNormalizePercent(t *testing.T) {
+	assert.Equal(t, "~%2F%zz%4", normalizePercent("%7e%2f%zz%4"))
+}
