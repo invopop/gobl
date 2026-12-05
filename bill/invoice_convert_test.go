@@ -446,4 +446,64 @@ func TestInvoiceConvertInto(t *testing.T) {
 
 	})
 
+	t.Run("conversion with discount and charge bases", func(t *testing.T) {
+		vat := tax.Set{{Category: "VAT", Rate: tax.RateGeneral}}
+		inv := baseInvoice(t, &bill.Line{
+			Quantity: num.MakeAmount(1, 0),
+			Item: &org.Item{
+				Name:  "Test Item",
+				Price: num.NewAmount(10000, 2),
+			},
+			Taxes: vat,
+			Discounts: []*bill.LineDiscount{{
+				Reason:  "Line discount",
+				Base:    num.NewAmount(2000, 2),
+				Percent: num.NewPercentage(10, 2),
+			}},
+			Charges: []*bill.LineCharge{{
+				Reason:  "Line charge",
+				Base:    num.NewAmount(3000, 2),
+				Percent: num.NewPercentage(10, 2),
+			}},
+		})
+		inv.Discounts = []*bill.Discount{{
+			Reason:  "Discount",
+			Base:    num.NewAmount(4000, 2),
+			Percent: num.NewPercentage(10, 2),
+			Taxes:   vat,
+		}}
+		inv.Charges = []*bill.Charge{{
+			Reason:  "Charge",
+			Base:    num.NewAmount(5000, 2),
+			Percent: num.NewPercentage(10, 2),
+			Taxes:   vat,
+		}}
+		inv.ExchangeRates = []*currency.ExchangeRate{{
+			From:   currency.EUR,
+			To:     currency.USD,
+			Amount: num.MakeAmount(112, 2),
+		}}
+
+		i2, err := inv.ConvertInto(currency.USD)
+		require.NoError(t, err)
+
+		// Each percent applies to its base in dollars: 10 % of EUR 20.00 at
+		// 1.12 is USD 2.24, not 10 % of 20.00 read as dollars.
+		ld := i2.Lines[0].Discounts[0]
+		assert.Equal(t, "22.4000", ld.Base.String())
+		assert.Equal(t, "2.2400", ld.Amount.String())
+		lc := i2.Lines[0].Charges[0]
+		assert.Equal(t, "33.6000", lc.Base.String())
+		assert.Equal(t, "3.3600", lc.Amount.String())
+		d := i2.Discounts[0]
+		assert.Equal(t, "44.8000", d.Base.String())
+		assert.Equal(t, "4.4800", d.Amount.String())
+		c := i2.Charges[0]
+		assert.Equal(t, "56.0000", c.Base.String())
+		assert.Equal(t, "5.6000", c.Amount.String())
+
+		assert.Equal(t, "20.00", inv.Lines[0].Discounts[0].Base.String(), "the original keeps its bases")
+		assert.Equal(t, "50.00", inv.Charges[0].Base.String(), "the original keeps its bases")
+	})
+
 }
