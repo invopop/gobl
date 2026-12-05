@@ -26,6 +26,7 @@ import (
 	_ "github.com/invopop/gobl/regimes/gr"
 	_ "github.com/invopop/gobl/regimes/hr"
 	_ "github.com/invopop/gobl/regimes/ie"
+	_ "github.com/invopop/gobl/regimes/il"
 	_ "github.com/invopop/gobl/regimes/in"
 	_ "github.com/invopop/gobl/regimes/it"
 	_ "github.com/invopop/gobl/regimes/mx"

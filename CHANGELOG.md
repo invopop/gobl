@@ -20,6 +20,10 @@ This file is generated from the change files in the [changes](./changes) directo
 - `hr`: added the `cash-basis` invoice tag for suppliers that apply the cash accounting scheme of Article 125.i of the VAT Act. It adds the required "Obračun prema naplaćenim naknadama" VAT note.
 - `sk`: identity type `ICO` for the IČO, with separators removed and validated as 8 digits with its mod 11 check digit, following Peppol participant identifier scheme 0158.
 
+### Added
+
+- `il`: Israel tax regime with VAT (Ma'am) support, tax identity validation, org identity support, and invoice scenarios
+
 ### Changed
 
 - `eu-en16931-v2017`: **breaking**: an invoice customer must have a name (BR-7), with or without a tax ID. Customers without a name now fail with `GOBL-EU-EN16931-BILL-INVOICE-09`.
