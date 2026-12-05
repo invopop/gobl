@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/tax/chart",
+  "$ref": "#/$defs/tax.Chart",
+  "$defs": {
+    "tax.Chart": {
+      "properties": {
+        "$regime": {
+          "$ref": "https://gobl.org/draft-0/tax/regime-code",
+          "title": "Tax Regime",
+          "description": "Country code that identifies the tax regime applicable to the document.\nIt determines which country-specific tax rules, normalizations, and validations are applied.\nIt may be determined automatically via normalization of a supplier or issuer tax identity\ncountry code."
+        },
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "UUID",
+          "description": "Universally Unique Identifier."
+        },
+        "code": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Code",
+          "description": "Code used to identify the chart, such as \"ES-VAT\"."
+        },
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "Name of the chart."
+        },
+        "description": {
+          "type": "string",
+          "title": "Description",
+          "description": "Description of the chart and what it is used for."
+        },
+        "codes": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/tax/chart-code"
+          },
+          "type": "array",
+          "title": "Codes",
+          "description": "Codes in the chart."
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the chart."
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "codes"
+      ],
+      "description": "Chart is the list of tax codes a business uses to classify the taxes on the lines of its documents, as its books and tax returns need them.",
+      "examples": [
+        {
+          "$regime": "ES",
+          "code": "ES-VAT",
+          "codes": [
+            {
+              "cat": "VAT",
+              "code": "S-VAT21",
+              "match": [
+                {
+                  "keys": [
+                    "standard"
+                  ],
+                  "parties": [
+                    "domestic"
+                  ]
+                }
+              ],
+              "name": "Sales with VAT at the general rate",
+              "profile": "charged",
+              "rate": "general",
+              "side": "sale"
+            },
+            {
+              "cat": "VAT",
+              "code": "P-VAT21-ND",
+              "deductible": "50%",
+              "name": "Purchases with VAT at the general rate, half deductible",
+              "profile": "charged",
+              "rate": "general",
+              "side": "purchase"
+            }
+          ],
+          "name": "Spanish VAT and IRPF"
+        }
+      ]
+    }
+  }
+}

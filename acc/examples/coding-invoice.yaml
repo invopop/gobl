@@ -1,0 +1,20 @@
+$schema: "https://gobl.org/draft-0/acc/coding"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c02"
+side: "purchase"
+invoice:
+  uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
+  series: "F1"
+  code: "1012"
+  issue_date: "2026-11-20"
+lines:
+  - i: 1
+    account: "602"
+    taxes: ["P-VAT21"]
+  - i: 2
+    account: "629"
+    cost_center: "MKT"
+    taxes: ["P-VAT21-ND"]
+charges:
+  - i: 1
+    account: "624"
+    taxes: ["P-VAT21"]

@@ -1,0 +1,351 @@
+{
+  "id": "GOBL-ACC",
+  "package": "acc",
+  "subsets": [
+    {
+      "id": "GOBL-ACC-ACCOUNT",
+      "object": "acc.Account",
+      "assert": [
+        {
+          "id": "GOBL-ACC-ACCOUNT-06",
+          "desc": "account type must be one the role may have",
+          "tests": "type for role"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-ACC-ACCOUNT-01",
+              "desc": "account code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "name",
+          "assert": [
+            {
+              "id": "GOBL-ACC-ACCOUNT-02",
+              "desc": "account name is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "type",
+          "assert": [
+            {
+              "id": "GOBL-ACC-ACCOUNT-03",
+              "desc": "account type is required",
+              "tests": "present"
+            },
+            {
+              "id": "GOBL-ACC-ACCOUNT-04",
+              "desc": "account type must be valid",
+              "tests": "one of [asset, liability, equity, income, expense]"
+            }
+          ]
+        },
+        {
+          "field": "role",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-ACCOUNT-05",
+                  "desc": "account role must be valid",
+                  "tests": "valid role"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "guard": "has taxes",
+          "subsets": [
+            {
+              "field": "role",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-ACCOUNT-07",
+                  "desc": "account with taxes must have a tax role",
+                  "tests": "tax role"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-CHART",
+      "object": "acc.Chart",
+      "assert": [
+        {
+          "id": "GOBL-ACC-CHART-05",
+          "desc": "chart account parents must be accounts of the chart",
+          "tests": "parents defined"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CHART-01",
+              "desc": "chart code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "name",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CHART-02",
+              "desc": "chart name is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "accounts",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CHART-03",
+              "desc": "chart accounts are required",
+              "tests": "present"
+            },
+            {
+              "id": "GOBL-ACC-CHART-04",
+              "desc": "chart account codes must be unique",
+              "tests": "unique codes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-CODING",
+      "object": "acc.Coding",
+      "assert": [
+        {
+          "id": "GOBL-ACC-CODING-02",
+          "desc": "coding requires one invoice, payment, order or delivery",
+          "tests": "one document"
+        },
+        {
+          "id": "GOBL-ACC-CODING-10",
+          "desc": "coding document requires a UUID",
+          "tests": "document UUID"
+        },
+        {
+          "id": "GOBL-ACC-CODING-03",
+          "desc": "coding requires lines, charges or discounts",
+          "tests": "codes something"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "side",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CODING-01",
+              "desc": "coding side is required",
+              "tests": "present"
+            },
+            {
+              "id": "GOBL-ACC-CODING-09",
+              "desc": "coding side must be sale or purchase",
+              "tests": "one of [sale, purchase]"
+            }
+          ]
+        },
+        {
+          "field": "lines",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CODING-04",
+              "desc": "coding lines must be unique",
+              "tests": "unique indexes"
+            }
+          ]
+        },
+        {
+          "field": "charges",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CODING-05",
+              "desc": "coding charges must be unique",
+              "tests": "unique indexes"
+            }
+          ]
+        },
+        {
+          "field": "discounts",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CODING-06",
+              "desc": "coding discounts must be unique",
+              "tests": "unique indexes"
+            }
+          ]
+        },
+        {
+          "guard": "Payment != nil",
+          "subsets": [
+            {
+              "field": "charges",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-CODING-07",
+                  "desc": "coding of a payment must not have charges",
+                  "tests": "empty"
+                }
+              ]
+            },
+            {
+              "field": "discounts",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-CODING-08",
+                  "desc": "coding of a payment must not have discounts",
+                  "tests": "empty"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-LEDGER",
+      "object": "acc.Ledger",
+      "subsets": [
+        {
+          "field": "party",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGER-01",
+              "desc": "ledger party is required",
+              "tests": "present"
+            }
+          ],
+          "subsets": [
+            {
+              "field": "tax_id",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-LEDGER-02",
+                  "desc": "ledger party tax ID is required",
+                  "tests": "present"
+                }
+              ],
+              "subsets": [
+                {
+                  "field": "code",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-LEDGER-03",
+                      "desc": "ledger party tax ID code is required",
+                      "tests": "present"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "currency",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGER-04",
+              "desc": "ledger currency is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "fiscal_years",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGER-07",
+              "desc": "ledger fiscal years must be in order and not overlap",
+              "tests": "ordered"
+            }
+          ],
+          "subsets": [
+            {
+              "each": true,
+              "subsets": [
+                {
+                  "field": "start",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-LEDGER-05",
+                      "desc": "ledger fiscal year start is required",
+                      "tests": "present"
+                    }
+                  ]
+                },
+                {
+                  "field": "end",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-LEDGER-06",
+                      "desc": "ledger fiscal year end is required",
+                      "tests": "present"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-LINE",
+      "object": "acc.Line",
+      "assert": [
+        {
+          "id": "GOBL-ACC-LINE-02",
+          "desc": "coding line requires an account, cost center, or taxes",
+          "tests": "assigns something"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "i",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LINE-01",
+              "desc": "coding line index must be positive",
+              "tests": "present, at least 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-REF",
+      "object": "acc.Ref",
+      "subsets": [
+        {
+          "field": "uuid",
+          "assert": [
+            {
+              "id": "GOBL-ACC-REF-01",
+              "desc": "reference UUID is required",
+              "tests": "present"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

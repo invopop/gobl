@@ -8,6 +8,7 @@ import (
 
 // Short schema IDs of objects used inside documents
 const (
+	ShortSchemaChart     = "tax/chart"
 	ShortSchemaCombo     = "tax/combo"
 	ShortSchemaNote      = "tax/note"
 	ShortSchemaRateTotal = "tax/rate-total"
@@ -18,6 +19,9 @@ func init() {
 		AddonDef{},
 		AddonList{},
 		CatalogueDef{},
+		Chart{},
+		ChartCode{},
+		ChartMatch{},
 		Combo{},
 		CorrectionDefinition{},
 		CorrectionSet{},
@@ -40,6 +44,8 @@ func init() {
 		addonRules(),
 		addonDefRules(),
 		categoryDefRules(),
+		chartRules(),
+		chartCodeRules(),
 		comboRules(),
 		correctionDefinitionRules(),
 		identityRules(),

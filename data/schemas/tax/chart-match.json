@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/tax/chart-match",
+  "$ref": "#/$defs/tax.ChartMatch",
+  "$defs": {
+    "tax.ChartMatch": {
+      "properties": {
+        "keys": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/cbc/key"
+          },
+          "type": "array",
+          "title": "Keys",
+          "description": "Keys of the line's tax combination for the code's category, with\n\"none\" for a line without the category."
+        },
+        "parties": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/cbc/key",
+            "oneOf": [
+              {
+                "const": "domestic",
+                "title": "Domestic",
+                "description": "In the same tax country as the business."
+              },
+              {
+                "const": "eu",
+                "title": "EU",
+                "description": "In another member state of the European Union."
+              },
+              {
+                "const": "foreign",
+                "title": "Foreign",
+                "description": "Anywhere else."
+              }
+            ]
+          },
+          "type": "array",
+          "title": "Parties",
+          "description": "Where the document's other party is."
+        }
+      },
+      "type": "object",
+      "description": "ChartMatch describes when a chart code is inferred for a line: all of its non-empty lists must match."
+    }
+  }
+}

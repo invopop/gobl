@@ -1,0 +1,19 @@
+$schema: "https://gobl.org/draft-0/acc/ledger"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c05"
+party:
+  name: "Provide One S.L."
+  tax_id:
+    country: "ES"
+    code: "B98602642"
+currency: "EUR"
+chart:
+  uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01"
+  code: "PGC-2008"
+  name: "Plan General de Contabilidad"
+tax_chart:
+  uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06"
+  code: "ES-VAT"
+fiscal_years:
+  - label: "2026"
+    start: "2026-01-01"
+    end: "2026-12-31"
