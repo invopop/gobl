@@ -279,7 +279,7 @@ func TestInvoiceValidation(t *testing.T) {
 	t.Run("corrective invoice nil preceding", func(t *testing.T) {
 		inv := testInvoiceStandard(t)
 		inv.Type = bill.InvoiceTypeCorrective
-		inv.Preceding = []*org.DocumentRef{nil}
+		inv.Preceding = []*bill.Ref{nil}
 		// The nil entry is pruned during normalization, leaving no real
 		// preceding document, so the corrective requirement still applies.
 		require.NoError(t, inv.Calculate())
@@ -298,7 +298,7 @@ func TestInvoiceValidation(t *testing.T) {
 	t.Run("corrective invoice preceding requires issue date and tax", func(t *testing.T) {
 		inv := testInvoiceStandard(t)
 		inv.Type = bill.InvoiceTypeCorrective
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Code: "123",
 			},
@@ -313,7 +313,7 @@ func TestInvoiceValidation(t *testing.T) {
 		inv := testInvoiceStandard(t)
 		inv.Type = bill.InvoiceTypeCorrective
 		d := cal.MakeDate(2024, 1, 1)
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Series:    "ABC",
 				Code:      "122",
@@ -354,7 +354,7 @@ func TestInvoiceValidation(t *testing.T) {
 	t.Run("replacement with preceding", func(t *testing.T) {
 		inv := testInvoiceStandard(t)
 		inv.SetTags("replacement")
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Series:    "SAMPLE",
 				Code:      "003",
@@ -368,7 +368,7 @@ func TestInvoiceValidation(t *testing.T) {
 	t.Run("correction invoice preceding requires issue date and tax", func(t *testing.T) {
 		inv := testInvoiceStandard(t)
 		inv.Type = bill.InvoiceTypeCorrective
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Code: "123",
 			},

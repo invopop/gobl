@@ -54,7 +54,7 @@ type Invoice struct {
 	ExchangeRates []*currency.ExchangeRate `json:"exchange_rates,omitempty" jsonschema:"title=Exchange Rates"`
 
 	// Document references for previous invoices that this document replaces or extends.
-	Preceding []*org.DocumentRef `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
+	Preceding []*Ref `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
 
 	// Special billing tax configuration options.
 	Tax *Tax `json:"tax,omitempty" jsonschema:"title=Tax"`
@@ -324,7 +324,7 @@ func (inv *Invoice) getValueDate() *cal.Date {
 func (inv *Invoice) getTax() *Tax {
 	return inv.Tax
 }
-func (inv *Invoice) getPreceding() []*org.DocumentRef {
+func (inv *Invoice) getPreceding() []*Ref {
 	return inv.Preceding
 }
 func (inv *Invoice) getCustomer() *org.Party {

@@ -25,7 +25,7 @@ type PaymentLine struct {
 	Refund bool `json:"refund,omitempty" jsonschema:"title=Refund"`
 
 	// Reference to the document being paid.
-	Document *org.DocumentRef `json:"document,omitempty" jsonschema:"title=Document"`
+	Document *Ref `json:"document,omitempty" jsonschema:"title=Document"`
 
 	// When making multiple payments for a single document, this specifies the
 	// installment number for this payment line.

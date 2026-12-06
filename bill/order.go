@@ -97,9 +97,9 @@ type Order struct {
 	ExchangeRates []*currency.ExchangeRate `json:"exchange_rates,omitempty" jsonschema:"title=Exchange Rates"`
 
 	// Contracts related to the document.
-	Contracts []*org.DocumentRef `json:"contracts,omitempty" jsonschema:"title=Contracts"`
+	Contracts []*Ref `json:"contracts,omitempty" jsonschema:"title=Contracts"`
 	// Key information regarding previous order documents.
-	Preceding []*org.DocumentRef `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
+	Preceding []*Ref `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
 
 	// Additional codes, IDs, SKUs, or other regional or custom identifiers that may be used to identify the order.
 	Identities []*org.Identity `json:"identities,omitempty" jsonschema:"title=Identities"`
@@ -257,7 +257,7 @@ func (ord *Order) getValueDate() *cal.Date {
 func (ord *Order) getTax() *Tax {
 	return ord.Tax
 }
-func (ord *Order) getPreceding() []*org.DocumentRef {
+func (ord *Order) getPreceding() []*Ref {
 	return ord.Preceding
 }
 func (ord *Order) getCustomer() *org.Party {

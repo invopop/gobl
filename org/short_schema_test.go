@@ -12,7 +12,6 @@ import (
 func TestShortSchemas(t *testing.T) {
 	tests := map[string]any{
 		org.ShortSchemaAttribute:    org.Attribute{},
-		org.ShortSchemaDocumentRef:  org.DocumentRef{},
 		org.ShortSchemaIdentity:     org.Identity{},
 		org.ShortSchemaItem:         org.Item{},
 		org.ShortSchemaNote:         org.Note{},

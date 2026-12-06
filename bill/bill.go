@@ -28,6 +28,7 @@ func init() {
 		PaymentDetails{},
 		PaymentLine{},
 		Reason{},
+		Ref{},
 		StatusLine{},
 		Tax{},
 		Totals{},
@@ -40,6 +41,7 @@ func init() {
 		orderRules(),
 		paymentRules(),
 		lineRules(),
+		refRules(),
 		subLineRules(),
 		lineDiscountRules(),
 		lineChargeRules(),
@@ -77,6 +79,7 @@ const (
 	ShortSchemaLineDiscount      = "bill/line-discount"
 	ShortSchemaPaymentLine       = "bill/payment-line"
 	ShortSchemaReason            = "bill/reason"
+	ShortSchemaRef               = "bill/ref"
 	ShortSchemaStatusLine        = "bill/status-line"
 	ShortSchemaTax               = "bill/tax"
 )

@@ -68,7 +68,7 @@
           "description": "When this row should be considered effective."
         },
         "doc": {
-          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "$ref": "https://gobl.org/draft-0/bill/ref",
           "title": "Document",
           "description": "Reference to or details of the document this status applies to."
         },

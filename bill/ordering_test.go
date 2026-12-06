@@ -18,7 +18,7 @@ func TestOrderingNormalize(t *testing.T) {
 		Addressee: &org.Party{
 			Name: " Recipient ",
 		},
-		Projects: []*org.DocumentRef{
+		Projects: []*bill.Ref{
 			{
 				Code: " Bar ",
 				Ext: tax.ExtensionsOf(cbc.CodeMap{
@@ -41,9 +41,9 @@ func TestOrderingValidate(t *testing.T) {
 	err := rules.Validate(o)
 	assert.NoError(t, err)
 
-	o.Projects = []*org.DocumentRef{
+	o.Projects = []*bill.Ref{
 		{},
 	}
 	err = rules.Validate(o)
-	assert.ErrorContains(t, err, "GOBL-ORG-DOCUMENTREF-01")
+	assert.ErrorContains(t, err, "GOBL-BILL-REF-01")
 }

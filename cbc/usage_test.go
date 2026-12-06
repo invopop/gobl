@@ -38,7 +38,7 @@ func TestUsageValidation(t *testing.T) {
 func TestUsageSchemaValidation(t *testing.T) {
 	t.Run("valid schemas", func(t *testing.T) {
 		u := &cbc.Usage{
-			Schemas: []string{"tax/combo", "org/document-ref", "bill/tax"},
+			Schemas: []string{"tax/combo", "bill/ref", "bill/tax"},
 		}
 		assert.NoError(t, rules.Validate(u))
 	})

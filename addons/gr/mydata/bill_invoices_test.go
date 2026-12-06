@@ -153,7 +153,7 @@ func TestOtherInvoiceTypeValidation(t *testing.T) {
 func TestPrecedingValidation(t *testing.T) {
 	inv := validInvoice()
 
-	inv.Preceding = []*org.DocumentRef{
+	inv.Preceding = []*bill.Ref{
 		{
 			Code: "123",
 			Stamps: []*head.Stamp{

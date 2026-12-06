@@ -54,7 +54,7 @@ func testStatusFull(t *testing.T) *bill.Status {
 	st.Lines = []*bill.StatusLine{
 		{
 			Key: bill.StatusLineAccepted,
-			Doc: &org.DocumentRef{
+			Doc: &bill.Ref{
 				Series:    "F1",
 				Code:      "0001",
 				IssueDate: cal.NewDate(2025, 3, 10),
@@ -75,7 +75,7 @@ func testStatusFull(t *testing.T) *bill.Status {
 		},
 		{
 			Key: bill.StatusLineRejected,
-			Doc: &org.DocumentRef{
+			Doc: &bill.Ref{
 				Series: "F1",
 				Code:   "0002",
 			},

@@ -446,6 +446,52 @@
       ]
     },
     {
+      "id": "GOBL-BILL-REF",
+      "object": "bill.Ref",
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-BILL-REF-01",
+              "desc": "document reference code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "issue_date",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-BILL-REF-02",
+                  "desc": "document reference issue date must not be zero",
+                  "tests": "not zero"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "url",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-BILL-REF-03",
+                  "desc": "document reference URL must be valid",
+                  "tests": "url"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GOBL-BILL-SUBLINE",
       "object": "bill.SubLine",
       "subsets": [
