@@ -17,15 +17,19 @@ import (
 
 // Ledger describes the books a business keeps: the party they're for, the
 // currency they're kept in, the charts of accounts and tax codes they use,
-// and their fiscal years. A ledger is identified by its party: documents the
-// party issues or receives, and the codings of them, belong to its ledger.
+// and their fiscal years. Codings link to the ledger they're for by its UUID
+// or code, and the ledger's party says which side of a coded document the
+// coding is for: a sale when the party is the supplier, a purchase when it's
+// the customer.
 type Ledger struct {
 	uuid.Identify
 
+	// Code used to identify the ledger, such as "PROVIDE-ONE".
+	Code cbc.Code `json:"code" jsonschema:"title=Code"`
 	// Name of the ledger, when it isn't the party's.
 	Name string `json:"name,omitempty" jsonschema:"title=Name"`
-	// Party whose books the ledger holds. Documents the party issues or
-	// receives are matched to the ledger by its tax ID.
+	// Party whose books the ledger holds. Its tax ID matches it to the
+	// supplier or customer of the documents coded in the ledger.
 	Party *org.Party `json:"party" jsonschema:"title=Party"`
 	// Currency the books are kept in.
 	Currency currency.Code `json:"currency" jsonschema:"title=Currency"`
@@ -65,28 +69,31 @@ func (l *Ledger) FiscalYearOn(date cal.Date) *cal.Period {
 
 func ledgerRules() *rules.Set {
 	return rules.For(new(Ledger),
+		rules.Field("code",
+			rules.Assert("01", "ledger code is required", is.Present),
+		),
 		rules.Field("party",
-			rules.Assert("01", "ledger party is required", is.Present),
+			rules.Assert("02", "ledger party is required", is.Present),
 			rules.Field("tax_id",
-				rules.Assert("02", "ledger party tax ID is required", is.Present),
+				rules.Assert("03", "ledger party tax ID is required", is.Present),
 				rules.Field("code",
-					rules.Assert("03", "ledger party tax ID code is required", is.Present),
+					rules.Assert("04", "ledger party tax ID code is required", is.Present),
 				),
 			),
 		),
 		rules.Field("currency",
-			rules.Assert("04", "ledger currency is required", is.Present),
+			rules.Assert("05", "ledger currency is required", is.Present),
 		),
 		rules.Field("fiscal_years",
 			rules.Each(
 				rules.Field("start",
-					rules.Assert("05", "ledger fiscal year start is required", is.Present),
+					rules.Assert("06", "ledger fiscal year start is required", is.Present),
 				),
 				rules.Field("end",
-					rules.Assert("06", "ledger fiscal year end is required", is.Present),
+					rules.Assert("07", "ledger fiscal year end is required", is.Present),
 				),
 			),
-			rules.Assert("07", "ledger fiscal years must be in order and not overlap",
+			rules.Assert("08", "ledger fiscal years must be in order and not overlap",
 				is.Func("ordered", fiscalYearsOrdered),
 			),
 		),
@@ -116,9 +123,10 @@ func (Ledger) JSONSchemaExtend(s *jsonschema.Schema) {
 	exs := here.Bytes(`
 		[
 			{
+				"code": "PROVIDE-ONE",
 				"party": { "name": "Provide One S.L.", "tax_id": { "country": "ES", "code": "B98602642" } },
 				"currency": "EUR",
-				"chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", "code": "PGC-2008", "name": "Plan General de Contabilidad" },
+				"chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", "code": "PGC-2008" },
 				"tax_chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", "code": "ES-VAT" },
 				"fiscal_years": [
 					{ "label": "2026", "start": "2026-01-01", "end": "2026-12-31" }

@@ -103,12 +103,16 @@ func owner() *org.Party {
 	return &org.Party{Name: "Provide One S.L.", TaxID: &tax.Identity{Country: "ES", Code: "B98602642"}}
 }
 
+func ledger() *acc.Ref {
+	return &acc.Ref{Code: "PROVIDE-ONE"}
+}
+
 const docUUID = "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
 
 func TestCoding(t *testing.T) {
 	t.Run("invoice", func(t *testing.T) {
 		c := &acc.Coding{
-			Side:    acc.CodingSidePurchase,
+			Ledger:  ledger(),
 			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Series: "F1", Code: "1012"},
 			Lines: []*acc.Line{
 				{Index: 1, Account: "629", Taxes: []cbc.Code{"P-VAT21"}},
@@ -127,7 +131,7 @@ func TestCoding(t *testing.T) {
 	})
 	t.Run("payment", func(t *testing.T) {
 		c := &acc.Coding{
-			Side:    acc.CodingSidePurchase,
+			Ledger:  ledger(),
 			Payment: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "P-0007"},
 			Lines:   []*acc.Line{{Index: 1, Account: "572"}},
 		}
@@ -138,31 +142,31 @@ func TestCoding(t *testing.T) {
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-07")
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-08")
 	})
-	t.Run("requires side, document and lines", func(t *testing.T) {
+	t.Run("requires ledger, document and lines", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{})
 		for _, code := range []string{"01", "02", "03"} {
 			assert.ErrorContains(t, err, "GOBL-ACC-CODING-"+code)
 		}
 	})
-	t.Run("invalid side", func(t *testing.T) {
+	t.Run("ledger reference", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{
-			Side:    "expense",
+			Ledger:  &acc.Ref{},
 			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
+		})
+		assert.ErrorContains(t, err, "GOBL-ACC-REF-01")
+	})
+	t.Run("document UUID", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{
+			Ledger:  ledger(),
+			Invoice: &org.DocumentRef{Series: "F1", Code: "1012"},
 			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
 		})
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-09")
 	})
-	t.Run("document UUID", func(t *testing.T) {
-		err := rules.Validate(&acc.Coding{
-			Side:    acc.CodingSidePurchase,
-			Invoice: &org.DocumentRef{Series: "F1", Code: "1012"},
-			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
-		})
-		assert.ErrorContains(t, err, "GOBL-ACC-CODING-10")
-	})
 	t.Run("only one document", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{
-			Side:    acc.CodingSidePurchase,
+			Ledger:  ledger(),
 			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
 			Order:   &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "PO-3"},
 			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
@@ -172,7 +176,7 @@ func TestCoding(t *testing.T) {
 	t.Run("lines", func(t *testing.T) {
 		dup := []*acc.Line{{Index: 1, Account: "629"}, {Index: 1, Account: "629"}}
 		err := rules.Validate(&acc.Coding{
-			Side:      acc.CodingSidePurchase,
+			Ledger:    ledger(),
 			Delivery:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "D-12"},
 			Lines:     []*acc.Line{{Index: 0, Account: "629"}, {Index: 2}, {Index: 2, Account: "629"}},
 			Charges:   dup,
@@ -189,6 +193,7 @@ func TestCoding(t *testing.T) {
 func TestLedger(t *testing.T) {
 	t.Run("valid", func(t *testing.T) {
 		l := &acc.Ledger{
+			Code:     "PROVIDE-ONE",
 			Party:    owner(),
 			Currency: "EUR",
 			Chart:    &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", Code: "PGC-2008"},
@@ -206,17 +211,21 @@ func TestLedger(t *testing.T) {
 	})
 	t.Run("required", func(t *testing.T) {
 		err := rules.Validate(&acc.Ledger{})
-		for _, code := range []string{"01", "04"} {
+		for _, code := range []string{"01", "02", "05"} {
 			assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-"+code)
 		}
 	})
-	t.Run("chart reference UUID", func(t *testing.T) {
-		err := rules.Validate(&acc.Ledger{Party: owner(), Currency: "EUR", Chart: &acc.Ref{Code: "PGC-2008"}})
-		assert.ErrorContains(t, err, "GOBL-ACC-REF-01")
+	t.Run("chart reference", func(t *testing.T) {
+		l := &acc.Ledger{Code: "PROVIDE-ONE", Party: owner(), Currency: "EUR", Chart: &acc.Ref{Code: "PGC-2008"}}
+		assert.NoError(t, rules.Validate(l))
+		l.Chart = &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01"}
+		assert.NoError(t, rules.Validate(l))
+		l.Chart = &acc.Ref{}
+		assert.ErrorContains(t, rules.Validate(l), "GOBL-ACC-REF-01")
 	})
 	t.Run("party tax ID", func(t *testing.T) {
-		err := rules.Validate(&acc.Ledger{Currency: "EUR", Party: &org.Party{Name: "No Tax ID"}})
-		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-02")
+		err := rules.Validate(&acc.Ledger{Code: "X", Currency: "EUR", Party: &org.Party{Name: "No Tax ID"}})
+		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-03")
 	})
 	t.Run("fiscal years", func(t *testing.T) {
 		err := rules.Validate(&acc.Ledger{
@@ -228,7 +237,7 @@ func TestLedger(t *testing.T) {
 				{Start: cal.NewDate(2028, 1, 1)},
 			},
 		})
-		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-06")
 		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-07")
+		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-08")
 	})
 }

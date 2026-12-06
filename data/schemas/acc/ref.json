@@ -14,19 +14,11 @@
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",
-          "description": "Code of the linked document, for people to read."
-        },
-        "name": {
-          "type": "string",
-          "title": "Name",
-          "description": "Name of the linked document, for people to read."
+          "description": "Code of the linked document."
         }
       },
       "type": "object",
-      "required": [
-        "uuid"
-      ],
-      "description": "Ref links to another accounting document, such as the chart of accounts or tax chart a ledger uses."
+      "description": "Ref links to another accounting document, such as the ledger a coding is for, or the chart of accounts or tax chart a ledger uses."
     }
   }
 }
