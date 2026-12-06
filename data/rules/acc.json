@@ -273,43 +273,6 @@
               "tests": "present"
             }
           ]
-        },
-        {
-          "field": "fiscal_years",
-          "assert": [
-            {
-              "id": "GOBL-ACC-LEDGER-08",
-              "desc": "ledger fiscal years must be in order and not overlap",
-              "tests": "ordered"
-            }
-          ],
-          "subsets": [
-            {
-              "each": true,
-              "subsets": [
-                {
-                  "field": "start",
-                  "assert": [
-                    {
-                      "id": "GOBL-ACC-LEDGER-06",
-                      "desc": "ledger fiscal year start is required",
-                      "tests": "present"
-                    }
-                  ]
-                },
-                {
-                  "field": "end",
-                  "assert": [
-                    {
-                      "id": "GOBL-ACC-LEDGER-07",
-                      "desc": "ledger fiscal year end is required",
-                      "tests": "present"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
         }
       ]
     },

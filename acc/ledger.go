@@ -17,14 +17,16 @@ import (
 
 // Ledger describes the books a business keeps: the party they're for, the
 // currency they're kept in, the charts of accounts and tax codes they use,
-// and their fiscal years. Codings link to the ledger they're for by its UUID
+// and the period they cover. A ledger usually covers a single fiscal year:
+// when the year is closed, a new ledger is opened for the next one, possibly
+// with different charts. Codings link to the ledger they're for by its UUID
 // or code, and the ledger's party says which side of a coded document the
 // coding is for: a sale when the party is the supplier, a purchase when it's
 // the customer.
 type Ledger struct {
 	uuid.Identify
 
-	// Code used to identify the ledger, such as "PROVIDE-ONE".
+	// Code used to identify the ledger, such as "PROVIDE-ONE-2026".
 	Code cbc.Code `json:"code" jsonschema:"title=Code"`
 	// Name of the ledger, when it isn't the party's.
 	Name string `json:"name,omitempty" jsonschema:"title=Name"`
@@ -37,8 +39,10 @@ type Ledger struct {
 	Chart *Ref `json:"chart,omitempty" jsonschema:"title=Chart"`
 	// Tax chart the ledger uses. Empty means none yet.
 	TaxChart *Ref `json:"tax_chart,omitempty" jsonschema:"title=Tax Chart"`
-	// Fiscal years of the ledger, in order, each with a start and end date.
-	FiscalYears []*cal.Period `json:"fiscal_years,omitempty" jsonschema:"title=Fiscal Years"`
+	// Period the ledger covers, usually a fiscal year. Documents coded in the
+	// ledger must fall within it. Empty means the ledger isn't limited to a
+	// period.
+	Period *cal.Period `json:"period,omitempty" jsonschema:"title=Period"`
 
 	// Additional semi-structured information about the ledger.
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
@@ -50,21 +54,19 @@ func (l *Ledger) Calculate() error {
 	return nil
 }
 
-// FiscalYearOn provides the ledger's fiscal year that includes the date, or
-// nil.
-func (l *Ledger) FiscalYearOn(date cal.Date) *cal.Period {
-	if l == nil {
-		return nil
+// Covers is true when the date falls within the ledger's period, or the
+// ledger has no period.
+func (l *Ledger) Covers(date cal.Date) bool {
+	if l == nil || l.Period == nil {
+		return true
 	}
-	for _, fy := range l.FiscalYears {
-		if fy == nil || fy.Start == nil || fy.End == nil {
-			continue
-		}
-		if !date.Before(fy.Start.Date) && !date.After(fy.End.Date) {
-			return fy
-		}
+	if l.Period.Start != nil && date.Before(l.Period.Start.Date) {
+		return false
 	}
-	return nil
+	if l.Period.End != nil && date.After(l.Period.End.Date) {
+		return false
+	}
+	return true
 }
 
 func ledgerRules() *rules.Set {
@@ -84,38 +86,7 @@ func ledgerRules() *rules.Set {
 		rules.Field("currency",
 			rules.Assert("05", "ledger currency is required", is.Present),
 		),
-		rules.Field("fiscal_years",
-			rules.Each(
-				rules.Field("start",
-					rules.Assert("06", "ledger fiscal year start is required", is.Present),
-				),
-				rules.Field("end",
-					rules.Assert("07", "ledger fiscal year end is required", is.Present),
-				),
-			),
-			rules.Assert("08", "ledger fiscal years must be in order and not overlap",
-				is.Func("ordered", fiscalYearsOrdered),
-			),
-		),
 	)
-}
-
-func fiscalYearsOrdered(val any) bool {
-	years, ok := val.([]*cal.Period)
-	if !ok {
-		return true
-	}
-	var prev *cal.Period
-	for _, fy := range years {
-		if fy == nil || fy.Start == nil || fy.End == nil {
-			continue
-		}
-		if prev != nil && !fy.Start.After(prev.End.Date) {
-			return false
-		}
-		prev = fy
-	}
-	return true
 }
 
 // JSONSchemaExtend adds examples to the JSON Schema.
@@ -123,14 +94,12 @@ func (Ledger) JSONSchemaExtend(s *jsonschema.Schema) {
 	exs := here.Bytes(`
 		[
 			{
-				"code": "PROVIDE-ONE",
+				"code": "PROVIDE-ONE-2026",
 				"party": { "name": "Provide One S.L.", "tax_id": { "country": "ES", "code": "B98602642" } },
 				"currency": "EUR",
 				"chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", "code": "PGC-2008" },
 				"tax_chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", "code": "ES-VAT" },
-				"fiscal_years": [
-					{ "label": "2026", "start": "2026-01-01", "end": "2026-12-31" }
-				]
+				"period": { "label": "2026", "start": "2026-01-01", "end": "2026-12-31" }
 			}
 		]`)
 	if err := json.Unmarshal(exs, &s.Examples); err != nil {

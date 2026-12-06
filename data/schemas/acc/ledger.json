@@ -14,7 +14,7 @@
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",
-          "description": "Code used to identify the ledger, such as \"PROVIDE-ONE\"."
+          "description": "Code used to identify the ledger, such as \"PROVIDE-ONE-2026\"."
         },
         "name": {
           "type": "string",
@@ -41,13 +41,10 @@
           "title": "Tax Chart",
           "description": "Tax chart the ledger uses. Empty means none yet."
         },
-        "fiscal_years": {
-          "items": {
-            "$ref": "https://gobl.org/draft-0/cal/period"
-          },
-          "type": "array",
-          "title": "Fiscal Years",
-          "description": "Fiscal years of the ledger, in order, each with a start and end date."
+        "period": {
+          "$ref": "https://gobl.org/draft-0/cal/period",
+          "title": "Period",
+          "description": "Period the ledger covers, usually a fiscal year. Documents coded in the\nledger must fall within it. Empty means the ledger isn't limited to a\nperiod."
         },
         "meta": {
           "$ref": "https://gobl.org/draft-0/cbc/meta",
@@ -61,28 +58,26 @@
         "party",
         "currency"
       ],
-      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the charts of accounts and tax codes they use, and their fiscal years.",
+      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the charts of accounts and tax codes they use, and the period they cover.",
       "examples": [
         {
           "chart": {
             "code": "PGC-2008",
             "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01"
           },
-          "code": "PROVIDE-ONE",
+          "code": "PROVIDE-ONE-2026",
           "currency": "EUR",
-          "fiscal_years": [
-            {
-              "end": "2026-12-31",
-              "label": "2026",
-              "start": "2026-01-01"
-            }
-          ],
           "party": {
             "name": "Provide One S.L.",
             "tax_id": {
               "code": "B98602642",
               "country": "ES"
             }
+          },
+          "period": {
+            "end": "2026-12-31",
+            "label": "2026",
+            "start": "2026-01-01"
           },
           "tax_chart": {
             "code": "ES-VAT",

@@ -4,13 +4,13 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "b2e6cfedf69ee6b684b78c2289ba7d252d99b8eabaeef757d84c49c1a4dadce8"
+			"val": "b9f8e73a597e3a4a6a5316f6e614fb511433ee057913efbd2d56427dabcfce16"
 		}
 	},
 	"doc": {
 		"$schema": "https://gobl.org/draft-0/acc/ledger",
 		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c05",
-		"code": "PROVIDE-ONE",
+		"code": "PROVIDE-ONE-2026",
 		"party": {
 			"name": "Provide One S.L.",
 			"tax_id": {
@@ -27,12 +27,10 @@
 			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06",
 			"code": "ES-VAT"
 		},
-		"fiscal_years": [
-			{
-				"label": "2026",
-				"start": "2026-01-01",
-				"end": "2026-12-31"
-			}
-		]
+		"period": {
+			"label": "2026",
+			"start": "2026-01-01",
+			"end": "2026-12-31"
+		}
 	}
 }

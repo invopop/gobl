@@ -211,7 +211,7 @@ func (Coding) JSONSchemaExtend(s *jsonschema.Schema) {
 	exs := here.Bytes(`
 		[
 			{
-				"ledger": { "code": "PROVIDE-ONE" },
+				"ledger": { "code": "PROVIDE-ONE-2026" },
 				"invoice": {
 					"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c",
 					"series": "F1",

@@ -104,7 +104,7 @@ func owner() *org.Party {
 }
 
 func ledger() *acc.Ref {
-	return &acc.Ref{Code: "PROVIDE-ONE"}
+	return &acc.Ref{Code: "PROVIDE-ONE-2026"}
 }
 
 const docUUID = "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
@@ -193,21 +193,23 @@ func TestCoding(t *testing.T) {
 func TestLedger(t *testing.T) {
 	t.Run("valid", func(t *testing.T) {
 		l := &acc.Ledger{
-			Code:     "PROVIDE-ONE",
+			Code:     "PROVIDE-ONE-2026",
 			Party:    owner(),
 			Currency: "EUR",
 			Chart:    &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", Code: "PGC-2008"},
 			TaxChart: &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", Code: "ES-VAT"},
-			FiscalYears: []*cal.Period{
-				{Start: cal.NewDate(2025, 1, 1), End: cal.NewDate(2025, 12, 31)},
-				{Start: cal.NewDate(2026, 1, 1), End: cal.NewDate(2026, 12, 31)},
-			},
+			Period:   &cal.Period{Start: cal.NewDate(2026, 1, 1), End: cal.NewDate(2026, 12, 31)},
 		}
 		require.NoError(t, l.Calculate())
 		assert.NoError(t, rules.Validate(l))
-		assert.Equal(t, l.FiscalYears[1], l.FiscalYearOn(cal.MakeDate(2026, 6, 30)))
-		assert.Equal(t, l.FiscalYears[0], l.FiscalYearOn(cal.MakeDate(2025, 12, 31)))
-		assert.Nil(t, l.FiscalYearOn(cal.MakeDate(2027, 1, 1)))
+		assert.True(t, l.Covers(cal.MakeDate(2026, 6, 30)))
+		assert.True(t, l.Covers(cal.MakeDate(2026, 12, 31)))
+		assert.False(t, l.Covers(cal.MakeDate(2025, 12, 31)))
+		assert.False(t, l.Covers(cal.MakeDate(2027, 1, 1)))
+		l.Period = &cal.Period{Start: cal.NewDate(2026, 1, 1)}
+		assert.True(t, l.Covers(cal.MakeDate(2030, 1, 1)))
+		l.Period = nil
+		assert.True(t, l.Covers(cal.MakeDate(2025, 12, 31)))
 	})
 	t.Run("required", func(t *testing.T) {
 		err := rules.Validate(&acc.Ledger{})
@@ -216,7 +218,7 @@ func TestLedger(t *testing.T) {
 		}
 	})
 	t.Run("chart reference", func(t *testing.T) {
-		l := &acc.Ledger{Code: "PROVIDE-ONE", Party: owner(), Currency: "EUR", Chart: &acc.Ref{Code: "PGC-2008"}}
+		l := &acc.Ledger{Code: "PROVIDE-ONE-2026", Party: owner(), Currency: "EUR", Chart: &acc.Ref{Code: "PGC-2008"}}
 		assert.NoError(t, rules.Validate(l))
 		l.Chart = &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01"}
 		assert.NoError(t, rules.Validate(l))
@@ -227,17 +229,13 @@ func TestLedger(t *testing.T) {
 		err := rules.Validate(&acc.Ledger{Code: "X", Currency: "EUR", Party: &org.Party{Name: "No Tax ID"}})
 		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-03")
 	})
-	t.Run("fiscal years", func(t *testing.T) {
+	t.Run("period", func(t *testing.T) {
 		err := rules.Validate(&acc.Ledger{
+			Code:     "PROVIDE-ONE-2026",
 			Party:    owner(),
 			Currency: "EUR",
-			FiscalYears: []*cal.Period{
-				{Start: cal.NewDate(2026, 1, 1), End: cal.NewDate(2026, 12, 31)},
-				{Start: cal.NewDate(2026, 6, 1), End: cal.NewDate(2027, 5, 31)},
-				{Start: cal.NewDate(2028, 1, 1)},
-			},
+			Period:   &cal.Period{Start: cal.NewDate(2026, 12, 31), End: cal.NewDate(2026, 1, 1)},
 		})
-		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-07")
-		assert.ErrorContains(t, err, "GOBL-ACC-LEDGER-08")
+		assert.ErrorContains(t, err, "GOBL-CAL-PERIOD-10")
 	})
 }

@@ -1,6 +1,6 @@
 $schema: "https://gobl.org/draft-0/acc/ledger"
 uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c05"
-code: "PROVIDE-ONE"
+code: "PROVIDE-ONE-2026"
 party:
   name: "Provide One S.L."
   tax_id:
@@ -13,7 +13,7 @@ chart:
 tax_chart:
   uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06"
   code: "ES-VAT"
-fiscal_years:
-  - label: "2026"
-    start: "2026-01-01"
-    end: "2026-12-31"
+period:
+  label: "2026"
+  start: "2026-01-01"
+  end: "2026-12-31"
