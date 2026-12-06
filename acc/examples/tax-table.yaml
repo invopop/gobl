@@ -1,9 +1,9 @@
-$schema: "https://gobl.org/draft-0/acc/tax-codes"
+$schema: "https://gobl.org/draft-0/acc/tax-table"
 uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06"
 $regime: "ES"
 code: "ES-VAT"
 name: "Spanish VAT and IRPF"
-codes:
+rows:
   - code: "S-VAT21"
     name: "Sales with VAT at the general rate"
     side: "sale"

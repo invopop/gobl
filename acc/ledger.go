@@ -37,7 +37,7 @@ type Ledger struct {
 	Currency currency.Code `json:"currency" jsonschema:"title=Currency"`
 	// Chart of accounts the ledger uses. Empty means none yet.
 	Chart *Ref `json:"chart,omitempty" jsonschema:"title=Chart"`
-	// Tax codes the ledger uses. Empty means none yet.
+	// Tax table the ledger uses. Empty means none yet.
 	Taxes *Ref `json:"taxes,omitempty" jsonschema:"title=Taxes"`
 	// Period the ledger covers, usually a fiscal year. Documents coded in the
 	// ledger must fall within it. Empty means the ledger isn't limited to a

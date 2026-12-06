@@ -18,7 +18,7 @@
         }
       },
       "type": "object",
-      "description": "Ref links to another accounting document, such as the ledger a coding is for, or the chart of accounts or tax codes a ledger uses."
+      "description": "Ref links to another accounting document, such as the ledger a coding is for, or the chart of accounts or tax table a ledger uses."
     }
   }
 }

@@ -39,7 +39,7 @@
         "taxes": {
           "$ref": "https://gobl.org/draft-0/acc/ref",
           "title": "Taxes",
-          "description": "Tax codes the ledger uses. Empty means none yet."
+          "description": "Tax table the ledger uses. Empty means none yet."
         },
         "period": {
           "$ref": "https://gobl.org/draft-0/cal/period",

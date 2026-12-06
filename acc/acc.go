@@ -14,7 +14,7 @@ const (
 	ShortSchemaChart    = "acc/chart"
 	ShortSchemaCoding   = "acc/coding"
 	ShortSchemaLedger   = "acc/ledger"
-	ShortSchemaTaxCodes = "acc/tax-codes"
+	ShortSchemaTaxTable = "acc/tax-table"
 )
 
 func init() {
@@ -28,9 +28,8 @@ func init() {
 		Ledger{},
 		Line{},
 		Ref{},
-		TaxCode{},
-		TaxCodeMatch{},
-		TaxCodes{},
+		TaxRow{},
+		TaxTable{},
 	)
 	rules.Register(
 		"acc",
@@ -41,7 +40,6 @@ func init() {
 		ledgerRules(),
 		lineRules(),
 		refRules(),
-		taxCodeRules(),
-		taxCodesRules(),
+		taxTableRules(),
 	)
 }

@@ -311,32 +311,15 @@
       ]
     },
     {
-      "id": "GOBL-ACC-TAXCODE",
-      "object": "acc.TaxCode",
-      "assert": [
-        {
-          "id": "GOBL-ACC-TAXCODE-05",
-          "desc": "tax code category not valid for regime",
-          "tests": "category in regime"
-        },
-        {
-          "id": "GOBL-ACC-TAXCODE-06",
-          "desc": "tax code key not valid for category in regime",
-          "tests": "key in category"
-        },
-        {
-          "id": "GOBL-ACC-TAXCODE-07",
-          "desc": "tax code rate not valid for key in regime",
-          "tests": "rate in key"
-        }
-      ],
+      "id": "GOBL-ACC-TAXTABLE",
+      "object": "acc.TaxTable",
       "subsets": [
         {
           "field": "code",
           "assert": [
             {
-              "id": "GOBL-ACC-TAXCODE-01",
-              "desc": "tax code code is required",
+              "id": "GOBL-ACC-TAXTABLE-01",
+              "desc": "tax table code is required",
               "tests": "present"
             }
           ]
@@ -345,160 +328,178 @@
           "field": "name",
           "assert": [
             {
-              "id": "GOBL-ACC-TAXCODE-02",
-              "desc": "tax code name is required",
+              "id": "GOBL-ACC-TAXTABLE-02",
+              "desc": "tax table name is required",
               "tests": "present"
             }
           ]
         },
         {
-          "field": "side",
-          "subsets": [
-            {
-              "guard": "present",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-TAXCODE-03",
-                  "desc": "tax code side must be valid",
-                  "tests": "one of [sale, purchase]"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "field": "cat",
+          "field": "rows",
           "assert": [
             {
-              "id": "GOBL-ACC-TAXCODE-04",
-              "desc": "tax code category is required",
+              "id": "GOBL-ACC-TAXTABLE-03",
+              "desc": "tax table rows are required",
               "tests": "present"
-            }
-          ]
-        },
-        {
-          "field": "profile",
-          "subsets": [
+            },
             {
-              "guard": "present",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-TAXCODE-08",
-                  "desc": "tax code profile must be valid",
-                  "tests": "one of [charged, self-assessed, retained, none]"
-                }
-              ]
+              "id": "GOBL-ACC-TAXTABLE-04",
+              "desc": "tax table row codes must be unique",
+              "tests": "unique codes"
             }
-          ]
-        },
-        {
-          "field": "exigibility",
-          "subsets": [
-            {
-              "guard": "present",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-TAXCODE-09",
-                  "desc": "tax code exigibility must be valid",
-                  "tests": "one of [invoice, payment]"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "field": "deductible",
-          "subsets": [
-            {
-              "guard": "present",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-TAXCODE-10",
-                  "desc": "tax code deductible must be between 0% and 100%",
-                  "tests": "min 0, max 100%"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "guard": "Deductible != nil",
-          "subsets": [
-            {
-              "field": "side",
-              "assert": [
-                {
-                  "id": "GOBL-ACC-TAXCODE-11",
-                  "desc": "tax code with a deductible percentage must be for purchases",
-                  "tests": "one of [purchase]"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "field": "match",
+          ],
           "subsets": [
             {
               "each": true,
+              "assert": [
+                {
+                  "id": "GOBL-ACC-TAXTABLE-09",
+                  "desc": "tax table row category not valid for regime",
+                  "tests": "category in regime"
+                },
+                {
+                  "id": "GOBL-ACC-TAXTABLE-10",
+                  "desc": "tax table row key not valid for category in regime",
+                  "tests": "key in category"
+                },
+                {
+                  "id": "GOBL-ACC-TAXTABLE-11",
+                  "desc": "tax table row rate not valid for key in regime",
+                  "tests": "rate in key"
+                }
+              ],
               "subsets": [
                 {
-                  "field": "parties",
+                  "field": "code",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-TAXTABLE-05",
+                      "desc": "tax table row code is required",
+                      "tests": "present"
+                    }
+                  ]
+                },
+                {
+                  "field": "name",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-TAXTABLE-06",
+                      "desc": "tax table row name is required",
+                      "tests": "present"
+                    }
+                  ]
+                },
+                {
+                  "field": "side",
+                  "subsets": [
+                    {
+                      "guard": "present",
+                      "assert": [
+                        {
+                          "id": "GOBL-ACC-TAXTABLE-07",
+                          "desc": "tax table row side must be valid",
+                          "tests": "one of [sale, purchase]"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "field": "cat",
+                  "assert": [
+                    {
+                      "id": "GOBL-ACC-TAXTABLE-08",
+                      "desc": "tax table row category is required",
+                      "tests": "present"
+                    }
+                  ]
+                },
+                {
+                  "field": "profile",
+                  "subsets": [
+                    {
+                      "guard": "present",
+                      "assert": [
+                        {
+                          "id": "GOBL-ACC-TAXTABLE-12",
+                          "desc": "tax table row profile must be valid",
+                          "tests": "one of [charged, self-assessed, retained, none]"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "field": "exigibility",
+                  "subsets": [
+                    {
+                      "guard": "present",
+                      "assert": [
+                        {
+                          "id": "GOBL-ACC-TAXTABLE-13",
+                          "desc": "tax table row exigibility must be valid",
+                          "tests": "one of [invoice, payment]"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "field": "deductible",
+                  "subsets": [
+                    {
+                      "guard": "present",
+                      "assert": [
+                        {
+                          "id": "GOBL-ACC-TAXTABLE-14",
+                          "desc": "tax table row deductible must be between 0% and 100%",
+                          "tests": "min 0, max 100%"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "guard": "Deductible != nil",
+                  "subsets": [
+                    {
+                      "field": "side",
+                      "assert": [
+                        {
+                          "id": "GOBL-ACC-TAXTABLE-15",
+                          "desc": "tax table row with a deductible percentage must be for purchases",
+                          "tests": "one of [purchase]"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "field": "match",
                   "subsets": [
                     {
                       "each": true,
-                      "assert": [
+                      "subsets": [
                         {
-                          "id": "GOBL-ACC-TAXCODE-12",
-                          "desc": "tax code match party must be valid",
-                          "tests": "one of [domestic, eu, foreign]"
+                          "field": "parties",
+                          "subsets": [
+                            {
+                              "each": true,
+                              "assert": [
+                                {
+                                  "id": "GOBL-ACC-TAXTABLE-16",
+                                  "desc": "tax table row match party must be valid",
+                                  "tests": "one of [domestic, eu, foreign]"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
                   ]
                 }
               ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "GOBL-ACC-TAXCODES",
-      "object": "acc.TaxCodes",
-      "subsets": [
-        {
-          "field": "code",
-          "assert": [
-            {
-              "id": "GOBL-ACC-TAXCODES-01",
-              "desc": "tax codes code is required",
-              "tests": "present"
-            }
-          ]
-        },
-        {
-          "field": "name",
-          "assert": [
-            {
-              "id": "GOBL-ACC-TAXCODES-02",
-              "desc": "tax codes name is required",
-              "tests": "present"
-            }
-          ]
-        },
-        {
-          "field": "codes",
-          "assert": [
-            {
-              "id": "GOBL-ACC-TAXCODES-03",
-              "desc": "tax codes require codes",
-              "tests": "present"
-            },
-            {
-              "id": "GOBL-ACC-TAXCODES-04",
-              "desc": "tax codes must be unique",
-              "tests": "unique codes"
             }
           ]
         }
