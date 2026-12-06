@@ -1,4 +1,4 @@
-package tax
+package acc
 
 import (
 	"encoding/json"
@@ -12,47 +12,48 @@ import (
 	"github.com/invopop/gobl/pkg/here"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/rules/is"
+	"github.com/invopop/gobl/tax"
 	"github.com/invopop/gobl/uuid"
 	"github.com/invopop/jsonschema"
 )
 
-// Sides of a business's books a chart code applies to.
+// Sides of a business's books a tax code applies to.
 const (
-	ChartSideSale     cbc.Key = "sale"
-	ChartSidePurchase cbc.Key = "purchase"
+	TaxCodeSideSale     cbc.Key = "sale"
+	TaxCodeSidePurchase cbc.Key = "purchase"
 )
 
-// ChartSides describes the sides a chart code may be limited to.
-var ChartSides = []*cbc.Definition{
+// TaxCodeSides describes the sides a tax code may be limited to.
+var TaxCodeSides = []*cbc.Definition{
 	{
-		Key:  ChartSideSale,
+		Key:  TaxCodeSideSale,
 		Name: i18n.String{i18n.EN: "Sale"},
 		Desc: i18n.String{i18n.EN: "Lines of the documents the business issues as the supplier."},
 	},
 	{
-		Key:  ChartSidePurchase,
+		Key:  TaxCodeSidePurchase,
 		Name: i18n.String{i18n.EN: "Purchase"},
 		Desc: i18n.String{i18n.EN: "Lines of the documents the business receives as the customer."},
 	},
 }
 
-// Profiles describing how the tax of a chart code reaches the books.
+// Profiles describing how the tax of a tax code reaches the books.
 const (
-	ChartProfileCharged      cbc.Key = "charged"
-	ChartProfileSelfAssessed cbc.Key = "self-assessed"
-	ChartProfileRetained     cbc.Key = "retained"
-	ChartProfileNone         cbc.Key = "none"
+	TaxCodeProfileCharged      cbc.Key = "charged"
+	TaxCodeProfileSelfAssessed cbc.Key = "self-assessed"
+	TaxCodeProfileRetained     cbc.Key = "retained"
+	TaxCodeProfileNone         cbc.Key = "none"
 )
 
-// ChartProfiles describes the profiles a chart code may have.
-var ChartProfiles = []*cbc.Definition{
+// TaxCodeProfiles describes the profiles a tax code may have.
+var TaxCodeProfiles = []*cbc.Definition{
 	{
-		Key:  ChartProfileCharged,
+		Key:  TaxCodeProfileCharged,
 		Name: i18n.String{i18n.EN: "Charged"},
 		Desc: i18n.String{i18n.EN: "Tax charged on the document, by the supplier or by customs on an import."},
 	},
 	{
-		Key:  ChartProfileSelfAssessed,
+		Key:  TaxCodeProfileSelfAssessed,
 		Name: i18n.String{i18n.EN: "Self-assessed"},
 		Desc: i18n.String{i18n.EN: here.Doc(`
 			Tax the customer accounts for itself, as under a reverse charge or an intra-community
@@ -60,95 +61,96 @@ var ChartProfiles = []*cbc.Definition{
 		`)},
 	},
 	{
-		Key:  ChartProfileRetained,
+		Key:  TaxCodeProfileRetained,
 		Name: i18n.String{i18n.EN: "Retained"},
 		Desc: i18n.String{i18n.EN: "Tax withheld by the customer and paid over to the tax authority."},
 	},
 	{
-		Key:  ChartProfileNone,
+		Key:  TaxCodeProfileNone,
 		Name: i18n.String{i18n.EN: "None"},
 		Desc: i18n.String{i18n.EN: "No tax is due, as for exempt, not subject, or exported supplies."},
 	},
 }
 
-// When the tax of a chart code is due.
+// When the tax of a tax code is due.
 const (
-	ChartExigibilityInvoice cbc.Key = "invoice"
-	ChartExigibilityPayment cbc.Key = "payment"
+	TaxCodeExigibilityInvoice cbc.Key = "invoice"
+	TaxCodeExigibilityPayment cbc.Key = "payment"
 )
 
-// ChartExigibilities describes when the tax of a chart code may be due.
-var ChartExigibilities = []*cbc.Definition{
+// TaxCodeExigibilities describes when the tax of a tax code may be due.
+var TaxCodeExigibilities = []*cbc.Definition{
 	{
-		Key:  ChartExigibilityInvoice,
+		Key:  TaxCodeExigibilityInvoice,
 		Name: i18n.String{i18n.EN: "Invoice"},
 		Desc: i18n.String{i18n.EN: "Due when the document is issued."},
 	},
 	{
-		Key:  ChartExigibilityPayment,
+		Key:  TaxCodeExigibilityPayment,
 		Name: i18n.String{i18n.EN: "Payment"},
 		Desc: i18n.String{i18n.EN: "Due when the document is paid, as under a cash accounting scheme."},
 	},
 }
 
 // Where the other party of a document is, from the point of view of the
-// business whose chart it is.
+// business whose tax codes they are.
 const (
-	ChartPartyDomestic cbc.Key = "domestic"
-	ChartPartyEU       cbc.Key = "eu"
-	ChartPartyForeign  cbc.Key = "foreign"
+	TaxCodePartyDomestic cbc.Key = "domestic"
+	TaxCodePartyEU       cbc.Key = "eu"
+	TaxCodePartyForeign  cbc.Key = "foreign"
 )
 
-// ChartParties describes where the other party of a document may be.
-var ChartParties = []*cbc.Definition{
+// TaxCodeParties describes where the other party of a document may be.
+var TaxCodeParties = []*cbc.Definition{
 	{
-		Key:  ChartPartyDomestic,
+		Key:  TaxCodePartyDomestic,
 		Name: i18n.String{i18n.EN: "Domestic"},
 		Desc: i18n.String{i18n.EN: "In the same tax country as the business."},
 	},
 	{
-		Key:  ChartPartyEU,
+		Key:  TaxCodePartyEU,
 		Name: i18n.String{i18n.EN: "EU"},
 		Desc: i18n.String{i18n.EN: "In another member state of the European Union."},
 	},
 	{
-		Key:  ChartPartyForeign,
+		Key:  TaxCodePartyForeign,
 		Name: i18n.String{i18n.EN: "Foreign"},
 		Desc: i18n.String{i18n.EN: "Anywhere else."},
 	},
 }
 
-// ChartKeyNone may be used in a chart match to describe a line without any tax
+// TaxCodeKeyNone may be used in a tax code match to describe a line without any tax
 // of the code's category.
-const ChartKeyNone cbc.Key = "none"
+const TaxCodeKeyNone cbc.Key = "none"
 
-// Chart is the list of tax codes a business uses to classify the taxes on the
-// lines of its documents, as its books and tax returns need them. Each code
-// stands for a single combination of a tax category, key and rate, so a line
-// with several taxes has one code for each of its categories.
+// TaxCodes is the list of tax codes a business uses to classify the taxes on
+// the lines of its documents, as its books and tax returns need them. Each
+// code stands for a single combination of a tax category, key and rate, so a
+// line with several taxes has one code for each of its categories. A ledger
+// links to the tax codes it uses, as it does to its chart of accounts.
 //
-// Charts are documents in their own right: a chart may be published for a
-// country and copied or referred to by the businesses that use it.
-type Chart struct {
-	Regime
+// A list of tax codes may be published for a country and copied or linked to
+// by the businesses that use it.
+type TaxCodes struct {
+	tax.Regime
 	uuid.Identify
 
-	// Code used to identify the chart, such as "ES-VAT".
+	// Code used to identify the list, such as "ES-VAT".
 	Code cbc.Code `json:"code" jsonschema:"title=Code"`
-	// Name of the chart.
+	// Name of the list.
 	Name string `json:"name" jsonschema:"title=Name"`
-	// Description of the chart and what it is used for.
+	// Description of the list and what it is used for.
 	Description string `json:"description,omitempty" jsonschema:"title=Description"`
-	// Codes in the chart.
-	Codes []*ChartCode `json:"codes" jsonschema:"title=Codes"`
-	// Additional semi-structured information about the chart.
+	// Tax codes in the list.
+	Codes []*TaxCode `json:"codes" jsonschema:"title=Codes"`
+	// Additional semi-structured information about the list.
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
 
-// ChartCode describes a single tax code of a chart: the tax combination it
+// TaxCode describes a single tax code: the tax combination it
 // stands for, and how its tax is treated.
-type ChartCode struct {
-	// Code that identifies the tax code in the chart.
+type TaxCode struct {
+	// Code that identifies the tax code in the list.
 	Code cbc.Code `json:"code" jsonschema:"title=Code"`
 	// Name of the tax code.
 	Name string `json:"name" jsonschema:"title=Name"`
@@ -171,7 +173,7 @@ type ChartCode struct {
 	// Surcharge applied with the tax, when required.
 	Surcharge *num.Percentage `json:"surcharge,omitempty" jsonschema:"title=Surcharge"`
 	// Extension codes the tax combination has.
-	Ext Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
+	Ext tax.Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
 
 	// How the tax reaches the books.
 	Profile cbc.Key `json:"profile,omitempty" jsonschema:"title=Profile"`
@@ -186,7 +188,7 @@ type ChartCode struct {
 
 	// Conditions under which the code is inferred for a line: any of them.
 	// A code without conditions is never inferred.
-	Match []*ChartMatch `json:"match,omitempty" jsonschema:"title=Match"`
+	Match []*TaxCodeMatch `json:"match,omitempty" jsonschema:"title=Match"`
 	// Period in which the code may be used. Empty means always.
 	Period *cal.Period `json:"period,omitempty" jsonschema:"title=Period"`
 
@@ -195,9 +197,9 @@ type ChartCode struct {
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
 
-// ChartMatch describes when a chart code is inferred for a line: all of its
+// TaxCodeMatch describes when a tax code is inferred for a line: all of its
 // non-empty lists must match.
-type ChartMatch struct {
+type TaxCodeMatch struct {
 	// Keys of the line's tax combination for the code's category, with
 	// "none" for a line without the category.
 	Keys []cbc.Key `json:"keys,omitempty" jsonschema:"title=Keys"`
@@ -205,9 +207,9 @@ type ChartMatch struct {
 	Parties []cbc.Key `json:"parties,omitempty" jsonschema:"title=Parties"`
 }
 
-// Calculate normalizes the chart, and gives the codes of categories with keys
+// Calculate normalizes the list, and gives the codes of categories with keys
 // the standard key when they have none, as the combos of documents get.
-func (c *Chart) Calculate() error {
+func (c *TaxCodes) Calculate() error {
 	norm.Normalize(c)
 	for _, cc := range c.Codes {
 		if cc == nil || cc.Key != cbc.KeyEmpty {
@@ -217,15 +219,15 @@ func (c *Chart) Calculate() error {
 		if cc.Country != "" {
 			country = cc.Country
 		}
-		if cd := RegimeDefFor(country.Code()).CategoryDef(cc.Category); cd != nil && len(cd.Keys) > 0 {
-			cc.Key = KeyStandard
+		if cd := tax.RegimeDefFor(country.Code()).CategoryDef(cc.Category); cd != nil && len(cd.Keys) > 0 {
+			cc.Key = tax.KeyStandard
 		}
 	}
 	return nil
 }
 
-// CodeFor provides the chart code with the given code, or nil.
-func (c *Chart) CodeFor(code cbc.Code) *ChartCode {
+// CodeFor provides the tax code with the given code, or nil.
+func (c *TaxCodes) CodeFor(code cbc.Code) *TaxCode {
 	if c == nil {
 		return nil
 	}
@@ -239,8 +241,8 @@ func (c *Chart) CodeFor(code cbc.Code) *ChartCode {
 
 // Combo provides the tax combination the code stands for, without a percent
 // unless the code sets one.
-func (cc *ChartCode) Combo() *Combo {
-	return &Combo{
+func (cc *TaxCode) Combo() *tax.Combo {
+	return &tax.Combo{
 		Category:  cc.Category,
 		Country:   cc.Country,
 		Key:       cc.Key,
@@ -251,60 +253,60 @@ func (cc *ChartCode) Combo() *Combo {
 	}
 }
 
-func chartRules() *rules.Set {
-	return rules.For(new(Chart),
+func taxCodesRules() *rules.Set {
+	return rules.For(new(TaxCodes),
 		rules.Field("code",
-			rules.Assert("01", "chart code is required", is.Present),
+			rules.Assert("01", "tax codes code is required", is.Present),
 		),
 		rules.Field("name",
-			rules.Assert("02", "chart name is required", is.Present),
+			rules.Assert("02", "tax codes name is required", is.Present),
 		),
 		rules.Field("codes",
-			rules.Assert("03", "chart codes are required", is.Present),
-			rules.Assert("04", "chart codes must be unique", is.Func("unique codes", chartCodesUnique)),
+			rules.Assert("03", "tax codes require codes", is.Present),
+			rules.Assert("04", "tax codes must be unique", is.Func("unique codes", taxCodesUnique)),
 		),
 	)
 }
 
-func chartCodeRules() *rules.Set {
-	return rules.For(new(ChartCode),
+func taxCodeRules() *rules.Set {
+	return rules.For(new(TaxCode),
 		rules.Field("code",
-			rules.Assert("01", "chart code code is required", is.Present),
+			rules.Assert("01", "tax code code is required", is.Present),
 		),
 		rules.Field("name",
-			rules.Assert("02", "chart code name is required", is.Present),
+			rules.Assert("02", "tax code name is required", is.Present),
 		),
 		rules.Field("side",
-			rules.AssertIfPresent("03", "chart code side must be valid", cbc.InKeyDefs(ChartSides)),
+			rules.AssertIfPresent("03", "tax code side must be valid", cbc.InKeyDefs(TaxCodeSides)),
 		),
 		rules.Field("cat",
-			rules.Assert("04", "chart code category is required", is.Present),
+			rules.Assert("04", "tax code category is required", is.Present),
 		),
-		rules.Assert("05", "chart code category not valid for regime",
-			is.FuncContext("category in regime", chartCodeComboValid(comboCategoryValid)),
+		rules.Assert("05", "tax code category not valid for regime",
+			is.FuncContext("category in regime", taxCodeComboValid(tax.ComboCategoryValid)),
 		),
-		rules.Assert("06", "chart code key not valid for category in regime",
-			is.FuncContext("key in category", chartCodeComboValid(comboKeyValid)),
+		rules.Assert("06", "tax code key not valid for category in regime",
+			is.FuncContext("key in category", taxCodeComboValid(tax.ComboKeyValid)),
 		),
-		rules.Assert("07", "chart code rate not valid for key in regime",
-			is.FuncContext("rate in key", chartCodeComboValid(comboRateValid)),
+		rules.Assert("07", "tax code rate not valid for key in regime",
+			is.FuncContext("rate in key", taxCodeComboValid(tax.ComboRateValid)),
 		),
 		rules.Field("profile",
-			rules.AssertIfPresent("08", "chart code profile must be valid", cbc.InKeyDefs(ChartProfiles)),
+			rules.AssertIfPresent("08", "tax code profile must be valid", cbc.InKeyDefs(TaxCodeProfiles)),
 		),
 		rules.Field("exigibility",
-			rules.AssertIfPresent("09", "chart code exigibility must be valid", cbc.InKeyDefs(ChartExigibilities)),
+			rules.AssertIfPresent("09", "tax code exigibility must be valid", cbc.InKeyDefs(TaxCodeExigibilities)),
 		),
 		rules.Field("deductible",
-			rules.AssertIfPresent("10", "chart code deductible must be between 0% and 100%",
+			rules.AssertIfPresent("10", "tax code deductible must be between 0% and 100%",
 				num.ZeroOrPositive,
 				num.Max(num.MakePercentage(100, 2)),
 			),
 		),
 		rules.When(is.Expr(`Deductible != nil`),
 			rules.Field("side",
-				rules.Assert("11", "chart code with a deductible percentage must be for purchases",
-					is.In(ChartSidePurchase),
+				rules.Assert("11", "tax code with a deductible percentage must be for purchases",
+					is.In(TaxCodeSidePurchase),
 				),
 			),
 		),
@@ -312,7 +314,7 @@ func chartCodeRules() *rules.Set {
 			rules.Each(
 				rules.Field("parties",
 					rules.Each(
-						rules.Assert("12", "chart match party must be valid", cbc.InKeyDefs(ChartParties)),
+						rules.Assert("12", "tax code match party must be valid", cbc.InKeyDefs(TaxCodeParties)),
 					),
 				),
 			),
@@ -320,11 +322,11 @@ func chartCodeRules() *rules.Set {
 	)
 }
 
-// chartCodeComboValid adapts a combo test so that it checks the combination of
-// a chart code.
-func chartCodeComboValid(test func(rules.Context, any) bool) func(rules.Context, any) bool {
+// taxCodeComboValid adapts a combo test so that it checks the combination of
+// a tax code.
+func taxCodeComboValid(test func(rules.Context, any) bool) func(rules.Context, any) bool {
 	return func(ctx rules.Context, val any) bool {
-		cc, ok := val.(*ChartCode)
+		cc, ok := val.(*TaxCode)
 		if !ok || cc == nil {
 			return true
 		}
@@ -332,8 +334,8 @@ func chartCodeComboValid(test func(rules.Context, any) bool) func(rules.Context,
 	}
 }
 
-func chartCodesUnique(val any) bool {
-	codes, ok := val.([]*ChartCode)
+func taxCodesUnique(val any) bool {
+	codes, ok := val.([]*TaxCode)
 	if !ok {
 		return true
 	}
@@ -351,7 +353,7 @@ func chartCodesUnique(val any) bool {
 }
 
 // JSONSchemaExtend adds examples to the JSON Schema.
-func (Chart) JSONSchemaExtend(s *jsonschema.Schema) {
+func (TaxCodes) JSONSchemaExtend(s *jsonschema.Schema) {
 	exs := here.Bytes(`
 		[
 			{
@@ -385,18 +387,18 @@ func (Chart) JSONSchemaExtend(s *jsonschema.Schema) {
 	}
 }
 
-// JSONSchemaExtend adds the definitions of the chart code's keys to the JSON
+// JSONSchemaExtend adds the definitions of the tax code's keys to the JSON
 // Schema.
-func (ChartCode) JSONSchemaExtend(s *jsonschema.Schema) {
-	extendKeys(s, "side", ChartSides)
-	extendKeys(s, "profile", ChartProfiles)
-	extendKeys(s, "exigibility", ChartExigibilities)
+func (TaxCode) JSONSchemaExtend(s *jsonschema.Schema) {
+	extendKeys(s, "side", TaxCodeSides)
+	extendKeys(s, "profile", TaxCodeProfiles)
+	extendKeys(s, "exigibility", TaxCodeExigibilities)
 }
 
 // JSONSchemaExtend adds the definitions of the parties to the JSON Schema.
-func (ChartMatch) JSONSchemaExtend(s *jsonschema.Schema) {
+func (TaxCodeMatch) JSONSchemaExtend(s *jsonschema.Schema) {
 	if prop, ok := s.Properties.Get("parties"); ok && prop.Items != nil {
-		prop.Items.OneOf = keyDefsSchema(ChartParties)
+		prop.Items.OneOf = keyDefsSchema(TaxCodeParties)
 	}
 }
 
@@ -404,16 +406,4 @@ func extendKeys(s *jsonschema.Schema, name string, defs []*cbc.Definition) {
 	if prop, ok := s.Properties.Get(name); ok {
 		prop.OneOf = keyDefsSchema(defs)
 	}
-}
-
-func keyDefsSchema(defs []*cbc.Definition) []*jsonschema.Schema {
-	out := make([]*jsonschema.Schema, len(defs))
-	for i, d := range defs {
-		out[i] = &jsonschema.Schema{
-			Const:       d.Key.String(),
-			Title:       d.Name.String(),
-			Description: d.Desc.String(),
-		}
-	}
-	return out
 }

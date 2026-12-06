@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gobl.org/draft-0/tax/chart-match",
-  "$ref": "#/$defs/tax.ChartMatch",
+  "$id": "https://gobl.org/draft-0/acc/tax-code-match",
+  "$ref": "#/$defs/acc.TaxCodeMatch",
   "$defs": {
-    "tax.ChartMatch": {
+    "acc.TaxCodeMatch": {
       "properties": {
         "keys": {
           "items": {
@@ -40,7 +40,7 @@
         }
       },
       "type": "object",
-      "description": "ChartMatch describes when a chart code is inferred for a line: all of its non-empty lists must match."
+      "description": "TaxCodeMatch describes when a tax code is inferred for a line: all of its non-empty lists must match."
     }
   }
 }

@@ -8,7 +8,7 @@ import (
 )
 
 // Ref links to another accounting document, such as the ledger a coding is
-// for, or the chart of accounts or tax chart a ledger uses. The property that
+// for, or the chart of accounts or tax codes a ledger uses. The property that
 // holds it says what kind of document it links to.
 //
 // Either the UUID or the code makes the link, and one of them is required.

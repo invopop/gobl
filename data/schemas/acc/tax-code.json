@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gobl.org/draft-0/tax/chart-code",
-  "$ref": "#/$defs/tax.ChartCode",
+  "$id": "https://gobl.org/draft-0/acc/tax-code",
+  "$ref": "#/$defs/acc.TaxCode",
   "$defs": {
-    "tax.ChartCode": {
+    "acc.TaxCode": {
       "properties": {
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",
-          "description": "Code that identifies the tax code in the chart."
+          "description": "Code that identifies the tax code in the list."
         },
         "name": {
           "type": "string",
@@ -128,7 +128,7 @@
         },
         "match": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/tax/chart-match"
+            "$ref": "https://gobl.org/draft-0/acc/tax-code-match"
           },
           "type": "array",
           "title": "Match",
@@ -151,7 +151,7 @@
         "name",
         "cat"
       ],
-      "description": "ChartCode describes a single tax code of a chart: the tax combination it stands for, and how its tax is treated."
+      "description": "TaxCode describes a single tax code: the tax combination it stands for, and how its tax is treated."
     }
   }
 }

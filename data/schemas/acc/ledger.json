@@ -36,10 +36,10 @@
           "title": "Chart",
           "description": "Chart of accounts the ledger uses. Empty means none yet."
         },
-        "tax_chart": {
+        "taxes": {
           "$ref": "https://gobl.org/draft-0/acc/ref",
-          "title": "Tax Chart",
-          "description": "Tax chart the ledger uses. Empty means none yet."
+          "title": "Taxes",
+          "description": "Tax codes the ledger uses. Empty means none yet."
         },
         "period": {
           "$ref": "https://gobl.org/draft-0/cal/period",
@@ -58,7 +58,7 @@
         "party",
         "currency"
       ],
-      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the charts of accounts and tax codes they use, and the period they cover.",
+      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the chart of accounts and tax codes they use, and the period they cover.",
       "examples": [
         {
           "chart": {
@@ -79,7 +79,7 @@
             "label": "2026",
             "start": "2026-01-01"
           },
-          "tax_chart": {
+          "taxes": {
             "code": "ES-VAT",
             "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06"
           }

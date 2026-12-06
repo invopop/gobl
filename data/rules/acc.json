@@ -309,6 +309,200 @@
           "tests": "UUID or code"
         }
       ]
+    },
+    {
+      "id": "GOBL-ACC-TAXCODE",
+      "object": "acc.TaxCode",
+      "assert": [
+        {
+          "id": "GOBL-ACC-TAXCODE-05",
+          "desc": "tax code category not valid for regime",
+          "tests": "category in regime"
+        },
+        {
+          "id": "GOBL-ACC-TAXCODE-06",
+          "desc": "tax code key not valid for category in regime",
+          "tests": "key in category"
+        },
+        {
+          "id": "GOBL-ACC-TAXCODE-07",
+          "desc": "tax code rate not valid for key in regime",
+          "tests": "rate in key"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-ACC-TAXCODE-01",
+              "desc": "tax code code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "name",
+          "assert": [
+            {
+              "id": "GOBL-ACC-TAXCODE-02",
+              "desc": "tax code name is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "side",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-TAXCODE-03",
+                  "desc": "tax code side must be valid",
+                  "tests": "one of [sale, purchase]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "cat",
+          "assert": [
+            {
+              "id": "GOBL-ACC-TAXCODE-04",
+              "desc": "tax code category is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "profile",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-TAXCODE-08",
+                  "desc": "tax code profile must be valid",
+                  "tests": "one of [charged, self-assessed, retained, none]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "exigibility",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-TAXCODE-09",
+                  "desc": "tax code exigibility must be valid",
+                  "tests": "one of [invoice, payment]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "deductible",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-TAXCODE-10",
+                  "desc": "tax code deductible must be between 0% and 100%",
+                  "tests": "min 0, max 100%"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "guard": "Deductible != nil",
+          "subsets": [
+            {
+              "field": "side",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-TAXCODE-11",
+                  "desc": "tax code with a deductible percentage must be for purchases",
+                  "tests": "one of [purchase]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "match",
+          "subsets": [
+            {
+              "each": true,
+              "subsets": [
+                {
+                  "field": "parties",
+                  "subsets": [
+                    {
+                      "each": true,
+                      "assert": [
+                        {
+                          "id": "GOBL-ACC-TAXCODE-12",
+                          "desc": "tax code match party must be valid",
+                          "tests": "one of [domestic, eu, foreign]"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-TAXCODES",
+      "object": "acc.TaxCodes",
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-ACC-TAXCODES-01",
+              "desc": "tax codes code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "name",
+          "assert": [
+            {
+              "id": "GOBL-ACC-TAXCODES-02",
+              "desc": "tax codes name is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "codes",
+          "assert": [
+            {
+              "id": "GOBL-ACC-TAXCODES-03",
+              "desc": "tax codes require codes",
+              "tests": "present"
+            },
+            {
+              "id": "GOBL-ACC-TAXCODES-04",
+              "desc": "tax codes must be unique",
+              "tests": "unique codes"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

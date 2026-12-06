@@ -1,5 +1,5 @@
 // Package acc provides documents that describe the decisions a business makes
-// to keep its books: the ledger it keeps them in, the accounts it uses, and how the documents it issues
+// to keep its books: the ledger it keeps them in, the accounts and tax codes it uses, and how the documents it issues
 // and receives are assigned to them.
 package acc
 
@@ -11,9 +11,10 @@ import (
 
 // Short schema IDs of the package's documents.
 const (
-	ShortSchemaChart  = "acc/chart"
-	ShortSchemaCoding = "acc/coding"
-	ShortSchemaLedger = "acc/ledger"
+	ShortSchemaChart    = "acc/chart"
+	ShortSchemaCoding   = "acc/coding"
+	ShortSchemaLedger   = "acc/ledger"
+	ShortSchemaTaxCodes = "acc/tax-codes"
 )
 
 func init() {
@@ -27,6 +28,9 @@ func init() {
 		Ledger{},
 		Line{},
 		Ref{},
+		TaxCode{},
+		TaxCodeMatch{},
+		TaxCodes{},
 	)
 	rules.Register(
 		"acc",
@@ -37,5 +41,7 @@ func init() {
 		ledgerRules(),
 		lineRules(),
 		refRules(),
+		taxCodeRules(),
+		taxCodesRules(),
 	)
 }

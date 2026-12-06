@@ -4,11 +4,11 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "77c3cdfbfb33a9e632d9b87c98ad485982384fed41bd57c2a5521e3f0580abaf"
+			"val": "6bf01087737a8b0352280255c3b894e4fcce74bdad899ecea5561b3f4e29f0cd"
 		}
 	},
 	"doc": {
-		"$schema": "https://gobl.org/draft-0/tax/chart",
+		"$schema": "https://gobl.org/draft-0/acc/tax-codes",
 		"$regime": "ES",
 		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06",
 		"code": "ES-VAT",

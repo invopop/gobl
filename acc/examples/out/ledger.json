@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "b9f8e73a597e3a4a6a5316f6e614fb511433ee057913efbd2d56427dabcfce16"
+			"val": "4a4244d8792b120db12de24b6fa5c1073cc4f661bc3f4f583e8053d35da51f1d"
 		}
 	},
 	"doc": {
@@ -23,7 +23,7 @@
 			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01",
 			"code": "PGC-2008"
 		},
-		"tax_chart": {
+		"taxes": {
 			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06",
 			"code": "ES-VAT"
 		},

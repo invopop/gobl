@@ -1,4 +1,4 @@
-$schema: "https://gobl.org/draft-0/tax/chart"
+$schema: "https://gobl.org/draft-0/acc/tax-codes"
 uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06"
 $regime: "ES"
 code: "ES-VAT"

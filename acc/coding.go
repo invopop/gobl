@@ -61,7 +61,7 @@ type Line struct {
 	Account cbc.Code `json:"account,omitempty" jsonschema:"title=Account"`
 	// Code of the cost center.
 	CostCenter cbc.Code `json:"cost_center,omitempty" jsonschema:"title=Cost Center"`
-	// Codes from the ledger's tax chart, one for each tax category.
+	// Codes from the ledger's tax codes, one for each tax category.
 	Taxes []cbc.Code `json:"taxes,omitempty" jsonschema:"title=Taxes"`
 }
 

@@ -26,7 +26,7 @@
           },
           "type": "array",
           "title": "Taxes",
-          "description": "Codes from the ledger's tax chart, one for each tax category."
+          "description": "Codes from the ledger's tax codes, one for each tax category."
         }
       },
       "type": "object",

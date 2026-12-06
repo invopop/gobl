@@ -16,7 +16,7 @@ import (
 )
 
 // Ledger describes the books a business keeps: the party they're for, the
-// currency they're kept in, the charts of accounts and tax codes they use,
+// currency they're kept in, the chart of accounts and tax codes they use,
 // and the period they cover. A ledger usually covers a single fiscal year:
 // when the year is closed, a new ledger is opened for the next one, possibly
 // with different charts. Codings link to the ledger they're for by its UUID
@@ -37,8 +37,8 @@ type Ledger struct {
 	Currency currency.Code `json:"currency" jsonschema:"title=Currency"`
 	// Chart of accounts the ledger uses. Empty means none yet.
 	Chart *Ref `json:"chart,omitempty" jsonschema:"title=Chart"`
-	// Tax chart the ledger uses. Empty means none yet.
-	TaxChart *Ref `json:"tax_chart,omitempty" jsonschema:"title=Tax Chart"`
+	// Tax codes the ledger uses. Empty means none yet.
+	Taxes *Ref `json:"taxes,omitempty" jsonschema:"title=Taxes"`
 	// Period the ledger covers, usually a fiscal year. Documents coded in the
 	// ledger must fall within it. Empty means the ledger isn't limited to a
 	// period.
@@ -98,7 +98,7 @@ func (Ledger) JSONSchemaExtend(s *jsonschema.Schema) {
 				"party": { "name": "Provide One S.L.", "tax_id": { "country": "ES", "code": "B98602642" } },
 				"currency": "EUR",
 				"chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", "code": "PGC-2008" },
-				"tax_chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", "code": "ES-VAT" },
+				"taxes": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", "code": "ES-VAT" },
 				"period": { "label": "2026", "start": "2026-01-01", "end": "2026-12-31" }
 			}
 		]`)

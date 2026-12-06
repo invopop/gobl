@@ -197,7 +197,7 @@ func TestLedger(t *testing.T) {
 			Party:    owner(),
 			Currency: "EUR",
 			Chart:    &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", Code: "PGC-2008"},
-			TaxChart: &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", Code: "ES-VAT"},
+			Taxes:    &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", Code: "ES-VAT"},
 			Period:   &cal.Period{Start: cal.NewDate(2026, 1, 1), End: cal.NewDate(2026, 12, 31)},
 		}
 		require.NoError(t, l.Calculate())
