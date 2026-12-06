@@ -10,7 +10,6 @@ import (
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/data"
 	"github.com/invopop/gobl/head"
-	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/schema"
 	"github.com/invopop/gobl/tax"
 	"github.com/invopop/gobl/uuid"
@@ -290,7 +289,7 @@ func (inv *Invoice) Correct(opts ...schema.Option) error {
 	cd := inv.correctionDef()
 
 	// Copy and prepare the basic fields.
-	pre := &org.DocumentRef{
+	pre := &Ref{
 		Identify:  uuid.Identify{UUID: inv.UUID},
 		Type:      inv.Type,
 		Series:    inv.Series,
@@ -310,7 +309,7 @@ func (inv *Invoice) Correct(opts ...schema.Option) error {
 
 	// Mutate the invoice. Preceding must be set before the normalizer runs
 	// so callbacks can access it via inv.Preceding[0].
-	inv.Preceding = []*org.DocumentRef{pre}
+	inv.Preceding = []*Ref{pre}
 
 	inv.UUID = ""
 	inv.Type = o.Type
@@ -382,7 +381,7 @@ func prepareCorrectionOptions(o *CorrectionOptions, opts ...schema.Option) error
 	return nil
 }
 
-func (inv *Invoice) validatePrecedingData(o *CorrectionOptions, cd *tax.CorrectionDefinition, pre *org.DocumentRef) error {
+func (inv *Invoice) validatePrecedingData(o *CorrectionOptions, cd *tax.CorrectionDefinition, pre *Ref) error {
 	if cd == nil {
 		return nil
 	}

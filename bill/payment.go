@@ -122,7 +122,7 @@ type Payment struct {
 	Ext tax.Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
 
 	// Key information regarding previous versions of this document.
-	Preceding []*org.DocumentRef `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
+	Preceding []*Ref `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
 
 	// The taxable entity who is responsible for supplying goods or services.
 	Supplier *org.Party `json:"supplier" jsonschema:"title=Supplier"`

@@ -1,4 +1,4 @@
-package org
+package bill
 
 import (
 	"github.com/invopop/gobl/cal"
@@ -6,6 +6,7 @@ import (
 	"github.com/invopop/gobl/currency"
 	"github.com/invopop/gobl/head"
 	"github.com/invopop/gobl/num"
+	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/rules/is"
 	"github.com/invopop/gobl/schema"
@@ -13,8 +14,10 @@ import (
 	"github.com/invopop/gobl/uuid"
 )
 
-// DocumentRef is used to describe an existing document or a specific part of its contents.
-type DocumentRef struct {
+// Ref is used to describe an existing document or a specific part of its contents.
+//
+// It replaces org.DocumentRef, which it was moved from.
+type Ref struct {
 	uuid.Identify
 	// Schema of the referenced document if different from that of the parent.
 	Schema schema.ID `json:"schema,omitempty" jsonschema:"title=Schema"`
@@ -32,7 +35,7 @@ type DocumentRef struct {
 	// Line index numbers inside the document, if relevant.
 	Lines []int `json:"lines,omitempty" jsonschema:"title=Lines"`
 	// List of additional codes, IDs, or SKUs which can be used to identify the document or its contents, agreed upon by the supplier and customer.
-	Identities []*Identity `json:"identities,omitempty" jsonschema:"title=Identities"`
+	Identities []*org.Identity `json:"identities,omitempty" jsonschema:"title=Identities"`
 	// Tax period in which the referred document had an effect required by some tax regimes and formats.
 	Period *cal.Period `json:"period,omitempty" jsonschema:"title=Period"`
 	// Human readable description on why this reference is here or needs to be used.
@@ -61,7 +64,7 @@ type DocumentRef struct {
 // rounding rule and currency precision provided. Users of this should first
 // check the optional currency property of the document ref to see if that
 // should be used instead.
-func (dr *DocumentRef) Calculate(cur currency.Code, rr cbc.Key) {
+func (dr *Ref) Calculate(cur currency.Code, rr cbc.Key) {
 	if dr == nil || dr.Tax == nil {
 		return
 	}
@@ -69,8 +72,8 @@ func (dr *DocumentRef) Calculate(cur currency.Code, rr cbc.Key) {
 	dr.Tax.Round(cur.Def().Zero())
 }
 
-func documentRefRules() *rules.Set {
-	return rules.For(new(DocumentRef),
+func refRules() *rules.Set {
+	return rules.For(new(Ref),
 		rules.Field("code",
 			rules.Assert("01", "document reference code is required", is.Present),
 		),
@@ -85,7 +88,7 @@ func documentRefRules() *rules.Set {
 	)
 }
 
-func normalizeDocumentRef(dr *DocumentRef) {
+func normalizeRef(dr *Ref) {
 	uuid.Normalize(&dr.UUID)
 	dr.Reason = cbc.NormalizeString(dr.Reason)
 	dr.URL = cbc.NormalizeString(dr.URL)

@@ -129,7 +129,7 @@ type Delivery struct {
 	Ordering *Ordering `json:"ordering,omitempty" jsonschema:"title=Ordering"`
 	// Key information regarding previous delivery documents that this one will either
 	// extend or replace.
-	Preceding []*org.DocumentRef `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
+	Preceding []*Ref `json:"preceding,omitempty" jsonschema:"title=Preceding Details"`
 
 	// Codes or IDs that may be used to identify and track the delivery.
 	Tracking *Tracking `json:"tracking,omitempty" jsonschema:"title=Tracking"`
@@ -311,7 +311,7 @@ func (dlv *Delivery) getValueDate() *cal.Date {
 func (dlv *Delivery) getTax() *Tax {
 	return dlv.Tax
 }
-func (dlv *Delivery) getPreceding() []*org.DocumentRef {
+func (dlv *Delivery) getPreceding() []*Ref {
 	return dlv.Preceding
 }
 func (dlv *Delivery) getCustomer() *org.Party {

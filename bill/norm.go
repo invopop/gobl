@@ -24,5 +24,6 @@ func init() {
 		norm.For(normalizeBillTax),
 		norm.For(normalizeCharge),
 		norm.For(normalizeDiscount),
+		norm.For(normalizeRef),
 	)
 }

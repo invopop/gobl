@@ -267,7 +267,7 @@ var extensions = []*cbc.Definition{
 		},
 		Usage: &cbc.Usage{
 			Keys:    []cbc.Key{V1},
-			Schemas: []string{org.ShortSchemaDocumentRef},
+			Schemas: []string{bill.ShortSchemaRef},
 		},
 		Desc: i18n.String{
 			i18n.EN: here.Doc(`

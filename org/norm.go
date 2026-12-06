@@ -14,7 +14,6 @@ func init() {
 		norm.For(normalizePerson),
 		norm.For(normalizeItem),
 		norm.For(normalizeAddress),
-		norm.For(normalizeDocumentRef),
 		norm.For(normalizeEmail),
 		norm.For(normalizeEndpoint),
 		norm.For(normalizeIdentity),

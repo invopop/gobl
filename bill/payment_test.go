@@ -52,7 +52,7 @@ func TestPaymentCalculate(t *testing.T) {
 		p.Lines = append(p.Lines, &bill.PaymentLine{
 			Refund: true,
 			Amount: num.MakeAmount(5000, 2),
-			Document: &org.DocumentRef{
+			Document: &bill.Ref{
 				Type:      "credit-note",
 				Series:    "CN1",
 				Code:      "0123",
@@ -96,7 +96,7 @@ func TestPaymentCalculate(t *testing.T) {
 		p := testPaymentWithTax(t)
 		p.Lines = append(p.Lines, &bill.PaymentLine{
 			Amount: num.MakeAmount(10000, 2),
-			Document: &org.DocumentRef{
+			Document: &bill.Ref{
 				Tax: &tax.Total{
 					Categories: []*tax.CategoryTotal{
 						{
@@ -219,7 +219,7 @@ func TestPaymentCalculate(t *testing.T) {
 		}
 		p.Lines = append(p.Lines, &bill.PaymentLine{
 			Amount: num.MakeAmount(10000, 2),
-			Document: &org.DocumentRef{
+			Document: &bill.Ref{
 				Currency: currency.EUR,
 				Tax: &tax.Total{
 					Categories: []*tax.CategoryTotal{
@@ -326,7 +326,7 @@ func testPaymentMinimal(t *testing.T) *bill.Payment {
 		},
 		Lines: []*bill.PaymentLine{
 			{
-				Document: &org.DocumentRef{
+				Document: &bill.Ref{
 					Series:    "F1",
 					Code:      "01234",
 					IssueDate: cal.NewDate(2025, 1, 24),

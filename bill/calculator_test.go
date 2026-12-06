@@ -70,7 +70,7 @@ func TestCalculate(t *testing.T) {
 	})
 	t.Run("with preceding docs and taxes", func(t *testing.T) {
 		inv := baseInvoiceWithLines(t)
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Code:      "ABC",
 				IssueDate: cal.NewDate(2022, 11, 6),
@@ -95,7 +95,7 @@ func TestCalculate(t *testing.T) {
 	})
 	t.Run("with nil preceding", func(t *testing.T) {
 		inv := baseInvoiceWithLines(t)
-		inv.Preceding = []*org.DocumentRef{nil}
+		inv.Preceding = []*bill.Ref{nil}
 		require.NoError(t, inv.Calculate())
 	})
 

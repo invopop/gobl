@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gobl.org/draft-0/org/document-ref",
-  "$ref": "#/$defs/org.DocumentRef",
+  "$id": "https://gobl.org/draft-0/bill/ref",
+  "$ref": "#/$defs/bill.Ref",
   "$defs": {
-    "org.DocumentRef": {
+    "bill.Ref": {
       "properties": {
         "uuid": {
           "type": "string",
@@ -111,7 +111,7 @@
       "required": [
         "code"
       ],
-      "description": "DocumentRef is used to describe an existing document or a specific part of its contents."
+      "description": "Ref is used to describe an existing document or a specific part of its contents."
     }
   }
 }

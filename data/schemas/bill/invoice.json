@@ -153,7 +153,7 @@
         },
         "preceding": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Preceding Details",

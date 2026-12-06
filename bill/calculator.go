@@ -31,7 +31,7 @@ type billable interface {
 	getIssueDate() cal.Date
 	getValueDate() *cal.Date
 	getTax() *Tax
-	getPreceding() []*org.DocumentRef
+	getPreceding() []*Ref
 	getCustomer() *org.Party
 	getLines() []*Line
 	getDiscounts() []*Discount
@@ -126,7 +126,7 @@ func calculate(doc billable) error {
 	}
 
 	// Preceding
-	calculateOrgDocumentRefs(doc.getPreceding(), cur, rr)
+	calculateRefs(doc.getPreceding(), cur, rr)
 
 	// Lines
 	if err := calculateLines(doc.getLines(), cur, doc.GetExchangeRates(), rr); err != nil {
@@ -269,7 +269,7 @@ func calculateIssueDateAndTime(r *tax.RegimeDef, doc billable) *cal.Date {
 	return date
 }
 
-func calculateOrgDocumentRefs(drs []*org.DocumentRef, cur currency.Code, rr cbc.Key) {
+func calculateRefs(drs []*Ref, cur currency.Code, rr cbc.Key) {
 	for _, drs := range drs {
 		if drs == nil {
 			continue

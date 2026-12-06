@@ -11,7 +11,6 @@ func init() {
 		Address{},
 		Attribute{},
 		Coordinates{},
-		DocumentRef{},
 		Email{},
 		Endpoint{},
 		Identity{},
@@ -33,7 +32,6 @@ func init() {
 		attachmentRules(),
 		attributeRules(),
 		coordinatesRules(),
-		documentRefRules(),
 		emailRules(),
 		endpointRules(),
 		identityRules(),
@@ -53,7 +51,6 @@ func init() {
 // Short schema IDs of objects used inside documents
 const (
 	ShortSchemaAttribute    = "org/attribute"
-	ShortSchemaDocumentRef  = "org/document-ref"
 	ShortSchemaIdentity     = "org/identity"
 	ShortSchemaItem         = "org/item"
 	ShortSchemaNote         = "org/note"

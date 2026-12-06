@@ -6,7 +6,6 @@ import (
 	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/currency"
 	"github.com/invopop/gobl/num"
-	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/tax"
 	"github.com/stretchr/testify/assert"
@@ -113,7 +112,7 @@ func TestPaymentLineCalculation(t *testing.T) {
 	t.Run("with partial payments and taxes 50%", func(t *testing.T) {
 		pl := &PaymentLine{
 			Index: 1,
-			Document: &org.DocumentRef{
+			Document: &Ref{
 				Series:    "F1",
 				Code:      "01234",
 				IssueDate: cal.NewDate(2025, 1, 24),
@@ -145,7 +144,7 @@ func TestPaymentLineCalculation(t *testing.T) {
 	t.Run("with partial payments and taxes 25%", func(t *testing.T) {
 		pl := &PaymentLine{
 			Index: 1,
-			Document: &org.DocumentRef{
+			Document: &Ref{
 				Series:    "F1",
 				Code:      "01234",
 				IssueDate: cal.NewDate(2025, 1, 24),
@@ -178,7 +177,7 @@ func TestPaymentLineCalculation(t *testing.T) {
 		pl := &PaymentLine{
 			Index:       1,
 			Installment: 2,
-			Document: &org.DocumentRef{
+			Document: &Ref{
 				Series:    "F1",
 				Code:      "01234",
 				IssueDate: cal.NewDate(2025, 1, 24),
@@ -212,7 +211,7 @@ func TestPaymentLineCalculation(t *testing.T) {
 	t.Run("with taxes and currency", func(t *testing.T) {
 		pl := &PaymentLine{
 			Index: 1,
-			Document: &org.DocumentRef{
+			Document: &Ref{
 				Series:    "F1",
 				Code:      "01234",
 				IssueDate: cal.NewDate(2025, 1, 24),
@@ -252,7 +251,7 @@ func TestPaymentLineCalculation(t *testing.T) {
 	t.Run("with partial payments and taxes 25% and currency", func(t *testing.T) {
 		pl := &PaymentLine{
 			Index: 1,
-			Document: &org.DocumentRef{
+			Document: &Ref{
 				Series:    "F1",
 				Code:      "01234",
 				IssueDate: cal.NewDate(2025, 1, 24),
@@ -292,7 +291,7 @@ func TestPaymentLineCalculation(t *testing.T) {
 	t.Run("missing exchange rate", func(t *testing.T) {
 		pl := &PaymentLine{
 			Index: 1,
-			Document: &org.DocumentRef{
+			Document: &Ref{
 				Series:    "F1",
 				Code:      "01234",
 				IssueDate: cal.NewDate(2025, 1, 24),

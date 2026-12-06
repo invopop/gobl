@@ -138,52 +138,6 @@
       ]
     },
     {
-      "id": "GOBL-ORG-DOCUMENTREF",
-      "object": "org.DocumentRef",
-      "subsets": [
-        {
-          "field": "code",
-          "assert": [
-            {
-              "id": "GOBL-ORG-DOCUMENTREF-01",
-              "desc": "document reference code is required",
-              "tests": "present"
-            }
-          ]
-        },
-        {
-          "field": "issue_date",
-          "subsets": [
-            {
-              "guard": "present",
-              "assert": [
-                {
-                  "id": "GOBL-ORG-DOCUMENTREF-02",
-                  "desc": "document reference issue date must not be zero",
-                  "tests": "not zero"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "field": "url",
-          "subsets": [
-            {
-              "guard": "present",
-              "assert": [
-                {
-                  "id": "GOBL-ORG-DOCUMENTREF-03",
-                  "desc": "document reference URL must be valid",
-                  "tests": "url"
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "GOBL-ORG-EMAIL",
       "object": "org.Email",
       "subsets": [

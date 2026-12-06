@@ -50,7 +50,7 @@
         },
         "projects": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Projects",
@@ -58,7 +58,7 @@
         },
         "contracts": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Contracts",
@@ -66,7 +66,7 @@
         },
         "purchases": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Purchase Orders",
@@ -74,7 +74,7 @@
         },
         "sales": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Sales Orders",
@@ -82,7 +82,7 @@
         },
         "receiving": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Receiving Advice",
@@ -90,7 +90,7 @@
         },
         "despatch": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Despatch Advice",
@@ -98,7 +98,7 @@
         },
         "tender": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/org/document-ref"
+            "$ref": "https://gobl.org/draft-0/bill/ref"
           },
           "type": "array",
           "title": "Tender Advice",

@@ -480,7 +480,7 @@ type StatusLine struct {
 	Date *cal.Date `json:"date,omitempty" jsonschema:"title=Date"`
 
 	// Reference to or details of the document this status applies to.
-	Doc *org.DocumentRef `json:"doc,omitempty" jsonschema:"title=Document"`
+	Doc *Ref `json:"doc,omitempty" jsonschema:"title=Document"`
 
 	// Human readable explanation of the reason for the current status, if necessary.
 	Description string `json:"description,omitempty" jsonschema:"title=Description"`

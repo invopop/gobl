@@ -23,7 +23,7 @@
           "description": "Indicates whether this payment is a refund of a previous payment, effectively reversing\nthe flow of funds between the supplier and customer or their representatives."
         },
         "document": {
-          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "$ref": "https://gobl.org/draft-0/bill/ref",
           "title": "Document",
           "description": "Reference to the document being paid."
         },

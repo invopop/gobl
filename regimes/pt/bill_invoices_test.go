@@ -80,7 +80,7 @@ func TestInvoiceTypeValidation(t *testing.T) {
 	t.Run("credit note", func(t *testing.T) {
 		inv := calculatedInvoice(t)
 		inv.Type = bill.InvoiceTypeCreditNote
-		inv.Preceding = []*org.DocumentRef{{Code: "INV/1"}}
+		inv.Preceding = []*bill.Ref{{Code: "INV/1"}}
 		assert.NoError(t, inv.Calculate())
 		assert.NoError(t, rules.Validate(inv))
 	})
@@ -307,7 +307,7 @@ func TestInvoicePrecedingValidation(t *testing.T) {
 
 	t.Run("preceding document with no date", func(t *testing.T) {
 		inv := calculatedInvoice(t)
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Code:      "INV/1",
 				IssueDate: nil,
@@ -318,7 +318,7 @@ func TestInvoicePrecedingValidation(t *testing.T) {
 
 	t.Run("preceding document with past date", func(t *testing.T) {
 		inv := calculatedInvoice(t)
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Code:      "INV/1",
 				IssueDate: cal.NewDate(2022, 12, 31),
@@ -329,7 +329,7 @@ func TestInvoicePrecedingValidation(t *testing.T) {
 
 	t.Run("preceding document with same date", func(t *testing.T) {
 		inv := calculatedInvoice(t)
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Code:      "INV/1",
 				IssueDate: cal.NewDate(2023, 1, 1),
@@ -340,7 +340,7 @@ func TestInvoicePrecedingValidation(t *testing.T) {
 
 	t.Run("preceding document with future date", func(t *testing.T) {
 		inv := calculatedInvoice(t)
-		inv.Preceding = []*org.DocumentRef{
+		inv.Preceding = []*bill.Ref{
 			{
 				Code:      "INV/1",
 				IssueDate: cal.NewDate(2023, 1, 2),
@@ -351,7 +351,7 @@ func TestInvoicePrecedingValidation(t *testing.T) {
 
 	t.Run("nil preceding", func(t *testing.T) {
 		inv := calculatedInvoice(t)
-		inv.Preceding = []*org.DocumentRef{nil}
+		inv.Preceding = []*bill.Ref{nil}
 		require.NoError(t, rules.Validate(inv))
 	})
 }
