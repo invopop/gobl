@@ -74,20 +74,20 @@ func TestTaxTableValidation(t *testing.T) {
 	t.Run("category in regime", func(t *testing.T) {
 		c := testTaxTable()
 		c.Rows[0].Category = "GST"
-		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXTABLE-09")
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-05")
 	})
 	t.Run("rate in regime", func(t *testing.T) {
 		c := testTaxTable()
 		c.Rows[0].Rate = "unknown"
-		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXTABLE-11")
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-07")
 	})
 	t.Run("deductible only on purchases", func(t *testing.T) {
 		c := testTaxTable()
 		c.Rows[1].Side = acc.TaxRowSideSale
-		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXTABLE-15")
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-11")
 		c.Rows[1].Side = acc.TaxRowSidePurchase
 		c.Rows[1].Deductible = num.NewPercentage(1500, 3)
-		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXTABLE-14")
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-10")
 	})
 	t.Run("valid keys", func(t *testing.T) {
 		c := testTaxTable()
@@ -95,8 +95,8 @@ func TestTaxTableValidation(t *testing.T) {
 		c.Rows[0].Exigibility = "later"
 		c.Rows[0].Match[0].Parties = []cbc.Key{"moon"}
 		err := rules.Validate(c)
-		assert.ErrorContains(t, err, "GOBL-ACC-TAXTABLE-12")
-		assert.ErrorContains(t, err, "GOBL-ACC-TAXTABLE-13")
-		assert.ErrorContains(t, err, "GOBL-ACC-TAXTABLE-16")
+		assert.ErrorContains(t, err, "GOBL-ACC-TAXROW-08")
+		assert.ErrorContains(t, err, "GOBL-ACC-TAXROW-09")
+		assert.ErrorContains(t, err, "GOBL-ACC-TAXROW-12")
 	})
 }

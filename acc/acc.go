@@ -40,6 +40,7 @@ func init() {
 		ledgerRules(),
 		lineRules(),
 		refRules(),
+		taxRowRules(),
 		taxTableRules(),
 	)
 }
