@@ -233,6 +233,14 @@ func (c *Chart) Assignable(code cbc.Code, types ...cbc.Key) bool {
 	return len(types) == 0 || slices.Contains(types, a.Type)
 }
 
+// Postable reports whether journal lines may be posted to the account with
+// the code: it must exist, be active, and group no others. Unlike assigning,
+// posting may use accounts with a role, such as receivables and payables.
+func (c *Chart) Postable(code cbc.Code) bool {
+	a := c.AccountFor(code)
+	return a != nil && !a.Inactive && !c.IsGroup(code)
+}
+
 func chartRules() *rules.Set {
 	return rules.For(new(Chart),
 		rules.Field("code",

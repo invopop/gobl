@@ -21,6 +21,7 @@ func TestShortSchemas(t *testing.T) {
 	tests := map[string]any{
 		acc.ShortSchemaChart:    acc.Chart{},
 		acc.ShortSchemaCoding:   acc.Coding{},
+		acc.ShortSchemaJournal:  acc.Journal{},
 		acc.ShortSchemaLedger:   acc.Ledger{},
 		acc.ShortSchemaTaxTable: acc.TaxTable{},
 	}
@@ -346,4 +347,16 @@ func TestChartNilAccounts(t *testing.T) {
 	c.Accounts = append(c.Accounts, nil)
 	assert.NoError(t, rules.Validate(c))
 	assert.Nil(t, c.AccountFor("999"))
+}
+
+func TestChartPostable(t *testing.T) {
+	c := testChart()
+	assert.True(t, c.Postable("430"), "control accounts may be posted to")
+	assert.False(t, c.Assignable("430"), "but not assigned")
+	assert.True(t, c.Postable("629"))
+	assert.False(t, c.Postable("43"), "groups")
+	assert.False(t, c.Postable("6290"), "inactive")
+	assert.False(t, c.Postable("999"), "unknown")
+	var nilChart *acc.Chart
+	assert.False(t, nilChart.Postable("629"))
 }

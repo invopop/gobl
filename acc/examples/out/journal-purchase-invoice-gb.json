@@ -1,0 +1,89 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "f8fd3f46071cb9eecdaa8ded182b99005c4e9781908eb3c2d202ba6b68bd26cb"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/journal",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c22",
+		"ledger": {
+			"code": "MAPLE-FINCH-2026-27"
+		},
+		"code": "J-0214",
+		"date": "2026-06-02",
+		"description": "Design software licence and support, reverse charge",
+		"invoice": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e12",
+			"issue_date": "2026-06-02",
+			"code": "US-40417"
+		},
+		"lines": [
+			{
+				"i": 1,
+				"account": "7700",
+				"debit": "1500.00",
+				"foreign": {
+					"currency": "USD",
+					"value": "1904.76"
+				},
+				"cost_center": "STUDIO",
+				"taxes": [
+					"P-RC"
+				]
+			},
+			{
+				"i": 2,
+				"account": "7600",
+				"debit": "390.00",
+				"foreign": {
+					"currency": "USD",
+					"value": "495.24"
+				},
+				"taxes": [
+					"P-RC"
+				]
+			},
+			{
+				"i": 3,
+				"account": "2201",
+				"debit": "378.00",
+				"taxes": [
+					"P-RC"
+				],
+				"description": "VAT reclaimed on services from overseas"
+			},
+			{
+				"i": 4,
+				"account": "2200",
+				"credit": "378.00",
+				"taxes": [
+					"P-RC"
+				],
+				"description": "VAT due on services from overseas"
+			},
+			{
+				"i": 5,
+				"account": "2100",
+				"credit": "1890.00",
+				"foreign": {
+					"currency": "USD",
+					"value": "2400.00"
+				},
+				"party": {
+					"name": "Vectorline Inc.",
+					"addresses": [
+						{
+							"locality": "Portland",
+							"region": "OR",
+							"country": "US"
+						}
+					]
+				}
+			}
+		]
+	}
+}

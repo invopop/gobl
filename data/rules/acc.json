@@ -217,6 +217,157 @@
       ]
     },
     {
+      "id": "GOBL-ACC-JOURNAL",
+      "object": "acc.Journal",
+      "assert": [
+        {
+          "id": "GOBL-ACC-JOURNAL-04",
+          "desc": "journal may be posted from one invoice or payment at most",
+          "tests": "one document"
+        },
+        {
+          "id": "GOBL-ACC-JOURNAL-05",
+          "desc": "journal document requires a UUID",
+          "tests": "document UUID"
+        },
+        {
+          "id": "GOBL-ACC-JOURNAL-08",
+          "desc": "journal debits and credits must balance",
+          "tests": "balanced"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "ledger",
+          "assert": [
+            {
+              "id": "GOBL-ACC-JOURNAL-01",
+              "desc": "journal ledger is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "type",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-JOURNAL-02",
+                  "desc": "journal type must be valid",
+                  "tests": "one of [opening, closing, adjustment]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "date",
+          "assert": [
+            {
+              "id": "GOBL-ACC-JOURNAL-03",
+              "desc": "journal date is required",
+              "tests": "not zero"
+            }
+          ]
+        },
+        {
+          "field": "lines",
+          "assert": [
+            {
+              "id": "GOBL-ACC-JOURNAL-06",
+              "desc": "journal requires at least two lines",
+              "tests": "present, two lines"
+            },
+            {
+              "id": "GOBL-ACC-JOURNAL-07",
+              "desc": "journal lines must be unique",
+              "tests": "unique indexes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-JOURNALLINE",
+      "object": "acc.JournalLine",
+      "assert": [
+        {
+          "id": "GOBL-ACC-JOURNALLINE-03",
+          "desc": "journal line requires either a debit or a credit",
+          "tests": "debit or credit"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "i",
+          "assert": [
+            {
+              "id": "GOBL-ACC-JOURNALLINE-01",
+              "desc": "journal line index must be positive",
+              "tests": "present, at least 1"
+            }
+          ]
+        },
+        {
+          "field": "account",
+          "assert": [
+            {
+              "id": "GOBL-ACC-JOURNALLINE-02",
+              "desc": "journal line account is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "debit",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-JOURNALLINE-04",
+                  "desc": "journal line debit must be positive",
+                  "tests": "positive"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "credit",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-JOURNALLINE-05",
+                  "desc": "journal line credit must be positive",
+                  "tests": "positive"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "foreign",
+          "subsets": [
+            {
+              "field": "currency",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-JOURNALLINE-06",
+                  "desc": "journal line foreign currency is required",
+                  "tests": "present"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GOBL-ACC-LEDGER",
       "object": "acc.Ledger",
       "subsets": [

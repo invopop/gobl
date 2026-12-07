@@ -1,6 +1,6 @@
 // Package acc provides documents that describe the decisions a business makes
 // to keep its books: the ledger it keeps them in, the accounts and tax codes it uses, and how the documents it issues
-// and receives are assigned to them.
+// and receives are assigned to them, and the entries posted to it.
 package acc
 
 import (
@@ -13,6 +13,7 @@ import (
 const (
 	ShortSchemaChart    = "acc/chart"
 	ShortSchemaCoding   = "acc/coding"
+	ShortSchemaJournal  = "acc/journal"
 	ShortSchemaLedger   = "acc/ledger"
 	ShortSchemaTaxTable = "acc/tax-table"
 )
@@ -25,6 +26,8 @@ func init() {
 		Account{},
 		Chart{},
 		Coding{},
+		Journal{},
+		JournalLine{},
 		Ledger{},
 		Line{},
 		Ref{},
@@ -37,6 +40,8 @@ func init() {
 		accountRules(),
 		chartRules(),
 		codingRules(),
+		journalRules(),
+		journalLineRules(),
 		ledgerRules(),
 		lineRules(),
 		refRules(),

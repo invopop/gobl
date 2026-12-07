@@ -1,0 +1,53 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "5f7f43179788d5cd2b584830c37fe968cf1d6acb70f668cd9ca43c4e217d0924"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/journal",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c23",
+		"ledger": {
+			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15"
+		},
+		"code": "J-0251",
+		"date": "2026-07-01",
+		"description": "Payment to Vectorline Inc. for US-40417, with the exchange loss since the invoice",
+		"payment": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e13",
+			"issue_date": "2026-07-01",
+			"code": "PAY-0093"
+		},
+		"lines": [
+			{
+				"i": 1,
+				"account": "2100",
+				"debit": "1890.00",
+				"foreign": {
+					"currency": "USD",
+					"value": "2400.00"
+				},
+				"party": {
+					"name": "Vectorline Inc."
+				}
+			},
+			{
+				"i": 2,
+				"account": "7906",
+				"debit": "22.50"
+			},
+			{
+				"i": 3,
+				"account": "1200",
+				"credit": "1912.50",
+				"foreign": {
+					"currency": "USD",
+					"value": "2400.00"
+				}
+			}
+		]
+	}
+}

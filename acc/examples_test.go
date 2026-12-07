@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/invopop/gobl/acc"
@@ -25,8 +26,9 @@ func loadExample(t *testing.T, name string, doc any) {
 	require.NoError(t, json.Unmarshal(env.Doc, doc))
 }
 
-// TestExamplesAgree checks that each country's codings only use accounts and
-// tax codes its ledger's chart and tax table provide.
+// TestExamplesAgree checks that each country's codings and journals only use
+// accounts and tax codes its ledger's chart and tax table provide, and fall in
+// the ledger's period.
 func TestExamplesAgree(t *testing.T) {
 	for _, country := range []string{"fr", "gb"} {
 		t.Run(country, func(t *testing.T) {
@@ -50,6 +52,26 @@ func TestExamplesAgree(t *testing.T) {
 						for _, code := range l.Taxes {
 							assert.NotNil(t, table.RowFor(code), "%s tax code %s", name, code)
 						}
+					}
+				}
+			}
+
+			journals, err := filepath.Glob(filepath.Join("examples", "out", "journal-*-"+country+".json"))
+			require.NoError(t, err)
+			for _, path := range journals {
+				name := strings.TrimSuffix(filepath.Base(path), ".json")
+				j := new(acc.Journal)
+				loadExample(t, name, j)
+				assert.True(t, refTo(j.Ledger, ledger.UUID, ledger.Code), "%s links the ledger", name)
+				assert.True(t, ledger.Covers(j.Date), "%s is in the ledger's period", name)
+				assert.True(t, j.Balanced(), "%s balances", name)
+				for _, l := range j.Lines {
+					assert.True(t, chart.Postable(l.Account), "%s account %s", name, l.Account)
+					for _, code := range l.Taxes {
+						assert.NotNil(t, table.RowFor(code), "%s tax code %s", name, code)
+					}
+					if l.Foreign != nil {
+						assert.NotEqual(t, ledger.Currency, l.Foreign.Currency, "%s foreign currency", name)
 					}
 				}
 			}

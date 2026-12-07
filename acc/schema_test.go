@@ -32,6 +32,7 @@ func TestSchemaExamples(t *testing.T) {
 	}{
 		"chart":     {acc.Chart{}.JSONSchemaExtend, func() calculable { return new(acc.Chart) }},
 		"coding":    {acc.Coding{}.JSONSchemaExtend, func() calculable { return new(acc.Coding) }},
+		"journal":   {acc.Journal{}.JSONSchemaExtend, func() calculable { return new(acc.Journal) }},
 		"ledger":    {acc.Ledger{}.JSONSchemaExtend, func() calculable { return new(acc.Ledger) }},
 		"tax table": {acc.TaxTable{}.JSONSchemaExtend, func() calculable { return new(acc.TaxTable) }},
 	}
@@ -72,6 +73,12 @@ func TestSchemaKeyDefinitions(t *testing.T) {
 		assert.Len(t, prop.OneOf, len(acc.TaxRowProfiles))
 		prop, _ = js.Properties.Get("exigibility")
 		assert.Len(t, prop.OneOf, len(acc.TaxRowExigibilities))
+	})
+	t.Run("journal", func(t *testing.T) {
+		js := schemaWith(t, `"type":{}`)
+		acc.Journal{}.JSONSchemaExtend(js)
+		prop, _ := js.Properties.Get("type")
+		assert.Len(t, prop.OneOf, len(acc.JournalTypes))
 	})
 	t.Run("tax row without properties", func(t *testing.T) {
 		js := schemaWith(t, "")
