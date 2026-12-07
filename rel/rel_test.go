@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/pay"
@@ -89,4 +90,55 @@ func TestOffering(t *testing.T) {
 		assert.ErrorContains(t, err, "GOBL-REL-OFFERING-03")
 		assert.ErrorContains(t, err, "GOBL-REL-OFFERING-04")
 	})
+}
+
+func TestPartnershipParties(t *testing.T) {
+	t.Run("parties without tax IDs", func(t *testing.T) {
+		p := &rel.Partnership{Supplier: &org.Party{Name: "A"}, Customer: &org.Party{Name: "A"}}
+		assert.NoError(t, rules.Validate(p), "only tax IDs tell parties apart")
+	})
+	t.Run("tax ID without code", func(t *testing.T) {
+		p := &rel.Partnership{
+			Supplier: &org.Party{Name: "A", TaxID: &tax.Identity{Country: "ES"}},
+			Customer: &org.Party{Name: "B", TaxID: &tax.Identity{Country: "ES"}},
+		}
+		assert.NoError(t, rules.Validate(p))
+	})
+	t.Run("same code in another country", func(t *testing.T) {
+		p := &rel.Partnership{
+			Supplier: &org.Party{Name: "A", TaxID: &tax.Identity{Country: "ES", Code: "B98602642"}},
+			Customer: &org.Party{Name: "B", TaxID: &tax.Identity{Country: "PT", Code: "B98602642"}},
+		}
+		assert.NotContains(t, errString(rules.Validate(p)), "GOBL-REL-PARTNERSHIP-03")
+	})
+	t.Run("period and notes", func(t *testing.T) {
+		p := &rel.Partnership{
+			Supplier: supplier(),
+			Customer: owner(),
+			Period:   &cal.Period{Start: cal.NewDate(2026, 1, 1)},
+			Notes:    []*org.Note{{Text: "Deliveries on Tuesdays only."}},
+		}
+		require.NoError(t, p.Calculate())
+		assert.NoError(t, rules.Validate(p))
+		p.Period = &cal.Period{Start: cal.NewDate(2026, 12, 31), End: cal.NewDate(2026, 1, 1)}
+		assert.ErrorContains(t, rules.Validate(p), "GOBL-CAL-PERIOD-10")
+	})
+}
+
+func TestOfferingToAnyone(t *testing.T) {
+	price := num.MakeAmount(1250, 2)
+	o := &rel.Offering{
+		Supplier: supplier(),
+		Item:     &org.Item{Ref: "TONER-K", Name: "Black toner", Price: &price},
+		Period:   &cal.Period{Start: cal.NewDate(2026, 1, 1), End: cal.NewDate(2026, 6, 30)},
+	}
+	require.NoError(t, o.Calculate())
+	assert.NoError(t, rules.Validate(o), "an offering without a customer is for anyone")
+}
+
+func errString(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
 }

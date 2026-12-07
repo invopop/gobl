@@ -19,9 +19,10 @@ import (
 
 func TestShortSchemas(t *testing.T) {
 	tests := map[string]any{
-		acc.ShortSchemaChart:  acc.Chart{},
-		acc.ShortSchemaCoding: acc.Coding{},
-		acc.ShortSchemaLedger: acc.Ledger{},
+		acc.ShortSchemaChart:    acc.Chart{},
+		acc.ShortSchemaCoding:   acc.Coding{},
+		acc.ShortSchemaLedger:   acc.Ledger{},
+		acc.ShortSchemaTaxTable: acc.TaxTable{},
 	}
 	for short, obj := range tests {
 		id := schema.Lookup(obj)
@@ -238,4 +239,111 @@ func TestLedger(t *testing.T) {
 		})
 		assert.ErrorContains(t, err, "GOBL-CAL-PERIOD-10")
 	})
+}
+
+func TestNilReceivers(t *testing.T) {
+	var chart *acc.Chart
+	assert.Nil(t, chart.AccountFor("629"))
+	var coding *acc.Coding
+	assert.Nil(t, coding.LineFor(1))
+	assert.Nil(t, coding.ChargeFor(1))
+	assert.Nil(t, coding.DiscountFor(1))
+	var table *acc.TaxTable
+	assert.Nil(t, table.RowFor("S-VAT21"))
+	var ledger *acc.Ledger
+	assert.True(t, ledger.Covers(cal.MakeDate(2026, 1, 1)))
+}
+
+func TestCodingDocuments(t *testing.T) {
+	ref := func(code cbc.Code) *org.DocumentRef {
+		return &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: code}
+	}
+	lines := []*acc.Line{{Index: 1, Account: "700", Taxes: []cbc.Code{"S-VAT21"}}}
+	t.Run("order", func(t *testing.T) {
+		c := &acc.Coding{Ledger: ledger(), Order: ref("PO-3"), Lines: lines}
+		assert.NoError(t, rules.Validate(c))
+	})
+	t.Run("delivery with charges and discounts", func(t *testing.T) {
+		c := &acc.Coding{
+			Ledger:    ledger(),
+			Delivery:  ref("D-12"),
+			Charges:   []*acc.Line{{Index: 1, Account: "759"}},
+			Discounts: []*acc.Line{{Index: 1, Account: "706"}},
+		}
+		assert.NoError(t, rules.Validate(c), "charges or discounts alone are enough")
+		assert.Nil(t, c.LineFor(1))
+		assert.Nil(t, c.ChargeFor(2))
+	})
+	t.Run("payment without a UUID", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{Ledger: ledger(), Payment: &org.DocumentRef{Code: "P-1"}, Lines: lines})
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-09")
+	})
+	t.Run("no document", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{Ledger: ledger(), Lines: lines})
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
+		assert.NotContains(t, err.Error(), "GOBL-ACC-CODING-09")
+	})
+	t.Run("all documents", func(t *testing.T) {
+		err := rules.Validate(&acc.Coding{
+			Ledger:   ledger(),
+			Invoice:  ref("1012"),
+			Payment:  ref("P-1"),
+			Order:    ref("PO-3"),
+			Delivery: ref("D-12"),
+			Lines:    lines,
+		})
+		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
+	})
+	t.Run("nil lines are skipped", func(t *testing.T) {
+		c := &acc.Coding{Ledger: ledger(), Invoice: ref("1012"), Lines: []*acc.Line{nil, {Index: 1, Account: "700"}}}
+		assert.NoError(t, rules.Validate(c))
+		assert.Equal(t, "700", c.LineFor(1).Account.String())
+	})
+	t.Run("line with taxes only", func(t *testing.T) {
+		c := &acc.Coding{Ledger: ledger(), Invoice: ref("1012"), Lines: []*acc.Line{{Index: 1, Taxes: []cbc.Code{"P-VAT21"}}}}
+		assert.NoError(t, rules.Validate(c))
+	})
+}
+
+func TestRef(t *testing.T) {
+	coding := func(r *acc.Ref) *acc.Coding {
+		return &acc.Coding{
+			Ledger:  r,
+			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Lines:   []*acc.Line{{Index: 1, Account: "700"}},
+		}
+	}
+	t.Run("by code", func(t *testing.T) {
+		assert.NoError(t, rules.Validate(coding(&acc.Ref{Code: "PROVIDE-ONE-2026"})))
+	})
+	t.Run("by UUID", func(t *testing.T) {
+		assert.NoError(t, rules.Validate(coding(&acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c05"})))
+	})
+	t.Run("by both", func(t *testing.T) {
+		r := &acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c05", Code: "PROVIDE-ONE-2026"}
+		assert.NoError(t, rules.Validate(coding(r)))
+	})
+	t.Run("zero UUID", func(t *testing.T) {
+		c := coding(&acc.Ref{UUID: "00000000-0000-0000-0000-000000000000"})
+		require.NoError(t, c.Calculate())
+		assert.Empty(t, c.Ledger.UUID, "a zero UUID is removed")
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-REF-01")
+	})
+	t.Run("empty", func(t *testing.T) {
+		assert.ErrorContains(t, rules.Validate(coding(&acc.Ref{})), "GOBL-ACC-REF-01")
+	})
+}
+
+func TestLedgerCovers(t *testing.T) {
+	l := &acc.Ledger{Period: &cal.Period{End: cal.NewDate(2026, 6, 30)}}
+	assert.True(t, l.Covers(cal.MakeDate(2020, 1, 1)), "no start means from always")
+	assert.True(t, l.Covers(cal.MakeDate(2026, 6, 30)))
+	assert.False(t, l.Covers(cal.MakeDate(2026, 7, 1)))
+}
+
+func TestChartNilAccounts(t *testing.T) {
+	c := testChart()
+	c.Accounts = append(c.Accounts, nil)
+	assert.NoError(t, rules.Validate(c))
+	assert.Nil(t, c.AccountFor("999"))
 }

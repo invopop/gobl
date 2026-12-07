@@ -100,3 +100,80 @@ func TestTaxTableValidation(t *testing.T) {
 		assert.ErrorContains(t, err, "GOBL-ACC-TAXROW-12")
 	})
 }
+
+func TestTaxTableCalculate(t *testing.T) {
+	t.Run("country override", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows = append(c.Rows, &acc.TaxRow{
+			Code:     "P-FR-VAT20",
+			Name:     "Purchases with French VAT at the general rate",
+			Side:     acc.TaxRowSidePurchase,
+			Category: tax.CategoryVAT,
+			Country:  "FR",
+			Rate:     tax.RateGeneral,
+			Profile:  acc.TaxRowProfileCharged,
+		})
+		require.NoError(t, c.Calculate())
+		assert.Equal(t, tax.KeyStandard, c.RowFor("P-FR-VAT20").Key, "the key comes from the French regime")
+		assert.NoError(t, rules.Validate(c))
+		c.RowFor("P-FR-VAT20").Rate = "super-reduced-plus"
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-07")
+	})
+	t.Run("keys kept", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows[0].Key = tax.KeyExempt
+		c.Rows[0].Rate = cbc.KeyEmpty
+		require.NoError(t, c.Calculate())
+		assert.Equal(t, tax.KeyExempt, c.Rows[0].Key)
+		assert.NoError(t, rules.Validate(c))
+	})
+	t.Run("categories without keys", func(t *testing.T) {
+		c := testTaxTable()
+		require.NoError(t, c.Calculate())
+		assert.Equal(t, cbc.KeyEmpty, c.RowFor("P-IRPF15").Key)
+	})
+	t.Run("nil rows", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows = append(c.Rows, nil)
+		require.NoError(t, c.Calculate())
+		assert.NoError(t, rules.Validate(c))
+	})
+}
+
+func TestTaxRowValidation(t *testing.T) {
+	t.Run("required", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows = append(c.Rows, &acc.TaxRow{})
+		err := rules.Validate(c)
+		for _, code := range []string{"01", "02", "04"} {
+			assert.ErrorContains(t, err, "GOBL-ACC-TAXROW-"+code)
+		}
+	})
+	t.Run("side", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows[0].Side = "both"
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-03")
+	})
+	t.Run("key in category", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows[0].Key = "unknown"
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-06")
+	})
+	t.Run("deductible must be positive", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows[1].Deductible = num.NewPercentage(-10, 2)
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-10")
+	})
+	t.Run("deductible needs a side", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows[1].Side = cbc.KeyEmpty
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-TAXROW-11")
+	})
+	t.Run("payment exigibility and capital goods", func(t *testing.T) {
+		c := testTaxTable()
+		c.Rows[1].Exigibility = acc.TaxRowExigibilityPayment
+		c.Rows[1].CapitalGoods = true
+		require.NoError(t, c.Calculate())
+		assert.NoError(t, rules.Validate(c))
+	})
+}
