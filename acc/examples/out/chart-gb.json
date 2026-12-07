@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "e8ff3cfdde3041d3735b8103a30ccbcc203673b1a8e2ea02f4cce08c4c1ed347"
+			"val": "a48070cde998d32e1b05ec75beb84e187affd6a0a6583f3b61be7ecb279a0dfa"
 		}
 	},
 	"doc": {
@@ -58,7 +58,8 @@
 			{
 				"code": "3200",
 				"name": "Profit and loss account",
-				"type": "equity"
+				"type": "equity",
+				"role": "retained-earnings"
 			},
 			{
 				"code": "4000",
@@ -119,6 +120,12 @@
 				"name": "Exchange gains and losses",
 				"type": "expense",
 				"role": "fx-loss"
+			},
+			{
+				"code": "9998",
+				"name": "Suspense account",
+				"type": "liability",
+				"role": "suspense"
 			}
 		]
 	}

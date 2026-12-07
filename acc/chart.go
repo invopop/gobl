@@ -48,6 +48,8 @@ const (
 	AccountRoleFXGain                cbc.Key = "fx-gain"
 	AccountRoleFXLoss                cbc.Key = "fx-loss"
 	AccountRoleRounding              cbc.Key = "rounding"
+	AccountRoleRetainedEarnings      cbc.Key = "retained-earnings"
+	AccountRoleSuspense              cbc.Key = "suspense"
 )
 
 // AccountRoleDef describes an account role, and the types of account that
@@ -126,6 +128,16 @@ var AccountRoles = []*AccountRoleDef{
 		Definition: cbc.Definition{Key: AccountRoleRounding, Name: i18n.String{i18n.EN: "Rounding"},
 			Desc: i18n.String{i18n.EN: "Rounding differences of entries."}},
 		Types: []cbc.Key{AccountTypeIncome, AccountTypeExpense},
+	},
+	{
+		Definition: cbc.Definition{Key: AccountRoleRetainedEarnings, Name: i18n.String{i18n.EN: "Retained earnings"},
+			Desc: i18n.String{i18n.EN: "Results of past periods, which closing entries clear the income and expense accounts into."}},
+		Types: []cbc.Key{AccountTypeEquity},
+	},
+	{
+		Definition: cbc.Definition{Key: AccountRoleSuspense, Name: i18n.String{i18n.EN: "Suspense"},
+			Desc: i18n.String{i18n.EN: "Amounts not yet known where to go, such as unidentified receipts or differences in opening balances."}},
+		Types: []cbc.Key{AccountTypeAsset, AccountTypeLiability},
 	},
 }
 

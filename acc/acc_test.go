@@ -360,3 +360,35 @@ func TestChartPostable(t *testing.T) {
 	var nilChart *acc.Chart
 	assert.False(t, nilChart.Postable("629"))
 }
+
+func TestAccountRolesForClosing(t *testing.T) {
+	t.Run("retained earnings on equity", func(t *testing.T) {
+		c := testChart()
+		c.Accounts = append(c.Accounts, &acc.Account{Code: "120", Name: "Remanente", Type: acc.AccountTypeEquity, Role: acc.AccountRoleRetainedEarnings})
+		assert.NoError(t, rules.Validate(c))
+		assert.True(t, c.Postable("120"))
+		assert.False(t, c.Assignable("120"))
+	})
+	t.Run("retained earnings on income", func(t *testing.T) {
+		c := testChart()
+		c.Accounts = append(c.Accounts, &acc.Account{Code: "120", Name: "Remanente", Type: acc.AccountTypeIncome, Role: acc.AccountRoleRetainedEarnings})
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-ACCOUNT-06")
+	})
+	t.Run("suspense on an asset or a liability", func(t *testing.T) {
+		for _, typ := range []cbc.Key{acc.AccountTypeAsset, acc.AccountTypeLiability} {
+			c := testChart()
+			c.Accounts = append(c.Accounts, &acc.Account{Code: "555", Name: "Partidas pendientes", Type: typ, Role: acc.AccountRoleSuspense})
+			assert.NoError(t, rules.Validate(c), typ)
+		}
+	})
+	t.Run("suspense on an expense", func(t *testing.T) {
+		c := testChart()
+		c.Accounts = append(c.Accounts, &acc.Account{Code: "555", Name: "Partidas pendientes", Type: acc.AccountTypeExpense, Role: acc.AccountRoleSuspense})
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-ACCOUNT-06")
+	})
+	t.Run("suspense may not take taxes", func(t *testing.T) {
+		c := testChart()
+		c.Accounts = append(c.Accounts, &acc.Account{Code: "555", Name: "Partidas pendientes", Type: acc.AccountTypeAsset, Role: acc.AccountRoleSuspense, Taxes: []cbc.Code{"P-VAT21"}})
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-ACCOUNT-07")
+	})
+}

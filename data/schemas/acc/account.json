@@ -102,6 +102,16 @@
               "const": "rounding",
               "title": "Rounding",
               "description": "Rounding differences of entries."
+            },
+            {
+              "const": "retained-earnings",
+              "title": "Retained earnings",
+              "description": "Results of past periods, which closing entries clear the income and expense accounts into."
+            },
+            {
+              "const": "suspense",
+              "title": "Suspense",
+              "description": "Amounts not yet known where to go, such as unidentified receipts or differences in opening balances."
             }
           ],
           "title": "Role",

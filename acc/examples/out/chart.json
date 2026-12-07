@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "fcf70d7207cc8b12a5b633188cbb4fb4c926161ed99fa3749566ddac6ddf703e"
+			"val": "ac0d34a6ba429197f1d378a53cd60501fd0ed743c8681ba9106b3ef8ce6950ea"
 		}
 	},
 	"doc": {
@@ -14,6 +14,12 @@
 		"code": "PGC-2008",
 		"name": "Plan General de Contabilidad",
 		"accounts": [
+			{
+				"code": "120",
+				"name": "Remanente",
+				"type": "equity",
+				"role": "retained-earnings"
+			},
 			{
 				"code": "43",
 				"name": "Clientes",
@@ -43,6 +49,12 @@
 				"name": "H.P. IVA repercutido",
 				"type": "liability",
 				"role": "output-tax"
+			},
+			{
+				"code": "555",
+				"name": "Partidas pendientes de aplicación",
+				"type": "asset",
+				"role": "suspense"
 			},
 			{
 				"code": "602",
