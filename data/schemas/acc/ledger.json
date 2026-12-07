@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/acc/ledger",
+  "$ref": "#/$defs/acc.Ledger",
+  "$defs": {
+    "acc.Ledger": {
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "UUID",
+          "description": "Universally Unique Identifier."
+        },
+        "code": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Code",
+          "description": "Code used to identify the ledger, such as \"PROVIDE-ONE-2026\"."
+        },
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "Name of the ledger, when it isn't the party's."
+        },
+        "party": {
+          "$ref": "https://gobl.org/draft-0/org/party",
+          "title": "Party",
+          "description": "Party whose books the ledger holds. Its tax ID matches it to the\nsupplier or customer of the documents coded in the ledger."
+        },
+        "currency": {
+          "$ref": "https://gobl.org/draft-0/currency/code",
+          "title": "Currency",
+          "description": "Currency the books are kept in."
+        },
+        "chart": {
+          "$ref": "https://gobl.org/draft-0/acc/ref",
+          "title": "Chart",
+          "description": "Chart of accounts the ledger uses. Empty means none yet."
+        },
+        "taxes": {
+          "$ref": "https://gobl.org/draft-0/acc/ref",
+          "title": "Taxes",
+          "description": "Tax table the ledger uses. Empty means none yet."
+        },
+        "period": {
+          "$ref": "https://gobl.org/draft-0/cal/period",
+          "title": "Period",
+          "description": "Period the ledger covers, usually a fiscal year. Documents coded in the\nledger must fall within it. Empty means the ledger isn't limited to a\nperiod."
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the ledger."
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "party",
+        "currency"
+      ],
+      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the chart of accounts and tax codes they use, and the period they cover.",
+      "examples": [
+        {
+          "chart": {
+            "code": "PGC-2008",
+            "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01"
+          },
+          "code": "PROVIDE-ONE-2026",
+          "currency": "EUR",
+          "party": {
+            "name": "Provide One S.L.",
+            "tax_id": {
+              "code": "B98602642",
+              "country": "ES"
+            }
+          },
+          "period": {
+            "end": "2026-12-31",
+            "label": "2026",
+            "start": "2026-01-01"
+          },
+          "taxes": {
+            "code": "ES-VAT",
+            "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06"
+          }
+        }
+      ]
+    }
+  }
+}

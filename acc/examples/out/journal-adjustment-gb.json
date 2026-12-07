@@ -1,0 +1,33 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "0f2c6f05595c8edfcbc3e355e98b58dbd19eac857f2025de3e4b820e919eef78"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/journal",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c24",
+		"ledger": {
+			"code": "MAPLE-FINCH-2026-27"
+		},
+		"type": "adjustment",
+		"code": "J-0907",
+		"date": "2027-03-31",
+		"description": "Accrued accountancy fee for the year, not yet invoiced",
+		"lines": [
+			{
+				"i": 1,
+				"account": "7600",
+				"debit": "1800.00"
+			},
+			{
+				"i": 2,
+				"account": "2109",
+				"credit": "1800.00"
+			}
+		]
+	}
+}

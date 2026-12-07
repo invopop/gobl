@@ -1,0 +1,15 @@
+$schema: "https://gobl.org/draft-0/acc/journal"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c24"
+ledger:
+  code: "MAPLE-FINCH-2026-27"
+type: "adjustment"
+code: "J-0907"
+date: "2027-03-31"
+description: "Accrued accountancy fee for the year, not yet invoiced"
+lines:
+  - i: 1
+    account: "7600"
+    debit: "1800.00"
+  - i: 2
+    account: "2109"
+    credit: "1800.00"

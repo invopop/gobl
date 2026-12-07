@@ -1,0 +1,25 @@
+$schema: "https://gobl.org/draft-0/acc/coding"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c02"
+ledger:
+  uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c05"
+  code: "ATELIER-2025-26"
+invoice:
+  uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e01"
+  series: "FA"
+  code: "2026-0153"
+  issue_date: "2026-02-12"
+lines:
+  - i: 1
+    account: "707"
+    taxes: ["S-TVA20"]
+  - i: 2
+    account: "706"
+    cost_center: "ATELIER"
+    taxes: ["S-TVA20-ENC"]
+  - i: 3
+    account: "707"
+    taxes: ["S-TVA55"]
+discounts:
+  - i: 1
+    account: "709"
+    taxes: ["S-TVA20"]

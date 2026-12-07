@@ -1,0 +1,62 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "27af83e3604051ed937f231bb4b9ebdf6ba037c8d1cc389cb65e6a263537c39a"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/journal",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c21",
+		"ledger": {
+			"code": "MAPLE-FINCH-2026-27"
+		},
+		"type": "opening",
+		"code": "J-0001",
+		"date": "2026-04-01",
+		"description": "Balances brought forward from the year ended 31 March 2026",
+		"lines": [
+			{
+				"i": 1,
+				"account": "1200",
+				"debit": "15000.00"
+			},
+			{
+				"i": 2,
+				"account": "1100",
+				"debit": "4800.00",
+				"party": {
+					"name": "Hollow Oak Interiors Ltd",
+					"tax_id": {
+						"country": "GB",
+						"code": "350983637"
+					}
+				}
+			},
+			{
+				"i": 3,
+				"account": "2100",
+				"credit": "2300.00",
+				"party": {
+					"name": "Northgate Paper Co Ltd",
+					"tax_id": {
+						"country": "GB",
+						"code": "000472631"
+					}
+				}
+			},
+			{
+				"i": 4,
+				"account": "2200",
+				"credit": "800.00"
+			},
+			{
+				"i": 5,
+				"account": "3200",
+				"credit": "16700.00"
+			}
+		]
+	}
+}
