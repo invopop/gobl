@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f8fd3f46071cb9eecdaa8ded182b99005c4e9781908eb3c2d202ba6b68bd26cb"
+			"val": "1205cbd4b133bde73435f3db7ae7c5a7f840bdd823a60a485c5da13218131f19"
 		}
 	},
 	"doc": {
@@ -13,6 +13,7 @@
 		"ledger": {
 			"code": "MAPLE-FINCH-2026-27"
 		},
+		"type": "transaction",
 		"code": "J-0214",
 		"date": "2026-06-02",
 		"description": "Design software licence and support, reverse charge",

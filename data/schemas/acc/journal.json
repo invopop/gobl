@@ -20,23 +20,34 @@
           "$ref": "https://gobl.org/draft-0/cbc/key",
           "oneOf": [
             {
+              "const": "transaction",
+              "title": "Transaction",
+              "description": "Records a business event, such as a sale, a purchase, a payment or payroll, usually posted from an invoice or payment."
+            },
+            {
+              "const": "adjustment",
+              "title": "Adjustment",
+              "description": "Allocates amounts to a period without a business event, such as accruals, deferrals, depreciation and provisions."
+            },
+            {
+              "const": "correction",
+              "title": "Correction",
+              "description": "Fixes an earlier entry that was wrong, such as one in a period already closed."
+            },
+            {
               "const": "opening",
               "title": "Opening",
-              "description": "Balances brought forward at the start of the ledger's period."
+              "description": "Brings forward balances at the start of the ledger's period."
             },
             {
               "const": "closing",
               "title": "Closing",
               "description": "Clears the income and expense accounts into equity at the end of the ledger's period."
-            },
-            {
-              "const": "adjustment",
-              "title": "Adjustment",
-              "description": "Corrects earlier entries, such as those of a period already closed."
             }
           ],
           "title": "Type",
-          "description": "Type of entry, when it isn't a regular posting."
+          "description": "Type of entry, which says why it was made. Defaults to \"transaction\".",
+          "calculated": true
         },
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
@@ -80,6 +91,7 @@
       "type": "object",
       "required": [
         "ledger",
+        "type",
         "date",
         "lines"
       ],

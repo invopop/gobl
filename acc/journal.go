@@ -17,30 +17,41 @@ import (
 	"github.com/invopop/jsonschema"
 )
 
-// Journal types, for entries that aren't regular postings.
+// Journal types, for why an entry was made.
 const (
-	JournalTypeOpening    cbc.Key = "opening"
-	JournalTypeClosing    cbc.Key = "closing"
-	JournalTypeAdjustment cbc.Key = "adjustment"
+	JournalTypeTransaction cbc.Key = "transaction"
+	JournalTypeAdjustment  cbc.Key = "adjustment"
+	JournalTypeCorrection  cbc.Key = "correction"
+	JournalTypeOpening     cbc.Key = "opening"
+	JournalTypeClosing     cbc.Key = "closing"
 )
 
-// JournalTypes describes the types a journal may have. A journal without a
-// type is a regular posting.
+// JournalTypes describes the types a journal may have.
 var JournalTypes = []*cbc.Definition{
+	{
+		Key:  JournalTypeTransaction,
+		Name: i18n.String{i18n.EN: "Transaction"},
+		Desc: i18n.String{i18n.EN: "Records a business event, such as a sale, a purchase, a payment or payroll, usually posted from an invoice or payment."},
+	},
+	{
+		Key:  JournalTypeAdjustment,
+		Name: i18n.String{i18n.EN: "Adjustment"},
+		Desc: i18n.String{i18n.EN: "Allocates amounts to a period without a business event, such as accruals, deferrals, depreciation and provisions."},
+	},
+	{
+		Key:  JournalTypeCorrection,
+		Name: i18n.String{i18n.EN: "Correction"},
+		Desc: i18n.String{i18n.EN: "Fixes an earlier entry that was wrong, such as one in a period already closed."},
+	},
 	{
 		Key:  JournalTypeOpening,
 		Name: i18n.String{i18n.EN: "Opening"},
-		Desc: i18n.String{i18n.EN: "Balances brought forward at the start of the ledger's period."},
+		Desc: i18n.String{i18n.EN: "Brings forward balances at the start of the ledger's period."},
 	},
 	{
 		Key:  JournalTypeClosing,
 		Name: i18n.String{i18n.EN: "Closing"},
 		Desc: i18n.String{i18n.EN: "Clears the income and expense accounts into equity at the end of the ledger's period."},
-	},
-	{
-		Key:  JournalTypeAdjustment,
-		Name: i18n.String{i18n.EN: "Adjustment"},
-		Desc: i18n.String{i18n.EN: "Corrects earlier entries, such as those of a period already closed."},
 	},
 }
 
@@ -49,15 +60,15 @@ var JournalTypes = []*cbc.Definition{
 //
 // A journal is either posted from an invoice or a payment, which it links, or
 // entered by hand, for entries that no document records, such as accruals,
-// depreciation, payroll and opening balances.
+// depreciation, payroll and opening balances. Its type says why it was made.
 type Journal struct {
 	uuid.Identify
 
 	// Ledger the entry is posted to. Its chart provides the accounts, and its
 	// currency is the currency of the amounts.
 	Ledger *Ref `json:"ledger" jsonschema:"title=Ledger"`
-	// Type of entry, when it isn't a regular posting.
-	Type cbc.Key `json:"type,omitempty" jsonschema:"title=Type"`
+	// Type of entry, which says why it was made. Defaults to "transaction".
+	Type cbc.Key `json:"type" jsonschema:"title=Type" jsonschema_extras:"calculated=true"`
 	// Code that identifies the entry in the ledger, such as its number.
 	Code cbc.Code `json:"code,omitempty" jsonschema:"title=Code"`
 	// Date the entry is posted on. It must fall in the ledger's period.
@@ -103,9 +114,13 @@ type JournalLine struct {
 	Description string `json:"description,omitempty" jsonschema:"title=Description"`
 }
 
-// Calculate normalizes the journal.
+// Calculate normalizes the journal, and sets its type to a transaction when
+// it has none.
 func (j *Journal) Calculate() error {
 	norm.Normalize(j)
+	if j.Type == cbc.KeyEmpty {
+		j.Type = JournalTypeTransaction
+	}
 	return nil
 }
 
@@ -153,7 +168,8 @@ func journalRules() *rules.Set {
 			rules.Assert("01", "journal ledger is required", is.Present),
 		),
 		rules.Field("type",
-			rules.AssertIfPresent("02", "journal type must be valid", cbc.InKeyDefs(JournalTypes)),
+			rules.Assert("02", "journal type is required", is.Present),
+			rules.AssertIfPresent("09", "journal type must be valid", cbc.InKeyDefs(JournalTypes)),
 		),
 		rules.Field("date",
 			rules.Assert("03", "journal date is required", cal.DateNotZero()),

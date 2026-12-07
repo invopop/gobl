@@ -26,6 +26,7 @@ func amount(s string) *num.Amount {
 func testJournal() *acc.Journal {
 	return &acc.Journal{
 		Ledger:      &acc.Ref{Code: "PROVIDE-ONE-2026"},
+		Type:        acc.JournalTypeTransaction,
 		Code:        "2026-00418",
 		Date:        cal.MakeDate(2026, 11, 20),
 		Description: "Marketing services",
@@ -45,7 +46,14 @@ func TestJournalValidation(t *testing.T) {
 	t.Run("valid", func(t *testing.T) {
 		j := testJournal()
 		require.NoError(t, j.Calculate())
+		assert.Equal(t, acc.JournalTypeTransaction, j.Type, "defaults to a transaction")
 		assert.NoError(t, rules.Validate(j))
+	})
+	t.Run("calculate keeps the type", func(t *testing.T) {
+		j := testJournal()
+		j.Type = acc.JournalTypeCorrection
+		require.NoError(t, j.Calculate())
+		assert.Equal(t, acc.JournalTypeCorrection, j.Type)
 	})
 	t.Run("manual entry without a document", func(t *testing.T) {
 		j := testJournal()
@@ -71,7 +79,8 @@ func TestJournalValidation(t *testing.T) {
 		fault string
 	}{
 		{"no ledger", func(j *acc.Journal) { j.Ledger = nil }, "GOBL-ACC-JOURNAL-01"},
-		{"unknown type", func(j *acc.Journal) { j.Type = "accrual" }, "GOBL-ACC-JOURNAL-02"},
+		{"no type", func(j *acc.Journal) { j.Type = "" }, "GOBL-ACC-JOURNAL-02"},
+		{"unknown type", func(j *acc.Journal) { j.Type = "accrual" }, "GOBL-ACC-JOURNAL-09"},
 		{"no date", func(j *acc.Journal) { j.Date = cal.Date{} }, "GOBL-ACC-JOURNAL-03"},
 		{"invoice and payment", func(j *acc.Journal) { j.Payment = &org.DocumentRef{Identify: uuid.Identify{UUID: uuid.V7()}} }, "GOBL-ACC-JOURNAL-04"},
 		{"document without UUID", func(j *acc.Journal) { j.Invoice.UUID = uuid.Empty }, "GOBL-ACC-JOURNAL-05"},

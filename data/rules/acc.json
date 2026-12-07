@@ -249,14 +249,21 @@
         },
         {
           "field": "type",
+          "assert": [
+            {
+              "id": "GOBL-ACC-JOURNAL-02",
+              "desc": "journal type is required",
+              "tests": "present"
+            }
+          ],
           "subsets": [
             {
               "guard": "present",
               "assert": [
                 {
-                  "id": "GOBL-ACC-JOURNAL-02",
+                  "id": "GOBL-ACC-JOURNAL-09",
                   "desc": "journal type must be valid",
-                  "tests": "one of [opening, closing, adjustment]"
+                  "tests": "one of [transaction, adjustment, correction, opening, closing]"
                 }
               ]
             }
