@@ -198,4 +198,12 @@ func init() {
 		},
 		Module: "github.com/invopop/gobl.cz.eet",
 	})
+	tax.RegisterApprovedAddon(&tax.ExternalAddon{
+		Key: "hr-fiskal-b2c-v1",
+		Name: i18n.String{
+			i18n.EN: "Croatia Fiscalization 1.0 (B2C)",
+			i18n.HR: "Hrvatska fiskalizacija 1.0 (B2C)",
+		},
+		Module: "github.com/invopop/gobl.hr.fiskal",
+	})
 }
