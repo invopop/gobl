@@ -1,0 +1,77 @@
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$addons:
+  - "eu-en16931-v2017"
+uuid: "0193f5d2-4b8c-7e19-a5f0-2c7d9e6b1a84"
+currency: "EUR"
+issue_date: "2022-02-01"
+series: "SAMPLE"
+code: "005"
+
+supplier:
+  tax_id:
+    country: "DE"
+    code: "111111125" # random
+  name: "Provide One GmbH"
+  inboxes:
+    - email: "billing@example.com"
+  people:
+    - name:
+        given: "John"
+        surname: "Doe"
+      emails:
+        - addr: "billing@example.com"
+  addresses:
+    - num: "16"
+      street: "Dietmar-Hopp-Allee"
+      locality: "Walldorf"
+      code: "69190"
+      country: "DE"
+  telephones:
+    - num: "+49100200300"
+
+customer:
+  tax_id:
+    country: "DE"
+    code: "282741168"
+  name: "Sample Consumer"
+  inboxes:
+    - email: "billing@example.com"
+  emails:
+    - addr: "email@sample.com"
+  addresses:
+    - num: "25"
+      street: "Werner-Heisenberg-Allee"
+      locality: "München"
+      code: "80939"
+      country: "DE"
+  telephones:
+    - num: "+49100200300"
+
+lines:
+  - quantity: 20
+    item:
+      name: "Development services"
+      price: "90.00"
+      unit: "h"
+    discounts:
+      - percent: "10%"
+        reason: "Special discount"
+    taxes:
+      - cat: VAT
+        rate: standard
+
+outlays:
+  - description: "Court registry fee paid on behalf of the customer"
+    amount: "85.00"
+
+ordering:
+  code: "12345"
+
+payment:
+  instructions:
+    key: "credit-transfer+sepa"
+    credit_transfer:
+      - iban: "DE89370400440532013000"
+        name: "Random Bank Co."
+  terms:
+    detail: "Please pay within 10 days"

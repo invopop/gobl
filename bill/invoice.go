@@ -71,6 +71,9 @@ type Invoice struct {
 	Discounts []*Discount `json:"discounts,omitempty" jsonschema:"title=Discounts"`
 	// Charges or surcharges applied to the complete invoice
 	Charges []*Charge `json:"charges,omitempty" jsonschema:"title=Charges"`
+	// Amounts charged on behalf of third parties that are not part of the invoice,
+	// but must still be paid.
+	Outlays []*Outlay `json:"outlays,omitempty" jsonschema:"title=Outlays"`
 
 	// Ordering details including document references and buyer or seller parties.
 	Ordering *Ordering `json:"ordering,omitempty" jsonschema:"title=Ordering Details"`
@@ -215,6 +218,9 @@ func (inv *Invoice) Invert() error {
 	for _, row := range inv.Discounts {
 		row.Amount = row.Amount.Invert()
 	}
+	for _, row := range inv.Outlays {
+		row.Amount = row.Amount.Invert()
+	}
 	if inv.Payment != nil {
 		for _, row := range inv.Payment.Advances {
 			row.Amount = row.Amount.Invert()
@@ -241,6 +247,7 @@ func (inv *Invoice) Empty() {
 	inv.Lines = make([]*Line, 0)
 	inv.Charges = make([]*Charge, 0)
 	inv.Discounts = make([]*Discount, 0)
+	inv.Outlays = nil
 	inv.Totals = nil
 	inv.Payment.ResetAdvances()
 }
@@ -338,6 +345,9 @@ func (inv *Invoice) getDiscounts() []*Discount {
 }
 func (inv *Invoice) getCharges() []*Charge {
 	return inv.Charges
+}
+func (inv *Invoice) getOutlays() []*Outlay {
+	return inv.Outlays
 }
 func (inv *Invoice) getPaymentDetails() *PaymentDetails {
 	return inv.Payment

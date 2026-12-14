@@ -87,6 +87,11 @@ func exceedsCurrencyPrecision(doc billable, cd *currency.Def) bool {
 			return true
 		}
 	}
+	for _, o := range doc.getOutlays() {
+		if o != nil && over(&o.Amount) {
+			return true
+		}
+	}
 	t := doc.getTotals()
 	if over(t.Rounding) {
 		return true
