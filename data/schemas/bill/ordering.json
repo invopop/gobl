@@ -94,7 +94,7 @@
           },
           "type": "array",
           "title": "Despatch Advice",
-          "description": "Despatch advice documents."
+          "description": "Despatch advice documents, including delivery notes."
         },
         "tender": {
           "items": {

@@ -6,6 +6,10 @@ import (
 	"github.com/invopop/gobl/org"
 )
 
+// DespatchTypeDeliveryNote is the document reference type used in despatch
+// references for delivery notes.
+const DespatchTypeDeliveryNote cbc.Key = "delivery-note"
+
 // Ordering contains information about the commercial process and documents used to prepare
 // the invoice, including orders, contracts, projects, preceding documents, and parties
 // involved in issuing or addressing the invoice.
@@ -47,8 +51,19 @@ type Ordering struct {
 	Sales []*org.DocumentRef `json:"sales,omitempty" jsonschema:"title=Sales Orders"`
 	// Receiving advice documents.
 	Receiving []*org.DocumentRef `json:"receiving,omitempty" jsonschema:"title=Receiving Advice"`
-	// Despatch advice documents.
+	// Despatch advice documents, including delivery notes.
 	Despatch []*org.DocumentRef `json:"despatch,omitempty" jsonschema:"title=Despatch Advice"`
 	// Call for tender or lot the document relates to.
 	Tender []*org.DocumentRef `json:"tender,omitempty" jsonschema:"title=Tender Advice"`
+}
+
+// LineOrdering contains references to lines inside other documents that an
+// invoice line relates to.
+type LineOrdering struct {
+	// Sales orders issued by the supplier or seller.
+	Sales []*org.DocumentRef `json:"sales,omitempty" jsonschema:"title=Sales Orders"`
+	// Despatch advice documents, including delivery notes.
+	Despatch []*org.DocumentRef `json:"despatch,omitempty" jsonschema:"title=Despatch Advice"`
+	// Receiving advice documents.
+	Receiving []*org.DocumentRef `json:"receiving,omitempty" jsonschema:"title=Receiving Advice"`
 }
