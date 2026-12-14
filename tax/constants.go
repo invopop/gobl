@@ -21,6 +21,14 @@ const (
 	KeyExport         cbc.Key = "export"
 	KeyIntraCommunity cbc.Key = "intra-community"
 	KeyOutsideScope   cbc.Key = "outside-scope"
+
+	// Margin schemes, where the tax is due on a margin rather than the
+	// line amount, so the rate is shown but no tax amount is calculated.
+	KeyMargin           cbc.Key = "margin"
+	KeyMarginTravel     cbc.Key = "margin+travel"
+	KeyMarginSecondHand cbc.Key = "margin+second-hand"
+	KeyMarginArt        cbc.Key = "margin+art"
+	KeyMarginAntiques   cbc.Key = "margin+antiques"
 )
 
 // Most commonly used rates. Local regions may add their own rate
@@ -97,6 +105,31 @@ var globalCategories = []*CategoryDef{
 				Key:       KeyOutsideScope,
 				Name:      i18n.NewString("Outside scope"),
 				NoPercent: true,
+			},
+			{
+				Key:      KeyMargin,
+				Name:     i18n.NewString("Margin scheme"),
+				NoAmount: true,
+			},
+			{
+				Key:      KeyMarginTravel,
+				Name:     i18n.NewString("Margin scheme: travel agents"),
+				NoAmount: true,
+			},
+			{
+				Key:      KeyMarginSecondHand,
+				Name:     i18n.NewString("Margin scheme: second-hand goods"),
+				NoAmount: true,
+			},
+			{
+				Key:      KeyMarginArt,
+				Name:     i18n.NewString("Margin scheme: works of art"),
+				NoAmount: true,
+			},
+			{
+				Key:      KeyMarginAntiques,
+				Name:     i18n.NewString("Margin scheme: collector's items and antiques"),
+				NoAmount: true,
 			},
 		},
 	},

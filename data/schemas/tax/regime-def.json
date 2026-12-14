@@ -111,6 +111,11 @@
           "type": "boolean",
           "title": "No Percent",
           "description": "When true, a tax combo using this key should not define a percent value."
+        },
+        "no_amount": {
+          "type": "boolean",
+          "title": "No Amount",
+          "description": "When true, a tax combo using this key keeps its percent, but no tax amount\nis calculated from it. Applies to keys of the global categories."
         }
       },
       "type": "object",

@@ -1,0 +1,116 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "a5c969af2ec2bc84ab7a0fcc6ce12783f0776fe2cca5643a5a2997befd0af863"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/bill/invoice",
+		"$regime": "ES",
+		"uuid": "0193f5e3-9a1d-7c62-b4e8-1f6a3c9d2b07",
+		"type": "standard",
+		"code": "SAMPLE-MARGIN-001",
+		"issue_date": "2022-02-01",
+		"currency": "EUR",
+		"supplier": {
+			"name": "Provide One S.L.",
+			"tax_id": {
+				"country": "ES",
+				"code": "B98602642"
+			},
+			"addresses": [
+				{
+					"num": "42",
+					"street": "Calle Pradillo",
+					"locality": "Madrid",
+					"region": "Madrid",
+					"code": "28002",
+					"country": "ES"
+				}
+			],
+			"emails": [
+				{
+					"addr": "billing@example.com"
+				}
+			]
+		},
+		"customer": {
+			"name": "Sample Consumer",
+			"tax_id": {
+				"country": "ES",
+				"code": "54387763P"
+			}
+		},
+		"lines": [
+			{
+				"i": 1,
+				"quantity": "1",
+				"item": {
+					"name": "Oil painting, second-hand",
+					"price": "1200.00"
+				},
+				"sum": "1200.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "margin+art",
+						"rate": "general",
+						"percent": "21.0%"
+					}
+				],
+				"total": "1200.00"
+			},
+			{
+				"i": 2,
+				"quantity": "1",
+				"item": {
+					"name": "Delivery and installation",
+					"price": "80.00"
+				},
+				"sum": "80.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "general",
+						"percent": "21.0%"
+					}
+				],
+				"total": "80.00"
+			}
+		],
+		"totals": {
+			"sum": "1280.00",
+			"total": "1280.00",
+			"taxes": {
+				"categories": [
+					{
+						"code": "VAT",
+						"rates": [
+							{
+								"key": "margin+art",
+								"base": "1200.00",
+								"percent": "21.0%",
+								"amount": "0.00"
+							},
+							{
+								"key": "standard",
+								"base": "80.00",
+								"percent": "21.0%",
+								"amount": "16.80"
+							}
+						],
+						"amount": "16.80"
+					}
+				],
+				"sum": "16.80"
+			},
+			"tax": "16.80",
+			"total_with_tax": "1296.80",
+			"payable": "1296.80"
+		}
+	}
+}
