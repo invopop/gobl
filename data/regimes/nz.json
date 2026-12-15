@@ -20,6 +20,17 @@
   "country": "NZ",
   "currency": "NZD",
   "tax_scheme": "GST",
+  "identities": [
+    {
+      "code": "NZBN",
+      "name": {
+        "en": "New Zealand Business Number (NZBN)"
+      },
+      "desc": {
+        "en": "The New Zealand Business Number (NZBN) is the 13-digit identifier\nissued by the NZBN Register to every New Zealand business entity.\nIt is a GS1 Global Location Number starting with 94 and ending in a\ncheck digit."
+      }
+    }
+  ],
   "categories": [
     {
       "code": "GST",

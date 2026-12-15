@@ -18,6 +18,17 @@
   "country": "AU",
   "currency": "AUD",
   "tax_scheme": "GST",
+  "identities": [
+    {
+      "code": "ABN",
+      "name": {
+        "en": "Australian Business Number (ABN)"
+      },
+      "desc": {
+        "en": "The Australian Business Number (ABN) is the 11-digit identifier issued\nby the Australian Business Register to every business entity. It is\nalso used as the GST registration number of registered businesses."
+      }
+    }
+  ],
   "categories": [
     {
       "code": "GST",

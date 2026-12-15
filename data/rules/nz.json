@@ -34,6 +34,42 @@
           ]
         }
       ]
+    },
+    {
+      "id": "GOBL-NZ-ORG-IDENTITY",
+      "object": "org.Identity",
+      "subsets": [
+        {
+          "guard": "type in [NZBN]",
+          "subsets": [
+            {
+              "field": "code",
+              "subsets": [
+                {
+                  "guard": "present",
+                  "assert": [
+                    {
+                      "id": "GOBL-NZ-ORG-IDENTITY-01",
+                      "desc": "identity code for type NZBN must be 13 digits starting with 94",
+                      "tests": "matches ^94[0-9]{11}$"
+                    }
+                  ]
+                },
+                {
+                  "guard": "present",
+                  "assert": [
+                    {
+                      "id": "GOBL-NZ-ORG-IDENTITY-02",
+                      "desc": "identity code for type NZBN must be valid",
+                      "tests": "valid"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
