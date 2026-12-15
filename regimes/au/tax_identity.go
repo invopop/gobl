@@ -30,7 +30,7 @@ func taxIdentityRules() *rules.Set {
 				rules.Assert("01", "tax id code must be a valid 11-digit ABN",
 					is.MatchesRegexp(abnRegexp)),
 				rules.AssertIfPresent("02", "tax id code checksum must be valid",
-					is.Func("valid", isValidTaxIdentityCode)),
+					is.Func("valid", isValidABNCode)),
 			),
 		),
 	)
@@ -38,7 +38,7 @@ func taxIdentityRules() *rules.Set {
 
 // isValidTaxIdentityCode reports whether the value is an ABN with valid check
 // digits.
-func isValidTaxIdentityCode(value any) bool {
+func isValidABNCode(value any) bool {
 	code, ok := value.(cbc.Code)
 	if !ok || code == "" {
 		return false

@@ -18,9 +18,11 @@ func init() {
 	tax.RegisterRegimeDef(New())
 	rules.Register("nz", rules.GOBL.Add(CountryCode),
 		taxIdentityRules(),
+		orgIdentityRules(),
 	)
 	norm.Register(
 		norm.When(tax.IdentityIn(CountryCode), norm.For(normalizeTaxIdentity)),
+		norm.For(normalizeOrgIdentity),
 	)
 }
 
@@ -53,6 +55,7 @@ func New() *tax.RegimeDef {
 				URL: "https://www.ird.govt.nz/gst",
 			},
 		},
+		Identities: identityDefinitions,
 		TimeZone:   "Pacific/Auckland",
 		Categories: taxCategories(),
 	}
