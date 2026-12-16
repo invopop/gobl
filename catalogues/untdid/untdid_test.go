@@ -32,3 +32,12 @@ func TestDeliveryTerms(t *testing.T) {
 	assert.Equal(t, []cbc.Code{"1", "2"}, cbc.DefinitionCodes(ext.Values))
 	assert.Equal(t, []string{"bill/delivery-details"}, ext.Usage.Schemas)
 }
+
+func TestTaxType(t *testing.T) {
+	ext := tax.ExtensionForKey(untdid.ExtKeyTaxType)
+	require.NotNil(t, ext)
+	assert.Len(t, ext.Values, 56)
+	assert.Equal(t, "Local sales tax", ext.CodeDef("LOC").Name.String())
+	assert.Equal(t, "Outstanding duty interest", ext.CodeDef("AAP").Name.String())
+	assert.Equal(t, []string{"bill/charge", "bill/line-charge"}, ext.Usage.Schemas)
+}

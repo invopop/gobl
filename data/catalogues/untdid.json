@@ -8287,6 +8287,367 @@
       ]
     },
     {
+      "key": "untdid-tax-type",
+      "name": {
+        "en": "UNTDID 5153: Tax Type"
+      },
+      "desc": {
+        "en": "UNTDID 5153 code used to identify the type of duty, tax or fee. EN 16931-1:2026\nuses it to classify a non-VAT tax applied as a document or line charge (BT-177\nand BT-193). There are multiple versions and subsets of this table, so regimes and\naddons may need to filter options for a specific subset of values."
+      },
+      "usage": {
+        "schemas": [
+          "bill/charge",
+          "bill/line-charge"
+        ]
+      },
+      "sources": [
+        {
+          "title": {
+            "en": "UNTDID D.24A: 5153 Duty or tax or fee type name code"
+          },
+          "url": "https://service.unece.org/trade/untdid/d24a/tred/tred5153.htm"
+        }
+      ],
+      "values": [
+        {
+          "code": "AAA",
+          "name": {
+            "en": "Petroleum tax"
+          }
+        },
+        {
+          "code": "AAB",
+          "name": {
+            "en": "Provisional countervailing duty cash"
+          }
+        },
+        {
+          "code": "AAC",
+          "name": {
+            "en": "Provisional countervailing duty bond"
+          }
+        },
+        {
+          "code": "AAD",
+          "name": {
+            "en": "Tobacco tax"
+          }
+        },
+        {
+          "code": "AAE",
+          "name": {
+            "en": "Energy fee"
+          }
+        },
+        {
+          "code": "AAF",
+          "name": {
+            "en": "Coffee tax"
+          }
+        },
+        {
+          "code": "AAG",
+          "name": {
+            "en": "Harmonised sales tax, Canadian"
+          }
+        },
+        {
+          "code": "AAH",
+          "name": {
+            "en": "Quebec sales tax"
+          }
+        },
+        {
+          "code": "AAI",
+          "name": {
+            "en": "Canadian provincial sales tax"
+          }
+        },
+        {
+          "code": "AAJ",
+          "name": {
+            "en": "Tax on replacement part"
+          }
+        },
+        {
+          "code": "AAK",
+          "name": {
+            "en": "Mineral oil tax"
+          }
+        },
+        {
+          "code": "AAL",
+          "name": {
+            "en": "Special tax"
+          }
+        },
+        {
+          "code": "AAM",
+          "name": {
+            "en": "Insurance tax"
+          }
+        },
+        {
+          "code": "AAO",
+          "name": {
+            "en": "Provincial Cannabis Tax"
+          }
+        },
+        {
+          "code": "AAP",
+          "name": {
+            "en": "Outstanding duty interest"
+          }
+        },
+        {
+          "code": "ADD",
+          "name": {
+            "en": "Anti-dumping duty"
+          }
+        },
+        {
+          "code": "BOL",
+          "name": {
+            "en": "Stamp duty (Imposta di Bollo)"
+          }
+        },
+        {
+          "code": "CAP",
+          "name": {
+            "en": "Agricultural levy"
+          }
+        },
+        {
+          "code": "CAR",
+          "name": {
+            "en": "Car tax"
+          }
+        },
+        {
+          "code": "COC",
+          "name": {
+            "en": "Paper consortium tax (Italy)"
+          }
+        },
+        {
+          "code": "CST",
+          "name": {
+            "en": "Commodity specific tax"
+          }
+        },
+        {
+          "code": "CUD",
+          "name": {
+            "en": "Customs duty"
+          }
+        },
+        {
+          "code": "CVD",
+          "name": {
+            "en": "Countervailing duty"
+          }
+        },
+        {
+          "code": "ENV",
+          "name": {
+            "en": "Environmental tax"
+          }
+        },
+        {
+          "code": "EXC",
+          "name": {
+            "en": "Excise duty"
+          }
+        },
+        {
+          "code": "EXP",
+          "name": {
+            "en": "Agricultural export rebate"
+          }
+        },
+        {
+          "code": "FET",
+          "name": {
+            "en": "Federal excise tax"
+          }
+        },
+        {
+          "code": "FRE",
+          "name": {
+            "en": "Free"
+          }
+        },
+        {
+          "code": "GCN",
+          "name": {
+            "en": "General construction tax"
+          }
+        },
+        {
+          "code": "GST",
+          "name": {
+            "en": "Goods and services tax"
+          }
+        },
+        {
+          "code": "ILL",
+          "name": {
+            "en": "Illuminants tax"
+          }
+        },
+        {
+          "code": "IMP",
+          "name": {
+            "en": "Import tax"
+          }
+        },
+        {
+          "code": "IND",
+          "name": {
+            "en": "Individual tax"
+          }
+        },
+        {
+          "code": "LAC",
+          "name": {
+            "en": "Business license fee"
+          }
+        },
+        {
+          "code": "LCN",
+          "name": {
+            "en": "Local construction tax"
+          }
+        },
+        {
+          "code": "LDP",
+          "name": {
+            "en": "Light dues payable"
+          }
+        },
+        {
+          "code": "LOC",
+          "name": {
+            "en": "Local sales tax"
+          }
+        },
+        {
+          "code": "LST",
+          "name": {
+            "en": "Lust tax"
+          }
+        },
+        {
+          "code": "MCA",
+          "name": {
+            "en": "Monetary compensatory amount"
+          }
+        },
+        {
+          "code": "MCD",
+          "name": {
+            "en": "Miscellaneous cash deposit"
+          }
+        },
+        {
+          "code": "OTH",
+          "name": {
+            "en": "Other taxes"
+          }
+        },
+        {
+          "code": "PDB",
+          "name": {
+            "en": "Provisional duty bond"
+          }
+        },
+        {
+          "code": "PDC",
+          "name": {
+            "en": "Provisional duty cash"
+          }
+        },
+        {
+          "code": "PRF",
+          "name": {
+            "en": "Preference duty"
+          }
+        },
+        {
+          "code": "SCN",
+          "name": {
+            "en": "Special construction tax"
+          }
+        },
+        {
+          "code": "SSS",
+          "name": {
+            "en": "Shifted social securities"
+          }
+        },
+        {
+          "code": "STT",
+          "name": {
+            "en": "State/provincial sales tax"
+          }
+        },
+        {
+          "code": "SUP",
+          "name": {
+            "en": "Suspended duty"
+          }
+        },
+        {
+          "code": "SUR",
+          "name": {
+            "en": "Surtax"
+          }
+        },
+        {
+          "code": "SWT",
+          "name": {
+            "en": "Shifted wage tax"
+          }
+        },
+        {
+          "code": "TAC",
+          "name": {
+            "en": "Alcohol mark tax"
+          }
+        },
+        {
+          "code": "TOT",
+          "name": {
+            "en": "Total"
+          }
+        },
+        {
+          "code": "TOX",
+          "name": {
+            "en": "Turnover tax"
+          }
+        },
+        {
+          "code": "TTA",
+          "name": {
+            "en": "Tonnage taxes"
+          }
+        },
+        {
+          "code": "VAD",
+          "name": {
+            "en": "Valuation deposit"
+          }
+        },
+        {
+          "code": "VAT",
+          "name": {
+            "en": "Value added tax"
+          }
+        }
+      ]
+    },
+    {
       "key": "untdid-allowance",
       "name": {
         "en": "UNTDID 5189: Allowance"

@@ -32,6 +32,9 @@ const (
 	// used in discounts.
 	ExtKeyAllowance cbc.Key = "untdid-allowance"
 
+	// ExtKeyTaxType is used to identify the UNTDID 5153 duty/tax/fee type code.
+	ExtKeyTaxType cbc.Key = "untdid-tax-type"
+
 	// ExtKeyTaxCategory is used to identify the UNTDID 5305 duty/tax/fee category code.
 	ExtKeyTaxCategory cbc.Key = "untdid-tax-category"
 
