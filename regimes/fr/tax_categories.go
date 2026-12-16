@@ -93,6 +93,27 @@ var taxCategories = []*tax.CategoryDef{
 				},
 				Values: []*tax.RateValueDef{
 					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionGuadeloupe,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(21, 3),
+					},
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionMartinique,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(21, 3),
+					},
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionReunion,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(21, 3),
+					},
+					{
 						Since:   cal.NewDate(2014, 1, 1),
 						Percent: num.MakePercentage(10, 2),
 					},

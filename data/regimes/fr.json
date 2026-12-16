@@ -201,6 +201,27 @@
           },
           "values": [
             {
+              "ext": {
+                "fr-region": "GP"
+              },
+              "since": "2000-04-01",
+              "percent": "2.1%"
+            },
+            {
+              "ext": {
+                "fr-region": "MQ"
+              },
+              "since": "2000-04-01",
+              "percent": "2.1%"
+            },
+            {
+              "ext": {
+                "fr-region": "RE"
+              },
+              "since": "2000-04-01",
+              "percent": "2.1%"
+            },
+            {
               "since": "2014-01-01",
               "percent": "10%"
             }

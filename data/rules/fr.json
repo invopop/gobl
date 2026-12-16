@@ -69,7 +69,7 @@
       "object": "tax.Combo",
       "subsets": [
         {
-          "guard": "context: regime in [FR]",
+          "guard": "string(Country) == \"FR\", or string(Country) == \"\", and context: regime in [FR]",
           "subsets": [
             {
               "field": "ext",
