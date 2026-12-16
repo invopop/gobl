@@ -1,0 +1,51 @@
+$schema: "https://gobl.org/draft-0/bill/invoice"
+uuid: "0196a3f2-7c1e-7b3a-9d0e-5f1c2a4b6d8e"
+currency: "EUR"
+issue_date: "2026-11-02"
+series: "SAMPLE"
+code: "001"
+
+supplier:
+  tax_id:
+    country: "FR"
+    code: "44732829320"
+  name: "Provide One Réunion SARL"
+  addresses:
+    - num: "12"
+      street: "Rue de Paris"
+      locality: "Saint-Denis"
+      code: "97400"
+      country: "FR"
+
+customer:
+  tax_id:
+    country: "FR"
+    code: "39356000000"
+  name: "Sample Consumer"
+  addresses:
+    - num: "3"
+      street: "Rue Pasteur"
+      locality: "Saint-Pierre"
+      code: "97410"
+      country: "FR"
+
+lines:
+  - quantity: 20
+    item:
+      name: "Development services"
+      price: "90.00"
+      unit: "h"
+    taxes:
+      - cat: VAT
+        rate: general
+        ext:
+          fr-region: "RE"
+  - quantity: 10
+    item:
+      name: "Printed books"
+      price: "15.00"
+    taxes:
+      - cat: VAT
+        rate: reduced
+        ext:
+          fr-region: "RE"

@@ -1,0 +1,133 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "7b33a9a129abaf18890326521ba543984ad8b8df2d0d207629fc52d117496bf2"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/bill/invoice",
+		"$regime": "FR",
+		"uuid": "0196a3f2-7c1e-7b3a-9d0e-5f1c2a4b6d8e",
+		"type": "standard",
+		"series": "SAMPLE",
+		"code": "001",
+		"issue_date": "2026-11-02",
+		"currency": "EUR",
+		"supplier": {
+			"name": "Provide One Réunion SARL",
+			"tax_id": {
+				"country": "FR",
+				"code": "44732829320"
+			},
+			"addresses": [
+				{
+					"num": "12",
+					"street": "Rue de Paris",
+					"locality": "Saint-Denis",
+					"code": "97400",
+					"country": "FR"
+				}
+			]
+		},
+		"customer": {
+			"name": "Sample Consumer",
+			"tax_id": {
+				"country": "FR",
+				"code": "39356000000"
+			},
+			"addresses": [
+				{
+					"num": "3",
+					"street": "Rue Pasteur",
+					"locality": "Saint-Pierre",
+					"code": "97410",
+					"country": "FR"
+				}
+			]
+		},
+		"lines": [
+			{
+				"i": 1,
+				"quantity": "20",
+				"item": {
+					"name": "Development services",
+					"price": "90.00",
+					"unit": "h"
+				},
+				"sum": "1800.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "general",
+						"percent": "8.5%",
+						"ext": {
+							"fr-region": "RE"
+						}
+					}
+				],
+				"total": "1800.00"
+			},
+			{
+				"i": 2,
+				"quantity": "10",
+				"item": {
+					"name": "Printed books",
+					"price": "15.00"
+				},
+				"sum": "150.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "reduced",
+						"percent": "2.1%",
+						"ext": {
+							"fr-region": "RE"
+						}
+					}
+				],
+				"total": "150.00"
+			}
+		],
+		"totals": {
+			"sum": "1950.00",
+			"total": "1950.00",
+			"taxes": {
+				"categories": [
+					{
+						"code": "VAT",
+						"rates": [
+							{
+								"key": "standard",
+								"ext": {
+									"fr-region": "RE"
+								},
+								"base": "1800.00",
+								"percent": "8.5%",
+								"amount": "153.00"
+							},
+							{
+								"key": "standard",
+								"ext": {
+									"fr-region": "RE"
+								},
+								"base": "150.00",
+								"percent": "2.1%",
+								"amount": "3.15"
+							}
+						],
+						"amount": "156.15"
+					}
+				],
+				"sum": "156.15"
+			},
+			"tax": "156.15",
+			"total_with_tax": "2106.15",
+			"payable": "2106.15"
+		}
+	}
+}

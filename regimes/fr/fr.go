@@ -30,6 +30,7 @@ func init() {
 	rules.Register("fr", rules.GOBL.Add(CountryCode),
 		billInvoiceRules(),
 		orgIdentityRules(),
+		taxComboRules(),
 		taxIdentityRules(),
 	)
 	norm.Register(
@@ -84,5 +85,6 @@ func New() *tax.RegimeDef {
 			},
 		},
 		Categories: taxCategories,
+		Extensions: extensionKeys,
 	}
 }

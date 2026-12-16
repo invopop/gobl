@@ -30,6 +30,13 @@ var taxCategories = []*tax.CategoryDef{
 				},
 				URL: "https://www.economie.gouv.fr/cedef/taux-tva-france-et-union-europeenne",
 			},
+			{
+				Title: i18n.String{
+					i18n.EN: "What are the VAT rates applicable in the overseas departments?",
+					i18n.FR: "Quels sont les différents taux de TVA applicables dans les DOM ?",
+				},
+				URL: "https://www.impots.gouv.fr/professionnel/questions/quels-sont-les-differents-taux-de-tva-applicables-dans-les-dom",
+			},
 		},
 		Retained: false,
 		Keys:     tax.GlobalVATKeys(),
@@ -46,6 +53,27 @@ var taxCategories = []*tax.CategoryDef{
 					i18n.FR: "Pour la majorité des ventes de biens et des prestations de services : il s'applique à tous les produits ou services pour lesquels aucun autre taux n'est expressément prévu.",
 				},
 				Values: []*tax.RateValueDef{
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionGuadeloupe,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(85, 3),
+					},
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionMartinique,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(85, 3),
+					},
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionReunion,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(85, 3),
+					},
 					{
 						Since:   cal.NewDate(2011, 1, 4),
 						Percent: num.MakePercentage(20, 2),
@@ -82,6 +110,27 @@ var taxCategories = []*tax.CategoryDef{
 					i18n.FR: "Concerne l'essentiel des produits alimentaires, les produits de protection hygiénique féminine, équipements et services pour handicapés, livres sur tout support, abonnements gaz et électricité, fourniture de chaleur issue d’énergies renouvelables, fourniture de repas dans les cantines scolaires, billeterie de spectacle vivant et de cinéma, certaines importations et livraisons d'œuvres d'art, travaux d’amélioration de la qualité énergétique des logements, logements sociaux ou d'urgence, accession à la propriété.",
 				},
 				Values: []*tax.RateValueDef{
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionGuadeloupe,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(21, 3),
+					},
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionMartinique,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(21, 3),
+					},
+					{
+						Ext: tax.ExtensionsOf(cbc.CodeMap{
+							ExtKeyRegion: RegionReunion,
+						}),
+						Since:   cal.NewDate(2000, 4, 1),
+						Percent: num.MakePercentage(21, 3),
+					},
 					{
 						Since:   cal.NewDate(2014, 1, 1),
 						Percent: num.MakePercentage(55, 3),

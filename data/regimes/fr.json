@@ -11,6 +11,50 @@
   "country": "FR",
   "currency": "EUR",
   "tax_scheme": "VAT",
+  "extensions": [
+    {
+      "key": "fr-region",
+      "name": {
+        "en": "DGFiP: Region",
+        "fr": "DGFiP : Région"
+      },
+      "desc": {
+        "en": "Overseas department whose VAT rates apply to the tax line. Mainland rates apply when it is not set.",
+        "fr": "Département d'outre-mer dont les taux de TVA s'appliquent à la ligne. Sans cette extension, les taux de métropole s'appliquent."
+      },
+      "usage": {
+        "codes": [
+          "FR"
+        ],
+        "schemas": [
+          "tax/combo"
+        ]
+      },
+      "values": [
+        {
+          "code": "GP",
+          "name": {
+            "en": "Guadeloupe",
+            "fr": "Guadeloupe"
+          }
+        },
+        {
+          "code": "MQ",
+          "name": {
+            "en": "Martinique",
+            "fr": "Martinique"
+          }
+        },
+        {
+          "code": "RE",
+          "name": {
+            "en": "Réunion",
+            "fr": "La Réunion"
+          }
+        }
+      ]
+    }
+  ],
   "scenarios": [
     {
       "schema": "bill/invoice",
@@ -116,6 +160,27 @@
           },
           "values": [
             {
+              "ext": {
+                "fr-region": "GP"
+              },
+              "since": "2000-04-01",
+              "percent": "8.5%"
+            },
+            {
+              "ext": {
+                "fr-region": "MQ"
+              },
+              "since": "2000-04-01",
+              "percent": "8.5%"
+            },
+            {
+              "ext": {
+                "fr-region": "RE"
+              },
+              "since": "2000-04-01",
+              "percent": "8.5%"
+            },
+            {
               "since": "2011-01-04",
               "percent": "20%"
             }
@@ -156,6 +221,27 @@
           },
           "values": [
             {
+              "ext": {
+                "fr-region": "GP"
+              },
+              "since": "2000-04-01",
+              "percent": "2.1%"
+            },
+            {
+              "ext": {
+                "fr-region": "MQ"
+              },
+              "since": "2000-04-01",
+              "percent": "2.1%"
+            },
+            {
+              "ext": {
+                "fr-region": "RE"
+              },
+              "since": "2000-04-01",
+              "percent": "2.1%"
+            },
+            {
               "since": "2014-01-01",
               "percent": "5.5%"
             }
@@ -189,6 +275,13 @@
             "fr": "Quels sont les taux de TVA en vigueur en France et dans l'Union européenne?"
           },
           "url": "https://www.economie.gouv.fr/cedef/taux-tva-france-et-union-europeenne"
+        },
+        {
+          "title": {
+            "en": "What are the VAT rates applicable in the overseas departments?",
+            "fr": "Quels sont les différents taux de TVA applicables dans les DOM ?"
+          },
+          "url": "https://www.impots.gouv.fr/professionnel/questions/quels-sont-les-differents-taux-de-tva-applicables-dans-les-dom"
         }
       ]
     }

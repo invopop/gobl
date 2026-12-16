@@ -65,6 +65,27 @@
       ]
     },
     {
+      "id": "GOBL-FR-TAX-COMBO",
+      "object": "tax.Combo",
+      "subsets": [
+        {
+          "guard": "context: regime in [FR]",
+          "subsets": [
+            {
+              "field": "ext",
+              "assert": [
+                {
+                  "id": "GOBL-FR-TAX-COMBO-01",
+                  "desc": "fr-region extension must be GP, MQ or RE",
+                  "tests": "ext 'fr-region' in [GP, MQ, RE]"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GOBL-FR-TAX-IDENTITY",
       "object": "tax.Identity",
       "subsets": [
