@@ -49,6 +49,26 @@
               "description": "Buyer has initiated payment, or the supplier has acknowledged receipt of payment."
             },
             {
+              "const": "endorsed",
+              "title": "Endorsed",
+              "description": "An agent acting for the buyer or the seller has reviewed and endorsed the document. This is not the final approval of the buyer."
+            },
+            {
+              "const": "completed",
+              "title": "Completed",
+              "description": "Seller has provided the additional information requested, so that processing of the document can continue."
+            },
+            {
+              "const": "factored",
+              "title": "Factored",
+              "description": "Seller has assigned the receivable of the document to a factor, who is to be paid in their place."
+            },
+            {
+              "const": "cancelled",
+              "title": "Cancelled",
+              "description": "Document has been cancelled, usually after being replaced by a corrective document. May be reported by either the seller or the buyer."
+            },
+            {
               "const": "error",
               "title": "Error",
               "description": "There is a technical issue with the document that has caused it to be rejected."

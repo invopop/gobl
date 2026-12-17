@@ -839,7 +839,7 @@
             {
               "id": "GOBL-BILL-STATUSLINE-02",
               "desc": "status line key is not valid",
-              "tests": "one of [issued, acknowledged, processing, querying, rejected, accepted, paid, error, other]"
+              "tests": "one of [issued, acknowledged, processing, querying, rejected, accepted, paid, endorsed, completed, factored, cancelled, error, other]"
             }
           ]
         }

@@ -33,6 +33,10 @@ const (
 	StatusLineRejected     cbc.Key = "rejected"
 	StatusLineAccepted     cbc.Key = "accepted"
 	StatusLinePaid         cbc.Key = "paid" // only if a bill.Payment cannot be used
+	StatusLineEndorsed     cbc.Key = "endorsed"
+	StatusLineCompleted    cbc.Key = "completed"
+	StatusLineFactored     cbc.Key = "factored"
+	StatusLineCancelled    cbc.Key = "cancelled"
 	StatusLineError        cbc.Key = "error"
 	StatusLineOther        cbc.Key = "other"
 )
@@ -161,6 +165,42 @@ var StatusLineKeys = []*cbc.Definition{
 		},
 		Desc: i18n.String{
 			i18n.EN: "Buyer has initiated payment, or the supplier has acknowledged receipt of payment.",
+		},
+	},
+	{
+		Key: StatusLineEndorsed,
+		Name: i18n.String{
+			i18n.EN: "Endorsed",
+		},
+		Desc: i18n.String{
+			i18n.EN: "An agent acting for the buyer or the seller has reviewed and endorsed the document. This is not the final approval of the buyer.",
+		},
+	},
+	{
+		Key: StatusLineCompleted,
+		Name: i18n.String{
+			i18n.EN: "Completed",
+		},
+		Desc: i18n.String{
+			i18n.EN: "Seller has provided the additional information requested, so that processing of the document can continue.",
+		},
+	},
+	{
+		Key: StatusLineFactored,
+		Name: i18n.String{
+			i18n.EN: "Factored",
+		},
+		Desc: i18n.String{
+			i18n.EN: "Seller has assigned the receivable of the document to a factor, who is to be paid in their place.",
+		},
+	},
+	{
+		Key: StatusLineCancelled,
+		Name: i18n.String{
+			i18n.EN: "Cancelled",
+		},
+		Desc: i18n.String{
+			i18n.EN: "Document has been cancelled, usually after being replaced by a corrective document. May be reported by either the seller or the buyer.",
 		},
 	},
 	{

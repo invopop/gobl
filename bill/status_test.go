@@ -356,7 +356,12 @@ func TestStatusLineValidate(t *testing.T) {
 			bill.StatusLineRejected,
 			bill.StatusLineAccepted,
 			bill.StatusLinePaid,
+			bill.StatusLineEndorsed,
+			bill.StatusLineCompleted,
+			bill.StatusLineFactored,
+			bill.StatusLineCancelled,
 			bill.StatusLineError,
+			bill.StatusLineOther,
 		}
 		for _, ev := range events {
 			st := testStatusMinimal(t)
@@ -627,7 +632,7 @@ func TestStatusDefinitions(t *testing.T) {
 	})
 
 	t.Run("status line keys count", func(t *testing.T) {
-		assert.Len(t, bill.StatusLineKeys, 9)
+		assert.Len(t, bill.StatusLineKeys, 13)
 	})
 
 	t.Run("reason keys count", func(t *testing.T) {
