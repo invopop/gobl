@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/acc/ref",
+  "$ref": "#/$defs/acc.Ref",
+  "$defs": {
+    "acc.Ref": {
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "UUID",
+          "description": "UUID of the linked document."
+        },
+        "code": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Code",
+          "description": "Code of the linked document."
+        }
+      },
+      "type": "object",
+      "description": "Ref links to another accounting document, such as the ledger a coding is for, or the chart of accounts or tax table a ledger uses."
+    }
+  }
+}

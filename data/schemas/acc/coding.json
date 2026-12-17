@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/acc/coding",
+  "$ref": "#/$defs/acc.Coding",
+  "$defs": {
+    "acc.Coding": {
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "UUID",
+          "description": "Universally Unique Identifier."
+        },
+        "ledger": {
+          "$ref": "https://gobl.org/draft-0/acc/ref",
+          "title": "Ledger",
+          "description": "Ledger the coding is for. Its charts provide the accounts and tax codes."
+        },
+        "invoice": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Invoice",
+          "description": "Invoice that is coded. Like the payment, order or delivery, it's linked\nby its UUID; the series, code and issue date are for people to read."
+        },
+        "payment": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Payment",
+          "description": "Payment that is coded."
+        },
+        "order": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Order",
+          "description": "Order that is coded."
+        },
+        "delivery": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Delivery",
+          "description": "Delivery that is coded."
+        },
+        "lines": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/line"
+          },
+          "type": "array",
+          "title": "Lines",
+          "description": "Coding of the document's lines."
+        },
+        "charges": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/line"
+          },
+          "type": "array",
+          "title": "Charges",
+          "description": "Coding of the document's charges. Payments have none."
+        },
+        "discounts": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/line"
+          },
+          "type": "array",
+          "title": "Discounts",
+          "description": "Coding of the document's discounts. Payments have none."
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the coding."
+        }
+      },
+      "type": "object",
+      "required": [
+        "ledger"
+      ],
+      "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers and tax codes of each of the document's lines, charges and discounts.",
+      "examples": [
+        {
+          "charges": [
+            {
+              "account": "624",
+              "i": 1,
+              "taxes": [
+                "P-VAT21"
+              ]
+            }
+          ],
+          "invoice": {
+            "code": "1012",
+            "issue_date": "2026-11-20",
+            "series": "F1",
+            "uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
+          },
+          "ledger": {
+            "code": "PROVIDE-ONE-2026"
+          },
+          "lines": [
+            {
+              "account": "629",
+              "i": 1,
+              "taxes": [
+                "P-VAT21"
+              ]
+            },
+            {
+              "account": "629",
+              "cost_center": "MKT",
+              "i": 2,
+              "taxes": [
+                "P-VAT21-ND"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

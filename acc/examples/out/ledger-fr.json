@@ -1,0 +1,35 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "acc740856de2a564e11b007465cb55384d307f81e4a1d0742bf747b04b166b52"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/ledger",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c05",
+		"code": "ATELIER-2025-26",
+		"name": "Atelier Lumière, exercice 2025-26",
+		"party": {
+			"name": "Atelier Lumière SARL",
+			"tax_id": {
+				"country": "FR",
+				"code": "44732829320"
+			}
+		},
+		"currency": "EUR",
+		"chart": {
+			"code": "PCG"
+		},
+		"taxes": {
+			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c06"
+		},
+		"period": {
+			"label": "2025-26",
+			"start": "2025-07-01",
+			"end": "2026-06-30"
+		}
+	}
+}

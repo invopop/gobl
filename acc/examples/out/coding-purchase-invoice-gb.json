@@ -1,0 +1,42 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "223b9efcf4ed4951a2fec6b9ac4952d8ae8bbca42e09f0612a6f0f6cccdca015"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/coding",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c13",
+		"ledger": {
+			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15"
+		},
+		"invoice": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e12",
+			"issue_date": "2026-06-02",
+			"code": "US-40417"
+		},
+		"lines": [
+			{
+				"i": 1,
+				"account": "7700",
+				"cost_center": "STUDIO",
+				"taxes": [
+					"P-RC"
+				]
+			},
+			{
+				"i": 2,
+				"account": "7600",
+				"taxes": [
+					"P-RC"
+				]
+			}
+		],
+		"meta": {
+			"note": "Annual design software licence and support from a US supplier."
+		}
+	}
+}

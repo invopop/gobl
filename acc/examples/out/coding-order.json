@@ -1,0 +1,40 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "a7464be637e99b5eefd36906748c60bbacdedd73cdb3b885afc2f895f65a3475"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/coding",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c04",
+		"ledger": {
+			"code": "PROVIDE-ONE-2026"
+		},
+		"order": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e03",
+			"issue_date": "2026-04-01",
+			"code": "PO-2026-031"
+		},
+		"lines": [
+			{
+				"i": 1,
+				"account": "602",
+				"cost_center": "MKT",
+				"taxes": [
+					"P-VAT21"
+				]
+			},
+			{
+				"i": 2,
+				"account": "629",
+				"cost_center": "OPS",
+				"taxes": [
+					"P-VAT21-ND"
+				]
+			}
+		]
+	}
+}

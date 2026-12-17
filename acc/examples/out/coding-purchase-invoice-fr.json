@@ -1,0 +1,49 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "7db5ded608d8c627539bbae1efd5dc1184d0a0870ee245ca3df2807ad6973af5"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/coding",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c03",
+		"ledger": {
+			"code": "ATELIER-2025-26"
+		},
+		"invoice": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e02",
+			"issue_date": "2026-03-03",
+			"series": "INV",
+			"code": "DE-88120"
+		},
+		"lines": [
+			{
+				"i": 1,
+				"account": "2183",
+				"taxes": [
+					"P-UE"
+				]
+			},
+			{
+				"i": 2,
+				"account": "6064",
+				"cost_center": "BUREAU",
+				"taxes": [
+					"P-UE"
+				]
+			}
+		],
+		"charges": [
+			{
+				"i": 1,
+				"account": "6068",
+				"taxes": [
+					"P-UE"
+				]
+			}
+		]
+	}
+}

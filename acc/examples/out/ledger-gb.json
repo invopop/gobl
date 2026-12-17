@@ -1,0 +1,35 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "5d912fe0494b27ebd6cfdc0e7559dd4ed780c3402f8d354aa701e0f05ff35d3c"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/ledger",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15",
+		"code": "MAPLE-FINCH-2026-27",
+		"name": "Maple \u0026 Finch Ltd, year ending 31 March 2027",
+		"party": {
+			"name": "Maple \u0026 Finch Ltd",
+			"tax_id": {
+				"country": "GB",
+				"code": "844281425"
+			}
+		},
+		"currency": "GBP",
+		"chart": {
+			"code": "UK-NOMINAL"
+		},
+		"taxes": {
+			"code": "UK-VAT"
+		},
+		"period": {
+			"label": "2026-27",
+			"start": "2026-04-01",
+			"end": "2027-03-31"
+		}
+	}
+}
