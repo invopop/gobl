@@ -7,6 +7,7 @@ import (
 	"github.com/invopop/gobl/acc"
 	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/org"
 	_ "github.com/invopop/gobl/regimes"
 	"github.com/invopop/gobl/rules"
@@ -111,84 +112,152 @@ func ledger() *acc.Ref {
 
 const docUUID = "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
 
+// amt is an amount for a coding line.
+func amt(s string) num.Amount {
+	return *amount(s)
+}
+
 func TestCoding(t *testing.T) {
 	t.Run("invoice", func(t *testing.T) {
 		c := &acc.Coding{
-			Ledger:  ledger(),
-			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Series: "F1", Code: "1012"},
+			Ledger:   ledger(),
+			Invoice:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Series: "F1", Code: "1012"},
+			Currency: "EUR",
 			Lines: []*acc.Line{
-				{Index: 1, Account: "629", Taxes: []cbc.Code{"P-VAT21"}},
-				{Index: 2, CostCenter: "MKT"},
+				{Ref: 1, Amount: amt("800"), Account: "629", Taxes: []cbc.Code{"P-VAT21"}},
+				{Ref: 2, Amount: amt("300"), CostCenter: "MKT"},
+				{Ref: 2, Amount: amt("200"), CostCenter: "OPS", Project: "LAUNCH"},
 			},
-			Charges:   []*acc.Line{{Index: 1, Account: "624"}},
-			Discounts: []*acc.Line{{Index: 1, Account: "706"}},
+			Charges:   []*acc.Line{{Ref: 1, Amount: amt("25"), Account: "624"}},
+			Discounts: []*acc.Line{{Ref: 1, Amount: amt("10.5"), Account: "706"}},
 		}
 		require.NoError(t, c.Calculate())
 		assert.NoError(t, rules.Validate(c))
-		assert.Equal(t, "MKT", c.LineFor(2).CostCenter.String())
-		assert.Nil(t, c.LineFor(3))
-		assert.Equal(t, "624", c.ChargeFor(1).Account.String())
-		assert.Equal(t, "706", c.DiscountFor(1).Account.String())
-		assert.Nil(t, c.DiscountFor(2))
+		assert.Equal(t, []int{1, 2, 3}, []int{c.Lines[0].Index, c.Lines[1].Index, c.Lines[2].Index})
+		assert.Equal(t, 1, c.Charges[0].Index)
+		assert.Equal(t, "1300.00", c.Totals.Sum.String())
+		assert.Equal(t, "25.00", c.Totals.Charge.String())
+		assert.Equal(t, "10.50", c.Totals.Discount.String())
+		assert.Equal(t, "1314.50", c.Totals.Total.String())
+		require.Len(t, c.LinesFor(2), 2)
+		assert.Equal(t, "LAUNCH", c.LinesFor(2)[1].Project.String())
+		assert.Empty(t, c.LinesFor(3))
+		assert.Equal(t, "624", c.ChargesFor(1)[0].Account.String())
+		assert.Equal(t, "706", c.DiscountsFor(1)[0].Account.String())
+		assert.Empty(t, c.DiscountsFor(2))
+		assert.False(t, c.Whole())
+	})
+	t.Run("precise amounts", func(t *testing.T) {
+		c := &acc.Coding{
+			Ledger:   ledger(),
+			Invoice:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Currency: "EUR",
+			Lines: []*acc.Line{
+				{Ref: 1, Amount: amt("8.2645"), Account: "629"},
+				{Ref: 2, Amount: amt("1"), Account: "629"},
+			},
+		}
+		require.NoError(t, c.Calculate())
+		assert.Equal(t, "8.2645", c.Lines[0].Amount.String(), "amounts keep their decimal places")
+		assert.Equal(t, "9.26", c.Totals.Total.String(), "totals are rounded to the currency")
+		assert.Nil(t, c.Totals.Charge)
+		assert.Nil(t, c.Totals.Discount)
+	})
+	t.Run("whole document", func(t *testing.T) {
+		c := &acc.Coding{
+			Ledger:   ledger(),
+			Invoice:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Currency: "EUR",
+			Lines: []*acc.Line{
+				{Amount: amt("1000"), Account: "629", Taxes: []cbc.Code{"P-VAT21"}},
+				{Amount: amt("325"), Account: "624", Taxes: []cbc.Code{"P-VAT21"}},
+			},
+		}
+		require.NoError(t, c.Calculate())
+		assert.NoError(t, rules.Validate(c))
+		assert.True(t, c.Whole())
+		assert.Equal(t, "1325.00", c.Totals.Total.String())
+
+		c.Charges = []*acc.Line{{Ref: 1, Amount: amt("25"), Account: "624"}}
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-CODING-05")
+		c.Charges = nil
+		c.Lines = append(c.Lines, &acc.Line{Ref: 1, Amount: amt("1"), Account: "629"})
+		assert.ErrorContains(t, rules.Validate(c), "GOBL-ACC-CODING-04")
 	})
 	t.Run("payment", func(t *testing.T) {
 		c := &acc.Coding{
-			Ledger:  ledger(),
-			Payment: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "P-0007"},
-			Lines:   []*acc.Line{{Index: 1, Account: "572"}},
+			Ledger:   ledger(),
+			Payment:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "P-0007"},
+			Currency: "EUR",
+			Lines:    []*acc.Line{{Index: 1, Ref: 1, Amount: amt("100"), Account: "572"}},
 		}
 		assert.NoError(t, rules.Validate(c))
-		c.Charges = []*acc.Line{{Index: 1, Account: "626"}}
-		c.Discounts = []*acc.Line{{Index: 1, Account: "626"}}
+		c.Charges = []*acc.Line{{Index: 1, Ref: 1, Account: "626"}}
+		c.Discounts = []*acc.Line{{Index: 1, Ref: 1, Account: "626"}}
 		err := rules.Validate(c)
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-07")
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-08")
 	})
-	t.Run("requires ledger, document and lines", func(t *testing.T) {
+	t.Run("requires ledger, document, currency and lines", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{})
-		for _, code := range []string{"01", "02", "03"} {
+		for _, code := range []string{"01", "02", "03", "10"} {
 			assert.ErrorContains(t, err, "GOBL-ACC-CODING-"+code)
 		}
 	})
 	t.Run("ledger reference", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{
-			Ledger:  &acc.Ref{},
-			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
-			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
+			Ledger:   &acc.Ref{},
+			Invoice:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Currency: "EUR",
+			Lines:    []*acc.Line{{Index: 1, Ref: 1, Account: "602"}},
 		})
 		assert.ErrorContains(t, err, "GOBL-ACC-REF-01")
 	})
 	t.Run("document UUID", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{
-			Ledger:  ledger(),
-			Invoice: &org.DocumentRef{Series: "F1", Code: "1012"},
-			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
+			Ledger:   ledger(),
+			Invoice:  &org.DocumentRef{Series: "F1", Code: "1012"},
+			Currency: "EUR",
+			Lines:    []*acc.Line{{Index: 1, Ref: 1, Account: "602"}},
 		})
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-09")
 	})
 	t.Run("only one document", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{
-			Ledger:  ledger(),
-			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
-			Order:   &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "PO-3"},
-			Lines:   []*acc.Line{{Index: 1, Account: "602"}},
+			Ledger:   ledger(),
+			Invoice:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Order:    &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "PO-3"},
+			Currency: "EUR",
+			Lines:    []*acc.Line{{Index: 1, Ref: 1, Account: "602"}},
 		})
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
 	})
 	t.Run("lines", func(t *testing.T) {
-		dup := []*acc.Line{{Index: 1, Account: "629"}, {Index: 1, Account: "629"}}
+		noRef := []*acc.Line{{Index: 1, Account: "629"}}
 		err := rules.Validate(&acc.Coding{
 			Ledger:    ledger(),
 			Delivery:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "D-12"},
-			Lines:     []*acc.Line{{Index: 0, Account: "629"}, {Index: 2}, {Index: 2, Account: "629"}},
-			Charges:   dup,
-			Discounts: dup,
+			Currency:  "EUR",
+			Lines:     []*acc.Line{{Index: 0, Ref: 1, Account: "629"}, {Index: 2, Ref: 2}, {Index: 3, Ref: -1, Account: "629"}},
+			Charges:   noRef,
+			Discounts: noRef,
 		})
-		for _, code := range []string{"04", "05", "06"} {
+		for _, code := range []string{"06", "11"} {
 			assert.ErrorContains(t, err, "GOBL-ACC-CODING-"+code)
 		}
-		assert.ErrorContains(t, err, "GOBL-ACC-LINE-01")
-		assert.ErrorContains(t, err, "GOBL-ACC-LINE-02")
+		for _, code := range []string{"01", "03"} {
+			assert.ErrorContains(t, err, "GOBL-ACC-LINE-"+code)
+		}
+	})
+	t.Run("same ref twice", func(t *testing.T) {
+		c := &acc.Coding{
+			Ledger:   ledger(),
+			Invoice:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Currency: "EUR",
+			Lines:    []*acc.Line{{Ref: 1, Amount: amt("1"), Account: "629"}, {Ref: 1, Amount: amt("2"), Account: "629"}},
+		}
+		require.NoError(t, c.Calculate())
+		assert.NoError(t, rules.Validate(c), "a split line")
 	})
 }
 
@@ -246,9 +315,10 @@ func TestNilReceivers(t *testing.T) {
 	var chart *acc.Chart
 	assert.Nil(t, chart.AccountFor("629"))
 	var coding *acc.Coding
-	assert.Nil(t, coding.LineFor(1))
-	assert.Nil(t, coding.ChargeFor(1))
-	assert.Nil(t, coding.DiscountFor(1))
+	assert.Nil(t, coding.LinesFor(1))
+	assert.Nil(t, coding.ChargesFor(1))
+	assert.Nil(t, coding.DiscountsFor(1))
+	assert.False(t, coding.Whole())
 	var table *acc.TaxTable
 	assert.Nil(t, table.RowFor("S-VAT21"))
 	var ledger *acc.Ledger
@@ -259,34 +329,36 @@ func TestCodingDocuments(t *testing.T) {
 	ref := func(code cbc.Code) *org.DocumentRef {
 		return &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: code}
 	}
-	lines := []*acc.Line{{Index: 1, Account: "700", Taxes: []cbc.Code{"S-VAT21"}}}
+	lines := []*acc.Line{{Index: 1, Ref: 1, Account: "700", Taxes: []cbc.Code{"S-VAT21"}}}
 	t.Run("order", func(t *testing.T) {
-		c := &acc.Coding{Ledger: ledger(), Order: ref("PO-3"), Lines: lines}
+		c := &acc.Coding{Ledger: ledger(), Currency: "EUR", Order: ref("PO-3"), Lines: lines}
 		assert.NoError(t, rules.Validate(c))
 	})
 	t.Run("delivery with charges and discounts", func(t *testing.T) {
 		c := &acc.Coding{
 			Ledger:    ledger(),
 			Delivery:  ref("D-12"),
-			Charges:   []*acc.Line{{Index: 1, Account: "759"}},
-			Discounts: []*acc.Line{{Index: 1, Account: "706"}},
+			Currency:  "EUR",
+			Charges:   []*acc.Line{{Index: 1, Ref: 1, Account: "759"}},
+			Discounts: []*acc.Line{{Index: 1, Ref: 1, Account: "706"}},
 		}
 		assert.NoError(t, rules.Validate(c), "charges or discounts alone are enough")
-		assert.Nil(t, c.LineFor(1))
-		assert.Nil(t, c.ChargeFor(2))
+		assert.Nil(t, c.LinesFor(1))
+		assert.Nil(t, c.ChargesFor(2))
 	})
 	t.Run("payment without a UUID", func(t *testing.T) {
-		err := rules.Validate(&acc.Coding{Ledger: ledger(), Payment: &org.DocumentRef{Code: "P-1"}, Lines: lines})
+		err := rules.Validate(&acc.Coding{Ledger: ledger(), Currency: "EUR", Payment: &org.DocumentRef{Code: "P-1"}, Lines: lines})
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-09")
 	})
 	t.Run("no document", func(t *testing.T) {
-		err := rules.Validate(&acc.Coding{Ledger: ledger(), Lines: lines})
+		err := rules.Validate(&acc.Coding{Ledger: ledger(), Currency: "EUR", Lines: lines})
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
 		assert.NotContains(t, err.Error(), "GOBL-ACC-CODING-09")
 	})
 	t.Run("all documents", func(t *testing.T) {
 		err := rules.Validate(&acc.Coding{
 			Ledger:   ledger(),
+			Currency: "EUR",
 			Invoice:  ref("1012"),
 			Payment:  ref("P-1"),
 			Order:    ref("PO-3"),
@@ -296,12 +368,16 @@ func TestCodingDocuments(t *testing.T) {
 		assert.ErrorContains(t, err, "GOBL-ACC-CODING-02")
 	})
 	t.Run("nil lines are skipped", func(t *testing.T) {
-		c := &acc.Coding{Ledger: ledger(), Invoice: ref("1012"), Lines: []*acc.Line{nil, {Index: 1, Account: "700"}}}
+		c := &acc.Coding{Ledger: ledger(), Currency: "EUR", Invoice: ref("1012"), Lines: []*acc.Line{nil, {Index: 1, Ref: 1, Account: "700"}}}
 		assert.NoError(t, rules.Validate(c))
-		assert.Equal(t, "700", c.LineFor(1).Account.String())
+		assert.Equal(t, "700", c.LinesFor(1)[0].Account.String())
+	})
+	t.Run("line with an amount only", func(t *testing.T) {
+		c := &acc.Coding{Ledger: ledger(), Currency: "EUR", Invoice: ref("1012"), Lines: []*acc.Line{{Index: 1, Ref: 1, Amount: amt("10")}}}
+		assert.NoError(t, rules.Validate(c), "still to be assigned an account")
 	})
 	t.Run("line with taxes only", func(t *testing.T) {
-		c := &acc.Coding{Ledger: ledger(), Invoice: ref("1012"), Lines: []*acc.Line{{Index: 1, Taxes: []cbc.Code{"P-VAT21"}}}}
+		c := &acc.Coding{Ledger: ledger(), Currency: "EUR", Invoice: ref("1012"), Lines: []*acc.Line{{Index: 1, Ref: 1, Taxes: []cbc.Code{"P-VAT21"}}}}
 		assert.NoError(t, rules.Validate(c))
 	})
 }
@@ -309,9 +385,10 @@ func TestCodingDocuments(t *testing.T) {
 func TestRef(t *testing.T) {
 	coding := func(r *acc.Ref) *acc.Coding {
 		return &acc.Coding{
-			Ledger:  r,
-			Invoice: &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
-			Lines:   []*acc.Line{{Index: 1, Account: "700"}},
+			Ledger:   r,
+			Invoice:  &org.DocumentRef{Identify: uuid.Identify{UUID: docUUID}, Code: "1012"},
+			Currency: "EUR",
+			Lines:    []*acc.Line{{Index: 1, Ref: 1, Account: "700"}},
 		}
 	}
 	t.Run("by code", func(t *testing.T) {

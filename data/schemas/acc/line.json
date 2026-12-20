@@ -8,7 +8,18 @@
         "i": {
           "type": "integer",
           "title": "Index",
-          "description": "Index of the document's line, charge or discount."
+          "description": "Index of the line in the coding (calculated).",
+          "calculated": true
+        },
+        "ref": {
+          "type": "integer",
+          "title": "Reference",
+          "description": "Ref is the index of the document's line, charge or discount that is\ncoded, as \"i\" gives it in the document. Several lines may have the same\nref, each coding part of it. Empty codes the document as a whole."
+        },
+        "amount": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Amount",
+          "description": "Amount coded, in the document's currency and without tax. It has the\nsign the document gives it, and may have more decimal places than the\ncurrency, as amounts taken from prices that include tax do."
         },
         "account": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
@@ -19,6 +30,11 @@
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Cost Center",
           "description": "Code of the cost center."
+        },
+        "project": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Project",
+          "description": "Code of the project."
         },
         "taxes": {
           "items": {
@@ -31,9 +47,10 @@
       },
       "type": "object",
       "required": [
-        "i"
+        "i",
+        "amount"
       ],
-      "description": "Line is the coding of a single line, charge or discount of a document."
+      "description": "Line codes an amount of the document: all or part of one of its lines, charges or discounts, or of the document as a whole."
     }
   }
 }

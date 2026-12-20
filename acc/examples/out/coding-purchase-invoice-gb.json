@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "223b9efcf4ed4951a2fec6b9ac4952d8ae8bbca42e09f0612a6f0f6cccdca015"
+			"val": "3eca3d3bce3bf88a221ee2eb241b0ec2ca90671e33c5bdd41390ef3b8c0648bc"
 		}
 	},
 	"doc": {
@@ -18,9 +18,12 @@
 			"issue_date": "2026-06-02",
 			"code": "US-40417"
 		},
+		"currency": "USD",
 		"lines": [
 			{
 				"i": 1,
+				"ref": 1,
+				"amount": "1904.76",
 				"account": "7700",
 				"cost_center": "STUDIO",
 				"taxes": [
@@ -29,12 +32,18 @@
 			},
 			{
 				"i": 2,
+				"ref": 2,
+				"amount": "495.24",
 				"account": "7600",
 				"taxes": [
 					"P-RC"
 				]
 			}
 		],
+		"totals": {
+			"sum": "2400.00",
+			"total": "2400.00"
+		},
 		"meta": {
 			"note": "Annual design software licence and support from a US supplier."
 		}

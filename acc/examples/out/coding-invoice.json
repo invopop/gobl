@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "9868319f837edf20245eac3cfff5635d2c5919c080520698f06ddac68f161258"
+			"val": "22ba3698d6f202db5b6e124bf626c187e97cb3a99bef2f41681b7fafa4d8c2cb"
 		}
 	},
 	"doc": {
@@ -19,9 +19,12 @@
 			"series": "F1",
 			"code": "1012"
 		},
+		"currency": "EUR",
 		"lines": [
 			{
 				"i": 1,
+				"ref": 1,
+				"amount": "800.00",
 				"account": "602",
 				"taxes": [
 					"P-VAT21"
@@ -29,8 +32,21 @@
 			},
 			{
 				"i": 2,
+				"ref": 2,
+				"amount": "300.00",
 				"account": "629",
 				"cost_center": "MKT",
+				"taxes": [
+					"P-VAT21-ND"
+				]
+			},
+			{
+				"i": 3,
+				"ref": 2,
+				"amount": "200.00",
+				"account": "629",
+				"cost_center": "OPS",
+				"project": "LAUNCH",
 				"taxes": [
 					"P-VAT21-ND"
 				]
@@ -39,11 +55,18 @@
 		"charges": [
 			{
 				"i": 1,
+				"ref": 1,
+				"amount": "25.00",
 				"account": "624",
 				"taxes": [
 					"P-VAT21"
 				]
 			}
-		]
+		],
+		"totals": {
+			"sum": "1300.00",
+			"charge": "25.00",
+			"total": "1325.00"
+		}
 	}
 }

@@ -104,6 +104,8 @@ type JournalLine struct {
 	Foreign *currency.Amount `json:"foreign,omitempty" jsonschema:"title=Foreign Amount"`
 	// Code of the cost center.
 	CostCenter cbc.Code `json:"cost_center,omitempty" jsonschema:"title=Cost Center"`
+	// Code of the project.
+	Project cbc.Code `json:"project,omitempty" jsonschema:"title=Project"`
 	// Codes from the ledger's tax table that the line's amount comes from or
 	// is the base of.
 	Taxes []cbc.Code `json:"taxes,omitempty" jsonschema:"title=Taxes"`

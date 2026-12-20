@@ -36,13 +36,18 @@
           "title": "Delivery",
           "description": "Delivery that is coded."
         },
+        "currency": {
+          "$ref": "https://gobl.org/draft-0/currency/code",
+          "title": "Currency",
+          "description": "Currency of the amounts, the document's."
+        },
         "lines": {
           "items": {
             "$ref": "https://gobl.org/draft-0/acc/line"
           },
           "type": "array",
           "title": "Lines",
-          "description": "Coding of the document's lines."
+          "description": "Coding of the document's lines, or of the whole document."
         },
         "charges": {
           "items": {
@@ -60,6 +65,12 @@
           "title": "Discounts",
           "description": "Coding of the document's discounts. Payments have none."
         },
+        "totals": {
+          "$ref": "#/$defs/acc.CodingTotals",
+          "title": "Totals",
+          "description": "Totals of the amounts coded (calculated).",
+          "calculated": true
+        },
         "meta": {
           "$ref": "https://gobl.org/draft-0/cbc/meta",
           "title": "Meta",
@@ -68,20 +79,24 @@
       },
       "type": "object",
       "required": [
-        "ledger"
+        "ledger",
+        "currency"
       ],
-      "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers and tax codes of each of the document's lines, charges and discounts.",
+      "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers, projects and tax codes the amounts of its lines, charges and discounts go to.",
       "examples": [
         {
           "charges": [
             {
               "account": "624",
+              "amount": "25.00",
               "i": 1,
+              "ref": 1,
               "taxes": [
                 "P-VAT21"
               ]
             }
           ],
+          "currency": "EUR",
           "invoice": {
             "code": "1012",
             "issue_date": "2026-11-20",
@@ -94,22 +109,72 @@
           "lines": [
             {
               "account": "629",
+              "amount": "800.00",
               "i": 1,
+              "ref": 1,
               "taxes": [
                 "P-VAT21"
               ]
             },
             {
               "account": "629",
+              "amount": "300.00",
               "cost_center": "MKT",
               "i": 2,
+              "ref": 2,
+              "taxes": [
+                "P-VAT21-ND"
+              ]
+            },
+            {
+              "account": "629",
+              "amount": "200.00",
+              "cost_center": "OPS",
+              "i": 3,
+              "project": "LAUNCH",
+              "ref": 2,
               "taxes": [
                 "P-VAT21-ND"
               ]
             }
-          ]
+          ],
+          "totals": {
+            "charge": "25.00",
+            "sum": "1300.00",
+            "total": "1325.00"
+          }
         }
       ]
+    },
+    "acc.CodingTotals": {
+      "properties": {
+        "sum": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Sum",
+          "description": "Sum of the lines' amounts."
+        },
+        "discount": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Discount",
+          "description": "Sum of the discounts' amounts."
+        },
+        "charge": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Charge",
+          "description": "Sum of the charges' amounts."
+        },
+        "total": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Total",
+          "description": "Total coded: the sum, less the discounts and with the charges, which\nis the document's total without tax."
+        }
+      },
+      "type": "object",
+      "required": [
+        "sum",
+        "total"
+      ],
+      "description": "CodingTotals add up the amounts a coding codes, as the document's totals do before tax."
     }
   }
 }

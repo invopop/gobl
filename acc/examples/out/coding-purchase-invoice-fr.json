@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "7db5ded608d8c627539bbae1efd5dc1184d0a0870ee245ca3df2807ad6973af5"
+			"val": "604a5ee5022edbecd76f50bf0c04068f5e70759efce6e5e5558e7fe5360683a0"
 		}
 	},
 	"doc": {
@@ -19,9 +19,12 @@
 			"series": "INV",
 			"code": "DE-88120"
 		},
+		"currency": "EUR",
 		"lines": [
 			{
 				"i": 1,
+				"ref": 1,
+				"amount": "2400.00",
 				"account": "2183",
 				"taxes": [
 					"P-UE"
@@ -29,6 +32,8 @@
 			},
 			{
 				"i": 2,
+				"ref": 2,
+				"amount": "186.50",
 				"account": "6064",
 				"cost_center": "BUREAU",
 				"taxes": [
@@ -39,11 +44,18 @@
 		"charges": [
 			{
 				"i": 1,
+				"ref": 1,
+				"amount": "45.00",
 				"account": "6068",
 				"taxes": [
 					"P-UE"
 				]
 			}
-		]
+		],
+		"totals": {
+			"sum": "2586.50",
+			"charge": "45.00",
+			"total": "2631.50"
+		}
 	}
 }

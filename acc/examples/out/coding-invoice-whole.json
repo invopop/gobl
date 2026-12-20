@@ -1,0 +1,41 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "32f50f833c35ec086c432126e04947e0d2022da32ec247ff3247f37a890e5481"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/coding",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c03",
+		"ledger": {
+			"code": "PROVIDE-ONE-2026"
+		},
+		"invoice": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e6d",
+			"issue_date": "2026-11-24",
+			"series": "T",
+			"code": "4471"
+		},
+		"currency": "EUR",
+		"lines": [
+			{
+				"i": 1,
+				"amount": "41.3223",
+				"account": "629",
+				"taxes": [
+					"P-VAT21"
+				]
+			}
+		],
+		"totals": {
+			"sum": "41.32",
+			"total": "41.32"
+		},
+		"meta": {
+			"note": "Taxi receipt of 50.00 EUR with tax."
+		}
+	}
+}

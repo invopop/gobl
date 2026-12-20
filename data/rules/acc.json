@@ -146,6 +146,11 @@
           "id": "GOBL-ACC-CODING-03",
           "desc": "coding requires lines, charges or discounts",
           "tests": "codes something"
+        },
+        {
+          "id": "GOBL-ACC-CODING-05",
+          "desc": "coding of the whole document must not have charges or discounts",
+          "tests": "whole document alone"
         }
       ],
       "subsets": [
@@ -160,12 +165,22 @@
           ]
         },
         {
+          "field": "currency",
+          "assert": [
+            {
+              "id": "GOBL-ACC-CODING-10",
+              "desc": "coding currency is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
           "field": "lines",
           "assert": [
             {
               "id": "GOBL-ACC-CODING-04",
-              "desc": "coding lines must be unique",
-              "tests": "unique indexes"
+              "desc": "coding lines must all refer to a line of the document, or none",
+              "tests": "refs all or none"
             }
           ]
         },
@@ -173,9 +188,9 @@
           "field": "charges",
           "assert": [
             {
-              "id": "GOBL-ACC-CODING-05",
-              "desc": "coding charges must be unique",
-              "tests": "unique indexes"
+              "id": "GOBL-ACC-CODING-06",
+              "desc": "coding charges must refer to a charge of the document",
+              "tests": "refs present"
             }
           ]
         },
@@ -183,9 +198,9 @@
           "field": "discounts",
           "assert": [
             {
-              "id": "GOBL-ACC-CODING-06",
-              "desc": "coding discounts must be unique",
-              "tests": "unique indexes"
+              "id": "GOBL-ACC-CODING-11",
+              "desc": "coding discounts must refer to a discount of the document",
+              "tests": "refs present"
             }
           ]
         },
@@ -437,13 +452,6 @@
     {
       "id": "GOBL-ACC-LINE",
       "object": "acc.Line",
-      "assert": [
-        {
-          "id": "GOBL-ACC-LINE-02",
-          "desc": "coding line requires an account, cost center, or taxes",
-          "tests": "assigns something"
-        }
-      ],
       "subsets": [
         {
           "field": "i",
@@ -452,6 +460,16 @@
               "id": "GOBL-ACC-LINE-01",
               "desc": "coding line index must be positive",
               "tests": "present, at least 1"
+            }
+          ]
+        },
+        {
+          "field": "ref",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LINE-03",
+              "desc": "coding line ref must not be negative",
+              "tests": "at least 0"
             }
           ]
         }

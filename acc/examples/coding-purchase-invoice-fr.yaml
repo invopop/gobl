@@ -7,15 +7,19 @@ invoice:
   series: "INV"
   code: "DE-88120"
   issue_date: "2026-03-03"
+currency: "EUR"
 lines:
-  - i: 1
+  - ref: 1
+    amount: "2400.00"
     account: "2183"
     taxes: ["P-UE"]
-  - i: 2
+  - ref: 2
+    amount: "186.50"
     account: "6064"
     cost_center: "BUREAU"
     taxes: ["P-UE"]
 charges:
-  - i: 1
+  - ref: 1
+    amount: "45.00"
     account: "6068"
     taxes: ["P-UE"]

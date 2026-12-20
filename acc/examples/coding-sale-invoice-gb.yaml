@@ -7,18 +7,23 @@ invoice:
   series: "INV"
   code: "00872"
   issue_date: "2026-05-14"
+currency: "GBP"
 lines:
-  - i: 1
+  - ref: 1
+    amount: "3200.00"
     account: "4001"
     taxes: ["S-STD"]
-  - i: 2
+  - ref: 2
+    amount: "150.00"
     account: "4001"
     taxes: ["S-ZERO"]
-  - i: 3
+  - ref: 3
+    amount: "850.00"
     account: "4002"
     cost_center: "STUDIO"
     taxes: ["S-STD"]
 discounts:
-  - i: 1
+  - ref: 1
+    amount: "160.00"
     account: "4009"
     taxes: ["S-STD"]

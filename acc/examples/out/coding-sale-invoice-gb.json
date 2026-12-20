@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "dfddda9ce5c78c3dfbefa63eb61aab02cd2f5552d815332d9bcb40b915173b4b"
+			"val": "f41b4cce6450752162364a293cfad7e04affc890bd29f1f9b912259b7549f6f5"
 		}
 	},
 	"doc": {
@@ -19,9 +19,12 @@
 			"series": "INV",
 			"code": "00872"
 		},
+		"currency": "GBP",
 		"lines": [
 			{
 				"i": 1,
+				"ref": 1,
+				"amount": "3200.00",
 				"account": "4001",
 				"taxes": [
 					"S-STD"
@@ -29,6 +32,8 @@
 			},
 			{
 				"i": 2,
+				"ref": 2,
+				"amount": "150.00",
 				"account": "4001",
 				"taxes": [
 					"S-ZERO"
@@ -36,6 +41,8 @@
 			},
 			{
 				"i": 3,
+				"ref": 3,
+				"amount": "850.00",
 				"account": "4002",
 				"cost_center": "STUDIO",
 				"taxes": [
@@ -46,11 +53,18 @@
 		"discounts": [
 			{
 				"i": 1,
+				"ref": 1,
+				"amount": "160.00",
 				"account": "4009",
 				"taxes": [
 					"S-STD"
 				]
 			}
-		]
+		],
+		"totals": {
+			"sum": "4200.00",
+			"discount": "160.00",
+			"total": "4040.00"
+		}
 	}
 }

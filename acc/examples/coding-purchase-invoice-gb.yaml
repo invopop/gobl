@@ -6,12 +6,15 @@ invoice:
   uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e12"
   code: "US-40417"
   issue_date: "2026-06-02"
+currency: "USD"
 lines:
-  - i: 1
+  - ref: 1
+    amount: "1904.76"
     account: "7700"
     cost_center: "STUDIO"
     taxes: ["P-RC"]
-  - i: 2
+  - ref: 2
+    amount: "495.24"
     account: "7600"
     taxes: ["P-RC"]
 meta:

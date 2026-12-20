@@ -18,8 +18,9 @@ func TestRuleTestsIgnoreOtherValues(t *testing.T) {
 		"codingOneDocument":   codingOneDocument,
 		"codingDocumentUUID":  codingDocumentUUID,
 		"codingPresent":       codingPresent,
-		"linePresent":         linePresent,
-		"linesUnique":         linesUnique,
+		"refsAllOrNone":       refsAllOrNone,
+		"refsPresent":         refsPresent,
+		"wholeAlone":          wholeAlone,
 		"refPresent":          refPresent,
 		"taxRowsUnique":       taxRowsUnique,
 	}
@@ -32,6 +33,7 @@ func TestRuleTestsIgnoreOtherValues(t *testing.T) {
 		assert.True(t, chartParentsDefined((*Chart)(nil)))
 		assert.True(t, codingOneDocument((*Coding)(nil)))
 		assert.True(t, codingDocumentUUID((*Coding)(nil)))
+		assert.True(t, wholeAlone((*Coding)(nil)))
 		assert.True(t, refPresent((*Ref)(nil)))
 	})
 	t.Run("combo of another value", func(t *testing.T) {
