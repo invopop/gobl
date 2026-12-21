@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "db04ee12c5d6f2f10f2a4ab883b35bfe4c5ce6b958dda978a90723a0a14c0813"
+			"val": "484f39b79ba494d6b01cecc7a85a0e420fe5314015ad9b1b6303b06be1d60a33"
 		}
 	},
 	"doc": {
@@ -23,6 +23,7 @@
 		"lines": [
 			{
 				"i": 1,
+				"description": "Taxi to the airport",
 				"amount": "41.3223",
 				"account": "629",
 				"taxes": [

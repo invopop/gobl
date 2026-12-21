@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "34f91f57a527acd0724503c85d99b13a22458ed203ee4277bef91ecc8d05d193"
+			"val": "2bc131f1f9ae36a4ef17c00a6d5877cfd829a25a9b2e4be44782cac87401299d"
 		}
 	},
 	"doc": {
@@ -24,6 +24,7 @@
 			{
 				"i": 1,
 				"ref": "L1",
+				"description": "Printer paper and toner",
 				"amount": "800.00",
 				"account": "602",
 				"taxes": [
@@ -33,6 +34,7 @@
 			{
 				"i": 2,
 				"ref": "L2",
+				"description": "Launch campaign",
 				"amount": "300.00",
 				"account": "629",
 				"cost_center": "MKT",
@@ -43,6 +45,7 @@
 			{
 				"i": 3,
 				"ref": "L2",
+				"description": "Launch campaign",
 				"amount": "200.00",
 				"account": "629",
 				"cost_center": "OPS",
@@ -54,6 +57,7 @@
 			{
 				"i": 4,
 				"ref": "C1",
+				"description": "Delivery",
 				"amount": "25.00",
 				"account": "624",
 				"taxes": [

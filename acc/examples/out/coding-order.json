@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "440668b4bf6c157db7df2f0e9f95bb756743283c58b4b182f4a2c5c2f6a7e72d"
+			"val": "13d9cfb2e8d43c278e1363b82febe647e23c30fdca7876a73897a65b5bdc26b0"
 		}
 	},
 	"doc": {
@@ -23,6 +23,7 @@
 			{
 				"i": 1,
 				"ref": "L1",
+				"description": "Promotional materials",
 				"amount": "1200.00",
 				"account": "602",
 				"cost_center": "MKT",
@@ -33,6 +34,7 @@
 			{
 				"i": 2,
 				"ref": "L2",
+				"description": "Event logistics",
 				"amount": "450.00",
 				"account": "629",
 				"cost_center": "OPS",

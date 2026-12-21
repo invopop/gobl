@@ -9,11 +9,13 @@ order:
 currency: "EUR"
 lines:
   - ref: "L1"
+    description: "Promotional materials"
     amount: "1200.00"
     account: "602"
     cost_center: "MKT"
     taxes: ["P-VAT21"]
   - ref: "L2"
+    description: "Event logistics"
     amount: "450.00"
     account: "629"
     cost_center: "OPS"

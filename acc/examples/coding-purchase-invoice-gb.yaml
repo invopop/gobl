@@ -9,11 +9,13 @@ invoice:
 currency: "USD"
 lines:
   - ref: "L1"
+    description: "Design software licence"
     amount: "1904.76"
     account: "7700"
     cost_center: "STUDIO"
     taxes: ["P-RC"]
   - ref: "L2"
+    description: "Support"
     amount: "495.24"
     account: "7600"
     taxes: ["P-RC"]

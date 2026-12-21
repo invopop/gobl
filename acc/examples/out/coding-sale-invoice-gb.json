@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "2bdb858c0f9d8d9565d432041b39cfe91a729d909c58ab221d0ec1bfd64ebe7a"
+			"val": "2bcbcbecf4f14de8f6244c8f73f7ead59c36ba8bb5a4c97f375377f20630e175"
 		}
 	},
 	"doc": {
@@ -24,6 +24,7 @@
 			{
 				"i": 1,
 				"ref": "L1",
+				"description": "Website design",
 				"amount": "3200.00",
 				"account": "4001",
 				"taxes": [
@@ -33,6 +34,7 @@
 			{
 				"i": 2,
 				"ref": "L2",
+				"description": "Printed brochures",
 				"amount": "150.00",
 				"account": "4001",
 				"taxes": [
@@ -42,6 +44,7 @@
 			{
 				"i": 3,
 				"ref": "L3",
+				"description": "Photography",
 				"amount": "850.00",
 				"account": "4002",
 				"cost_center": "STUDIO",
@@ -52,6 +55,7 @@
 			{
 				"i": 4,
 				"ref": "D1",
+				"description": "Early payment discount",
 				"amount": "-160.00",
 				"account": "4009",
 				"taxes": [

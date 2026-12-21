@@ -16,6 +16,11 @@
           "title": "Reference",
           "description": "Ref of the part of the document the line codes, such as one of its\nlines, charges or discounts, in whatever form the coding's maker uses.\nSeveral lines may have the same ref, each coding part of it."
         },
+        "description": {
+          "type": "string",
+          "title": "Description",
+          "description": "Description of what the line codes, for people to read, such as the\nname of the item, or of the group of lines, it stands for."
+        },
         "amount": {
           "$ref": "https://gobl.org/draft-0/num/amount",
           "title": "Amount",

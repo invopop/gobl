@@ -11,19 +11,23 @@ invoice:
 currency: "EUR"
 lines:
   - ref: "L1"
+    description: "Handmade chairs"
     amount: "1250.00"
     account: "707"
     taxes: ["S-TVA20"]
   - ref: "L2"
+    description: "Restoration work"
     amount: "480.00"
     account: "706"
     cost_center: "ATELIER"
     taxes: ["S-TVA20-ENC"]
   - ref: "L3"
+    description: "Books"
     amount: "64.00"
     account: "707"
     taxes: ["S-TVA55"]
   - ref: "D1"
+    description: "Trade discount"
     amount: "-62.50"
     account: "709"
     taxes: ["S-TVA20"]

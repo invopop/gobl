@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "ccc56c6e851227cc326ab712d2637c1a61f457bc3350dff4b4eda0f6a0f8d5b2"
+			"val": "bda739c8ab4a9b7ad46f11beac4a65492c735f042902744ae645036cb24eaa02"
 		}
 	},
 	"doc": {
@@ -25,6 +25,7 @@
 			{
 				"i": 1,
 				"ref": "L1",
+				"description": "Handmade chairs",
 				"amount": "1250.00",
 				"account": "707",
 				"taxes": [
@@ -34,6 +35,7 @@
 			{
 				"i": 2,
 				"ref": "L2",
+				"description": "Restoration work",
 				"amount": "480.00",
 				"account": "706",
 				"cost_center": "ATELIER",
@@ -44,6 +46,7 @@
 			{
 				"i": 3,
 				"ref": "L3",
+				"description": "Books",
 				"amount": "64.00",
 				"account": "707",
 				"taxes": [
@@ -53,6 +56,7 @@
 			{
 				"i": 4,
 				"ref": "D1",
+				"description": "Trade discount",
 				"amount": "-62.50",
 				"account": "709",
 				"taxes": [

@@ -12,7 +12,8 @@ currency: "EUR"
 # coding slip would. Amounts are without tax, with the decimal places
 # taking the tax out of the prices needs.
 lines:
-  - amount: "41.3223"
+  - description: "Taxi to the airport"
+    amount: "41.3223"
     account: "629"
     taxes: ["P-VAT21"]
 meta:

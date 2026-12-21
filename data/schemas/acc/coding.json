@@ -83,6 +83,7 @@
             {
               "account": "629",
               "amount": "800.00",
+              "description": "Office chairs",
               "i": 1,
               "ref": "L1",
               "taxes": [
@@ -93,6 +94,7 @@
               "account": "629",
               "amount": "300.00",
               "cost_center": "MKT",
+              "description": "Launch campaign",
               "i": 2,
               "ref": "L2",
               "taxes": [
@@ -103,6 +105,7 @@
               "account": "629",
               "amount": "200.00",
               "cost_center": "OPS",
+              "description": "Launch campaign",
               "i": 3,
               "project": "LAUNCH",
               "ref": "L2",
@@ -113,6 +116,7 @@
             {
               "account": "624",
               "amount": "25.00",
+              "description": "Delivery",
               "i": 4,
               "ref": "C1",
               "taxes": [
@@ -122,6 +126,7 @@
             {
               "account": "629",
               "amount": "-50.00",
+              "description": "Loyalty discount",
               "i": 5,
               "ref": "D1",
               "taxes": [

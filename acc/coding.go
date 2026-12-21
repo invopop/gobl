@@ -80,6 +80,9 @@ type Line struct {
 	// lines, charges or discounts, in whatever form the coding's maker uses.
 	// Several lines may have the same ref, each coding part of it.
 	Ref cbc.Code `json:"ref,omitempty" jsonschema:"title=Reference"`
+	// Description of what the line codes, for people to read, such as the
+	// name of the item, or of the group of lines, it stands for.
+	Description string `json:"description,omitempty" jsonschema:"title=Description"`
 	// Amount coded, in the document's currency and without tax: negative for
 	// discounts. It may have more decimal places than the currency, as
 	// amounts taken from prices that include tax do.
@@ -224,11 +227,11 @@ func (Coding) JSONSchemaExtend(s *jsonschema.Schema) {
 				},
 				"currency": "EUR",
 				"lines": [
-					{ "i": 1, "ref": "L1", "amount": "800.00", "account": "629", "taxes": ["P-VAT21"] },
-					{ "i": 2, "ref": "L2", "amount": "300.00", "account": "629", "cost_center": "MKT", "taxes": ["P-VAT21-ND"] },
-					{ "i": 3, "ref": "L2", "amount": "200.00", "account": "629", "cost_center": "OPS", "project": "LAUNCH", "taxes": ["P-VAT21-ND"] },
-					{ "i": 4, "ref": "C1", "amount": "25.00", "account": "624", "taxes": ["P-VAT21"] },
-					{ "i": 5, "ref": "D1", "amount": "-50.00", "account": "629", "taxes": ["P-VAT21"] }
+					{ "i": 1, "ref": "L1", "description": "Office chairs", "amount": "800.00", "account": "629", "taxes": ["P-VAT21"] },
+					{ "i": 2, "ref": "L2", "description": "Launch campaign", "amount": "300.00", "account": "629", "cost_center": "MKT", "taxes": ["P-VAT21-ND"] },
+					{ "i": 3, "ref": "L2", "description": "Launch campaign", "amount": "200.00", "account": "629", "cost_center": "OPS", "project": "LAUNCH", "taxes": ["P-VAT21-ND"] },
+					{ "i": 4, "ref": "C1", "description": "Delivery", "amount": "25.00", "account": "624", "taxes": ["P-VAT21"] },
+					{ "i": 5, "ref": "D1", "description": "Loyalty discount", "amount": "-50.00", "account": "629", "taxes": ["P-VAT21"] }
 				],
 				"totals": { "total": "1275.00" }
 			}

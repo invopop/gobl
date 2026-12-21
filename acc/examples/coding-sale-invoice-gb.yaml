@@ -10,19 +10,23 @@ invoice:
 currency: "GBP"
 lines:
   - ref: "L1"
+    description: "Website design"
     amount: "3200.00"
     account: "4001"
     taxes: ["S-STD"]
   - ref: "L2"
+    description: "Printed brochures"
     amount: "150.00"
     account: "4001"
     taxes: ["S-ZERO"]
   - ref: "L3"
+    description: "Photography"
     amount: "850.00"
     account: "4002"
     cost_center: "STUDIO"
     taxes: ["S-STD"]
   - ref: "D1"
+    description: "Early payment discount"
     amount: "-160.00"
     account: "4009"
     taxes: ["S-STD"]

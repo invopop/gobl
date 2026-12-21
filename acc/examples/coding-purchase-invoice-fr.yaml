@@ -10,15 +10,18 @@ invoice:
 currency: "EUR"
 lines:
   - ref: "L1"
+    description: "Laptops"
     amount: "2400.00"
     account: "2183"
     taxes: ["P-UE"]
   - ref: "L2"
+    description: "Office supplies"
     amount: "186.50"
     account: "6064"
     cost_center: "BUREAU"
     taxes: ["P-UE"]
   - ref: "C1"
+    description: "Delivery"
     amount: "45.00"
     account: "6068"
     taxes: ["P-UE"]
