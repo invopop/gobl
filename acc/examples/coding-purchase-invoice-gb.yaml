@@ -2,6 +2,8 @@ $schema: "https://gobl.org/draft-0/acc/coding"
 uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c13"
 ledger:
   uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15"
+series: "PR"
+code: "000214"
 invoice:
   uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e12"
   code: "US-40417"

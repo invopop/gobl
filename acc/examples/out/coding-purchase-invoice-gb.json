@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "443f3e588de9d0068d2f7555a60252581c9951034f655b4aa80c6523c67eff9d"
+			"val": "c8e8773d476561d8282d414cb7d700ab49b408153375d9745f2805ea887d1fa4"
 		}
 	},
 	"doc": {
@@ -13,6 +13,8 @@
 		"ledger": {
 			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15"
 		},
+		"series": "PR",
+		"code": "000214",
 		"invoice": {
 			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e12",
 			"issue_date": "2026-06-02",

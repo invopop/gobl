@@ -47,6 +47,13 @@ type Coding struct {
 	// Ledger the coding is for. Its charts provide the accounts and tax codes.
 	Ledger *Ref `json:"ledger" jsonschema:"title=Ledger"`
 
+	// Series the coding's code belongs to, such as the ledger's register of
+	// the invoices it receives.
+	Series cbc.Code `json:"series,omitempty" jsonschema:"title=Series"`
+	// Code that identifies the coding in the ledger, usually a sequential
+	// number given when it's registered, for people to refer to it by.
+	Code cbc.Code `json:"code,omitempty" jsonschema:"title=Code"`
+
 	// Invoice that is coded. Like the payment, order or delivery, it's linked
 	// by its UUID; the series, code and issue date are for people to read.
 	Invoice *org.DocumentRef `json:"invoice,omitempty" jsonschema:"title=Invoice"`
@@ -219,6 +226,8 @@ func (Coding) JSONSchemaExtend(s *jsonschema.Schema) {
 		[
 			{
 				"ledger": { "code": "PROVIDE-ONE-2026" },
+				"series": "R2026",
+				"code": "000123",
 				"invoice": {
 					"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c",
 					"series": "F1",

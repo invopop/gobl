@@ -18,6 +18,7 @@ func TestRuleTestsIgnoreOtherValues(t *testing.T) {
 		"codingOneDocument":   codingOneDocument,
 		"codingDocumentUUID":  codingDocumentUUID,
 		"refPresent":          refPresent,
+		"refSeriesCoded":      refSeriesCoded,
 		"taxRowsUnique":       taxRowsUnique,
 	}
 	for name, test := range tests {
@@ -30,6 +31,7 @@ func TestRuleTestsIgnoreOtherValues(t *testing.T) {
 		assert.True(t, codingOneDocument((*Coding)(nil)))
 		assert.True(t, codingDocumentUUID((*Coding)(nil)))
 		assert.True(t, refPresent((*Ref)(nil)))
+		assert.True(t, refSeriesCoded((*Ref)(nil)))
 	})
 	t.Run("combo of another value", func(t *testing.T) {
 		test := taxRowComboValid(func(rules.Context, any) bool { return false })

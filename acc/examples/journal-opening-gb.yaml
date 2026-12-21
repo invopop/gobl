@@ -3,7 +3,8 @@ uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c21"
 ledger:
   code: "MAPLE-FINCH-2026-27"
 type: "opening"
-code: "J-0001"
+series: "J"
+code: "0001"
 date: "2026-04-01"
 description: "Balances brought forward from the year ended 31 March 2026"
 lines:

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "6008371699dbac0381be7964b59b13c112f23d43920aa47bf7b47407304e8c5d"
+			"val": "3991e98ee436e3aa5d1267dc7bef644f757c73380d2b70c246c7014b7d064b44"
 		}
 	},
 	"doc": {
@@ -13,6 +13,8 @@
 		"ledger": {
 			"code": "ATELIER-2025-26"
 		},
+		"series": "ACH",
+		"code": "000087",
 		"invoice": {
 			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e02",
 			"issue_date": "2026-03-03",

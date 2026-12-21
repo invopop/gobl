@@ -11,6 +11,11 @@
           "title": "UUID",
           "description": "UUID of the linked document."
         },
+        "series": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Series",
+          "description": "Series of the linked document's code, for documents numbered in one."
+        },
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",

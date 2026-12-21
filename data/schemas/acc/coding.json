@@ -16,6 +16,16 @@
           "title": "Ledger",
           "description": "Ledger the coding is for. Its charts provide the accounts and tax codes."
         },
+        "series": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Series",
+          "description": "Series the coding's code belongs to, such as the ledger's register of\nthe invoices it receives."
+        },
+        "code": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Code",
+          "description": "Code that identifies the coding in the ledger, usually a sequential\nnumber given when it's registered, for people to refer to it by."
+        },
         "invoice": {
           "$ref": "https://gobl.org/draft-0/org/document-ref",
           "title": "Invoice",
@@ -69,6 +79,7 @@
       "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers, projects and tax codes the amounts of its lines, charges and discounts go to.",
       "examples": [
         {
+          "code": "000123",
           "currency": "EUR",
           "invoice": {
             "code": "1012",
@@ -134,6 +145,7 @@
               ]
             }
           ],
+          "series": "R2026",
           "totals": {
             "total": "1275.00"
           }

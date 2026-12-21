@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "27af83e3604051ed937f231bb4b9ebdf6ba037c8d1cc389cb65e6a263537c39a"
+			"val": "23a6b435a6227215d6034bf4025f8c343b266ae074e3820714f3c05c9c5568de"
 		}
 	},
 	"doc": {
@@ -14,7 +14,8 @@
 			"code": "MAPLE-FINCH-2026-27"
 		},
 		"type": "opening",
-		"code": "J-0001",
+		"series": "J",
+		"code": "0001",
 		"date": "2026-04-01",
 		"description": "Balances brought forward from the year ended 31 March 2026",
 		"lines": [

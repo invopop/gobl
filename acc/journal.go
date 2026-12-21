@@ -69,6 +69,9 @@ type Journal struct {
 	Ledger *Ref `json:"ledger" jsonschema:"title=Ledger"`
 	// Type of entry, which says why it was made. Defaults to "transaction".
 	Type cbc.Key `json:"type" jsonschema:"title=Type" jsonschema_extras:"calculated=true"`
+	// Series the entry's code belongs to, such as the ledger's numbering of
+	// its entries.
+	Series cbc.Code `json:"series,omitempty" jsonschema:"title=Series"`
 	// Code that identifies the entry in the ledger, such as its number.
 	Code cbc.Code `json:"code,omitempty" jsonschema:"title=Code"`
 	// Date the entry is posted on. It must fall in the ledger's period.

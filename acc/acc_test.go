@@ -137,6 +137,8 @@ func TestCoding(t *testing.T) {
 			assert.Equal(t, i+1, l.Index)
 		}
 		assert.Equal(t, "1314.50", c.Totals.Total.String(), "discounts are negative")
+		c.Series, c.Code = "R2026", "000123"
+		assert.NoError(t, rules.Validate(c), "a coding may have a series and code")
 		require.Len(t, c.LinesFor("L2"), 2)
 		assert.Equal(t, "LAUNCH", c.LinesFor("L2")[1].Project.String())
 		assert.Empty(t, c.LinesFor("L3"))
@@ -364,6 +366,13 @@ func TestRef(t *testing.T) {
 	})
 	t.Run("empty", func(t *testing.T) {
 		assert.ErrorContains(t, rules.Validate(coding(&acc.Ref{})), "GOBL-ACC-REF-01")
+	})
+	t.Run("by series and code", func(t *testing.T) {
+		assert.NoError(t, rules.Validate(coding(&acc.Ref{Series: "L", Code: "2026"})))
+	})
+	t.Run("series without a code", func(t *testing.T) {
+		err := rules.Validate(coding(&acc.Ref{UUID: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c05", Series: "L"}))
+		assert.ErrorContains(t, err, "GOBL-ACC-REF-02")
 	})
 }
 

@@ -418,6 +418,11 @@
           "id": "GOBL-ACC-REF-01",
           "desc": "reference requires a UUID or code",
           "tests": "UUID or code"
+        },
+        {
+          "id": "GOBL-ACC-REF-02",
+          "desc": "reference series requires a code",
+          "tests": "series with code"
         }
       ]
     },

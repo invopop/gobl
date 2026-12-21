@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "2bc131f1f9ae36a4ef17c00a6d5877cfd829a25a9b2e4be44782cac87401299d"
+			"val": "bbe77121e4b52966bee5cfddb1f7ab627c36b7744aaab3ea94c669a3140ea176"
 		}
 	},
 	"doc": {
@@ -13,6 +13,8 @@
 		"ledger": {
 			"code": "PROVIDE-ONE-2026"
 		},
+		"series": "R2026",
+		"code": "000123",
 		"invoice": {
 			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c",
 			"issue_date": "2026-11-20",

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "0f2c6f05595c8edfcbc3e355e98b58dbd19eac857f2025de3e4b820e919eef78"
+			"val": "01ee90fdc4fbc76a91750f64873f5caf8830d55d1ff0f8af21d1b36bda1fbc86"
 		}
 	},
 	"doc": {
@@ -14,7 +14,8 @@
 			"code": "MAPLE-FINCH-2026-27"
 		},
 		"type": "adjustment",
-		"code": "J-0907",
+		"series": "J",
+		"code": "0907",
 		"date": "2027-03-31",
 		"description": "Accrued accountancy fee for the year, not yet invoiced",
 		"lines": [
