@@ -25,8 +25,8 @@ func normalizeInvoice(inv *bill.Invoice) {
 	if inv.Tax == nil {
 		inv.Tax = new(bill.Tax)
 	}
-	if inv.Tax.PricesInclude == "" {
-		inv.Tax.PricesInclude = tax.CategoryVAT
+	if inv.Tax.PricesInclude == "" { //nolint:staticcheck
+		inv.Tax.PricesInclude = tax.CategoryVAT //nolint:staticcheck
 	}
 	if !inv.Tax.Ext.IsZero() && inv.Tax.Ext.Has(ExtKeyLottery) {
 		inv.Tax.Ext = inv.Tax.Ext.Set(ExtKeyLottery, cbc.NormalizeAlphanumericalCode(inv.Tax.Ext.Get(ExtKeyLottery)))

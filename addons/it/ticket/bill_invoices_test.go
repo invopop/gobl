@@ -318,7 +318,7 @@ func TestInvoiceLineTaxes(t *testing.T) {
 func TestInvoiceTax(t *testing.T) {
 	t.Run("invalid PricesInclude", func(t *testing.T) {
 		inv := exampleStandardInvoice(t)
-		inv.Tax.PricesInclude = tax.CategoryGST
+		inv.Tax.PricesInclude = tax.CategoryGST //nolint:staticcheck
 		require.NoError(t, inv.Calculate())
 		err := rules.Validate(inv)
 		require.ErrorContains(t, err, "prices_include must be VAT")
@@ -326,7 +326,7 @@ func TestInvoiceTax(t *testing.T) {
 
 	t.Run("missing PricesInclude will be normalized", func(t *testing.T) {
 		inv := exampleStandardInvoice(t)
-		inv.Tax.PricesInclude = ""
+		inv.Tax.PricesInclude = "" //nolint:staticcheck
 		require.NoError(t, inv.Calculate())
 		require.NoError(t, rules.Validate(inv))
 	})
@@ -334,7 +334,7 @@ func TestInvoiceTax(t *testing.T) {
 	t.Run("missing prices_include", func(t *testing.T) {
 		inv := exampleStandardInvoice(t)
 		require.NoError(t, inv.Calculate())
-		inv.Tax.PricesInclude = ""
+		inv.Tax.PricesInclude = "" //nolint:staticcheck
 		err := rules.Validate(inv)
 		require.ErrorContains(t, err, "GOBL-IT-TICKET-BILL-INVOICE-02")
 		require.ErrorContains(t, err, "GOBL-IT-TICKET-BILL-INVOICE-03")

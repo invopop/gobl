@@ -131,6 +131,9 @@ func (t *Tax) UnmarshalJSON(data []byte) error {
 
 // JSONSchemaExtend is used to add the additional options to the JSON schema.
 func (t Tax) JSONSchemaExtend(schema *jsonschema.Schema) {
+	if p, ok := schema.Properties.Get("prices_include"); ok {
+		p.Deprecated = true
+	}
 	if p, ok := schema.Properties.Get("rounding"); ok {
 		p.OneOf = make([]*jsonschema.Schema, len(tax.RoundingRules))
 		for i, r := range tax.RoundingRules {

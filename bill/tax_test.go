@@ -243,6 +243,10 @@ func TestTaxMergeNotes(t *testing.T) {
 func TestTaxJSONSchemaExtend(t *testing.T) {
 	eg := `{
 		"properties": {
+			"prices_include": {
+				"type": "string",
+				"title": "Prices Include"
+			},
 			"rounding": {
 				"type": "string",
 				"title": "Rounding"
@@ -259,7 +263,11 @@ func TestTaxJSONSchemaExtend(t *testing.T) {
 	tx := new(bill.Tax)
 	tx.JSONSchemaExtend(schema)
 
-	prop, ok := schema.Properties.Get("rounding")
+	prop, ok := schema.Properties.Get("prices_include")
+	require.True(t, ok)
+	assert.True(t, prop.Deprecated)
+
+	prop, ok = schema.Properties.Get("rounding")
 	require.True(t, ok)
 	assert.Len(t, prop.OneOf, 2)
 	assert.Equal(t, "precise", prop.OneOf[0].Const)
