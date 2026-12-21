@@ -85,70 +85,19 @@ var barReceipt = []menuItem{
 	{"Pizza", "1", "12.00", foodTaxes},
 }
 
+// The calculation for several included taxes is tested in the tax and bill
+// packages. This is the end-to-end example: a real receipt from a Croatian
+// bar, at its menu prices.
 func TestPricesIncludeVATAndPP(t *testing.T) {
-	wine := menuItem{"Vino", "1", "30.00", drinkTaxes}
-
 	for _, rounding := range []string{"", "currency"} {
-		t.Run("wine, rounding "+rounding, func(t *testing.T) {
-			inv := receipt(t, `["VAT","PP"]`, rounding, wine)
-			assert.Equal(t, "23.44", inv.Totals.Total.String())
-			assert.Equal(t, "5.86", rateTotal(t, inv, "VAT", "25.0%").Amount.String())
-			assert.Equal(t, "0.70", rateTotal(t, inv, "PP", "3%").Amount.String())
-			assert.Equal(t, "6.56", inv.Totals.TaxIncluded.String())
-			assert.Equal(t, "30.00", inv.Totals.Payable.String())
-		})
-
 		t.Run("bar receipt, rounding "+rounding, func(t *testing.T) {
 			inv := receipt(t, `["VAT","PP"]`, rounding, barReceipt...)
-			vat25 := rateTotal(t, inv, "VAT", "25.0%")
-			pp := rateTotal(t, inv, "PP", "3%")
+			assert.Equal(t, "3.48", rateTotal(t, inv, "VAT", "25.0%").Amount.String())
+			assert.Equal(t, "0.42", rateTotal(t, inv, "PP", "3%").Amount.String())
 			vat13 := rateTotal(t, inv, "VAT", "13.0%")
-			t.Logf("VAT 25%%: %s → %s; PP: %s → %s; VAT 13%%: %s → %s; total %s; payable %s",
-				vat25.Base, vat25.Amount, pp.Base, pp.Amount, vat13.Base, vat13.Amount,
-				inv.Totals.Total, inv.Totals.Payable)
-			assert.Equal(t, "3.48", vat25.Amount.String())
-			assert.Equal(t, "0.42", pp.Amount.String())
 			assert.Equal(t, "4.05", vat13.Amount.String())
 			assert.Equal(t, "31.15", vat13.Base.String())
 			assert.Equal(t, "53.00", inv.Totals.Payable.String())
 		})
 	}
-
-	t.Run("food has no PP, so its price includes only VAT", func(t *testing.T) {
-		inv := receipt(t, `["VAT","PP"]`, "", menuItem{"Pizza", "1", "11.30", foodTaxes})
-		assert.Equal(t, "10.00", inv.Totals.Total.String())
-		assert.Equal(t, "11.30", inv.Totals.Payable.String())
-		assert.Nil(t, inv.Totals.Taxes.Category("PP"))
-	})
-
-	t.Run("including only VAT adds PP on top, as before", func(t *testing.T) {
-		inv := receipt(t, `"VAT"`, "", wine)
-		assert.Equal(t, "24.00", inv.Totals.Total.String())
-		assert.Equal(t, "30.72", inv.Totals.Payable.String())
-	})
-
-	t.Run("removing the included taxes keeps the amount payable", func(t *testing.T) {
-		inv := receipt(t, `["VAT","PP"]`, "", barReceipt...)
-		require.NoError(t, inv.RemoveIncludedTaxes())
-		assert.True(t, inv.Tax.PricesInclude.IsEmpty())
-		assert.Equal(t, "53.00", inv.Totals.Payable.String())
-		assert.Equal(t, "3.2813", inv.Lines[0].Item.Price.String(), "4.20 / 1.28")
-		assert.Equal(t, "10.6195", inv.Lines[7].Item.Price.String(), "12.00 / 1.13")
-	})
-}
-
-func TestPricesIncludeJSON(t *testing.T) {
-	t.Run("a single category stays a string", func(t *testing.T) {
-		inv := receipt(t, `"VAT"`, "", barReceipt[0])
-		data, err := json.Marshal(inv.Tax)
-		require.NoError(t, err)
-		assert.Contains(t, string(data), `"prices_include":"VAT"`)
-	})
-
-	t.Run("several categories are a list", func(t *testing.T) {
-		inv := receipt(t, `["VAT","PP"]`, "", barReceipt[0])
-		data, err := json.Marshal(inv.Tax)
-		require.NoError(t, err)
-		assert.Contains(t, string(data), `"prices_include":["VAT","PP"]`)
-	})
 }

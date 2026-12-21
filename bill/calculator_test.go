@@ -13,6 +13,7 @@ import (
 	"github.com/invopop/gobl/pay"
 	"github.com/invopop/gobl/regimes/br"
 	"github.com/invopop/gobl/regimes/es"
+	"github.com/invopop/gobl/regimes/hr"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/tax"
 	"github.com/stretchr/testify/assert"
@@ -797,5 +798,76 @@ func TestCalculatePricesIncludeCurrencyRounding(t *testing.T) {
 		assert.Equal(t, "1239.67", vat.Base.String())
 		assert.Equal(t, "260.33", vat.Amount.String())
 		assert.Equal(t, "1239.67", irpf.Base.String())
+	})
+}
+
+// A price can include several taxes on the same base, such as Croatia's VAT
+// and its consumption tax (PP) on drinks.
+func TestCalculatePricesIncludeSeveralCategories(t *testing.T) {
+	vat25 := &tax.Combo{Category: tax.CategoryVAT, Percent: num.NewPercentage(250, 3)}
+	vat13 := &tax.Combo{Category: tax.CategoryVAT, Percent: num.NewPercentage(130, 3)}
+	pp3 := &tax.Combo{Category: hr.TaxCategoryPP, Percent: num.NewPercentage(3, 2)}
+	taxes := func(combos ...*tax.Combo) tax.Set {
+		set := make(tax.Set, len(combos))
+		for i, c := range combos {
+			cc := *c
+			set[i] = &cc
+		}
+		return set
+	}
+	line := func(name string, cents int64, combos ...*tax.Combo) *bill.Line {
+		return &bill.Line{
+			Quantity: num.MakeAmount(1, 0),
+			Item:     &org.Item{Name: name, Price: num.NewAmount(cents, 2)},
+			Taxes:    taxes(combos...),
+		}
+	}
+	receipt := func(t *testing.T, includes tax.CategoryCodes, lines ...*bill.Line) *bill.Invoice {
+		t.Helper()
+		inv := baseInvoice(t, lines...)
+		inv.Supplier.TaxID = &tax.Identity{Country: "HR", Code: "12345678903"}
+		inv.Customer = nil
+		inv.Tax.PricesInclude = includes
+		return inv
+	}
+	vatAndPP := tax.CategoryCodes{tax.CategoryVAT, hr.TaxCategoryPP}
+
+	t.Run("the totals take out every included tax", func(t *testing.T) {
+		inv := receipt(t, vatAndPP, line("Wine", 3000, vat25, pp3))
+		require.NoError(t, inv.Calculate())
+		assert.Equal(t, "30.00", inv.Totals.Sum.String())
+		assert.Equal(t, "6.56", inv.Totals.TaxIncluded.String(), "VAT 5.86 and PP 0.70")
+		assert.Equal(t, "23.44", inv.Totals.Total.String())
+		assert.Equal(t, "6.56", inv.Totals.Tax.String())
+		assert.Equal(t, "30.00", inv.Totals.Payable.String())
+	})
+
+	t.Run("a tax not in the list is added on top", func(t *testing.T) {
+		inv := receipt(t, tax.CategoryCodes{tax.CategoryVAT}, line("Wine", 3000, vat25, pp3))
+		require.NoError(t, inv.Calculate())
+		assert.Equal(t, "6.00", inv.Totals.TaxIncluded.String())
+		assert.Equal(t, "24.00", inv.Totals.Total.String())
+		assert.Equal(t, "30.72", inv.Totals.Payable.String())
+	})
+
+	t.Run("removing the included taxes keeps the amount payable", func(t *testing.T) {
+		inv := receipt(t, vatAndPP,
+			line("Beer", 420, vat25, pp3),
+			line("Pizza", 1200, vat13),
+		)
+		inv.Charges = []*bill.Charge{{
+			Reason: "Cover",
+			Amount: num.MakeAmount(200, 2),
+			Taxes:  taxes(vat25, pp3),
+		}}
+		require.NoError(t, inv.Calculate())
+		require.Equal(t, "18.20", inv.Totals.Payable.String())
+
+		require.NoError(t, inv.RemoveIncludedTaxes())
+		assert.True(t, inv.Tax.PricesInclude.IsEmpty())
+		assert.Equal(t, "3.2813", inv.Lines[0].Item.Price.String(), "4.20 / 1.28")
+		assert.Equal(t, "10.6195", inv.Lines[1].Item.Price.String(), "12.00 / 1.13")
+		assert.Equal(t, "1.5625", inv.Charges[0].Amount.String(), "2.00 / 1.28")
+		assert.Equal(t, "18.20", inv.Totals.Payable.String())
 	})
 }

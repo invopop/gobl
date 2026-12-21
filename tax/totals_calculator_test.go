@@ -12,6 +12,7 @@ import (
 	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/regimes/br"
 	"github.com/invopop/gobl/regimes/es"
+	"github.com/invopop/gobl/regimes/hr"
 	"github.com/invopop/gobl/regimes/it"
 	"github.com/invopop/gobl/regimes/pt"
 	"github.com/invopop/gobl/tax"
@@ -1696,4 +1697,139 @@ func includedCodes(code cbc.Code) tax.CategoryCodes {
 		return nil
 	}
 	return tax.CategoryCodes{code}
+}
+
+// A price can include several taxes on the same base, such as Croatia's VAT
+// and its consumption tax (PP) on drinks: a drink at 30.00 with 25% VAT and
+// 3% PP has a base of 30.00 / 1.28 = 23.44.
+func TestTotalCalculatorSeveralIncludedCategories(t *testing.T) {
+	date := cal.MakeDate(2026, 7, 9)
+	zero := currency.EUR.Def().Zero()
+	calculate := func(t *testing.T, rounding cbc.Key, includes tax.CategoryCodes, lines ...tax.TaxableLine) (*tax.Total, error) {
+		t.Helper()
+		tc := &tax.TotalCalculator{
+			Country:  "HR",
+			Currency: currency.EUR,
+			Rounding: rounding,
+			Date:     date,
+			Lines:    lines,
+			Includes: includes,
+		}
+		tot := new(tax.Total)
+		err := tc.Calculate(tot)
+		tot.Round(zero)
+		return tot, err
+	}
+	vatAndPP := tax.CategoryCodes{tax.CategoryVAT, hr.TaxCategoryPP}
+	vat25 := &tax.Combo{Category: tax.CategoryVAT, Percent: num.NewPercentage(250, 3)}
+	vat13 := &tax.Combo{Category: tax.CategoryVAT, Percent: num.NewPercentage(130, 3)}
+	pp3 := &tax.Combo{Category: hr.TaxCategoryPP, Percent: num.NewPercentage(3, 2)}
+	line := func(cents int64, combos ...*tax.Combo) tax.TaxableLine {
+		set := make(tax.Set, len(combos))
+		for i, c := range combos {
+			cc := *c
+			set[i] = &cc
+		}
+		return &taxableLine{taxes: set, amount: num.MakeAmount(cents, 2)}
+	}
+	rate := func(t *testing.T, tot *tax.Total, cat cbc.Code, percent string) *tax.RateTotal {
+		t.Helper()
+		ct := tot.Category(cat)
+		require.NotNil(t, ct, cat)
+		for _, rt := range ct.Rates {
+			if rt.Percent.String() == percent {
+				return rt
+			}
+		}
+		require.FailNow(t, "rate not found", "%s %s", cat, percent)
+		return nil
+	}
+
+	// The drinks of the bar receipt below cost 17.80, a base of 13.90625.
+	// Precise rounds that base on its own; currency rounding makes the base
+	// and the taxes add up to 17.80, as the receipt does.
+	drinksBase := map[cbc.Key]string{
+		tax.RoundingRulePrecise:  "13.91",
+		tax.RoundingRuleCurrency: "13.90",
+	}
+
+	for _, rounding := range []cbc.Key{tax.RoundingRulePrecise, tax.RoundingRuleCurrency} {
+		t.Run("one line with both taxes, "+rounding.String(), func(t *testing.T) {
+			tot, err := calculate(t, rounding, vatAndPP, line(3000, vat25, pp3))
+			require.NoError(t, err)
+			vat := rate(t, tot, tax.CategoryVAT, "25.0%")
+			pp := rate(t, tot, hr.TaxCategoryPP, "3%")
+			assert.Equal(t, "23.44", vat.Base.String())
+			assert.Equal(t, "5.86", vat.Amount.String())
+			assert.Equal(t, "23.44", pp.Base.String())
+			assert.Equal(t, "0.70", pp.Amount.String())
+		})
+
+		t.Run("the order of a line's taxes does not matter, "+rounding.String(), func(t *testing.T) {
+			tot, err := calculate(t, rounding, vatAndPP, line(3000, pp3, vat25))
+			require.NoError(t, err)
+			assert.Equal(t, "5.86", rate(t, tot, tax.CategoryVAT, "25.0%").Amount.String())
+			assert.Equal(t, "0.70", rate(t, tot, hr.TaxCategoryPP, "3%").Amount.String())
+		})
+
+		t.Run("lines with different included taxes, "+rounding.String(), func(t *testing.T) {
+			// a bar receipt: drinks with VAT and PP, food with VAT only. The
+			// receipt shows VAT 25% 3.48 and PP 0.42 on a base of 13.90, and
+			// VAT 13% 4.05 on 31.15.
+			tot, err := calculate(t, rounding, vatAndPP,
+				line(420, vat25, pp3),
+				line(460, vat25, pp3),
+				line(800, vat25, pp3),
+				line(100, vat25, pp3),
+				line(1290, vat13),
+				line(610, vat13),
+				line(420, vat13),
+				line(1200, vat13),
+			)
+			require.NoError(t, err)
+			drinks := rate(t, tot, tax.CategoryVAT, "25.0%")
+			pp := rate(t, tot, hr.TaxCategoryPP, "3%")
+			food := rate(t, tot, tax.CategoryVAT, "13.0%")
+			assert.Equal(t, drinksBase[rounding], drinks.Base.String())
+			assert.Equal(t, "3.48", drinks.Amount.String())
+			assert.Equal(t, drinksBase[rounding], pp.Base.String())
+			assert.Equal(t, "0.42", pp.Amount.String())
+			assert.Equal(t, "31.15", food.Base.String())
+			assert.Equal(t, "4.05", food.Amount.String())
+		})
+
+		t.Run("a line includes only the listed taxes it has, "+rounding.String(), func(t *testing.T) {
+			tot, err := calculate(t, rounding, vatAndPP, line(1130, vat13))
+			require.NoError(t, err)
+			vat := rate(t, tot, tax.CategoryVAT, "13.0%")
+			assert.Equal(t, "10.00", vat.Base.String())
+			assert.Equal(t, "1.30", vat.Amount.String())
+			assert.Nil(t, tot.Category(hr.TaxCategoryPP))
+		})
+
+		t.Run("a tax not in the list is added on top, "+rounding.String(), func(t *testing.T) {
+			tot, err := calculate(t, rounding, tax.CategoryCodes{tax.CategoryVAT}, line(3000, vat25, pp3))
+			require.NoError(t, err)
+			assert.Equal(t, "24.00", rate(t, tot, tax.CategoryVAT, "25.0%").Base.String())
+			assert.Equal(t, "0.72", rate(t, tot, hr.TaxCategoryPP, "3%").Amount.String())
+		})
+	}
+
+	t.Run("error including a retained category in the list", func(t *testing.T) {
+		tc := &tax.TotalCalculator{
+			Country:  "ES",
+			Currency: currency.EUR,
+			Rounding: tax.RoundingRuleCurrency,
+			Date:     date,
+			Includes: tax.CategoryCodes{tax.CategoryVAT, es.TaxCategoryIRPF},
+			Lines: []tax.TaxableLine{&taxableLine{
+				taxes: tax.Set{
+					{Category: tax.CategoryVAT, Rate: tax.RateGeneral},
+					{Category: es.TaxCategoryIRPF, Percent: num.NewPercentage(15, 2)},
+				},
+				amount: num.MakeAmount(10000, 2),
+			}},
+		}
+		require.ErrorContains(t, tc.Calculate(new(tax.Total)), "cannot include retained category 'IRPF'")
+	})
 }
