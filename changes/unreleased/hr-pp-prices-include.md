@@ -8,4 +8,4 @@
 
 - `bill`: **breaking** for Go code: `Tax.PricesInclude` is a `tax.CategoryCodes` list instead of a `cbc.Code`. Use `PricesInclude.Has(tax.CategoryVAT)` to check it, and `tax.CategoryCodes{tax.CategoryVAT}` to set it.
 - `tax`: **breaking** for Go code: `TotalCalculator.Includes` is a `CategoryCodes` list.
-- `it-ticket-v1`: rule 03 checks each category of `prices_include`.
+- `it-ticket-v1`: rule `GOBL-IT-TICKET-BILL-INVOICE-03` still allows only `VAT` in `prices_include`, and now checks each category of the list.
