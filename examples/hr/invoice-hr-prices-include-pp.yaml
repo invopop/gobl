@@ -1,0 +1,51 @@
+# A catering receipt with menu prices. Drink prices include VAT and the
+# consumption tax (PP); food prices include VAT only. Both taxes have the
+# same base, so GOBL divides a beer by 1.28 (1 + 25 % + 3 %) and the pizza
+# by 1.13.
+$schema: "https://gobl.org/draft-0/bill/invoice"
+$regime: "HR"
+uuid: "019b3e6a-2f41-7c18-9d2e-5a7b8c9d0e1f"
+type: standard
+series: "POS1"
+code: "1002"
+issue_date: "2026-12-21"
+currency: "EUR"
+tax:
+  prices_include: [VAT, PP]
+
+supplier:
+  tax_id:
+    country: "HR"
+    code: "12345678903"
+  name: "Pizzeria Ilica d.o.o."
+  addresses:
+    - num: "10"
+      street: "Ilica"
+      locality: "Zagreb"
+      region: "Grad Zagreb"
+      code: "10000"
+      country: "HR"
+
+lines:
+  # Draught beer
+  - quantity: 2
+    item:
+      name: "Točeno pivo 0,5 l"
+      price: "4.00"
+    taxes:
+      - cat: VAT
+        rate: general
+      - cat: PP
+        percent: "3%"
+
+  - quantity: 1
+    item:
+      name: "Pizza Margherita"
+      price: "9.00"
+    taxes:
+      - cat: VAT
+        rate: reduced
+
+payment:
+  instructions:
+    key: "cash"

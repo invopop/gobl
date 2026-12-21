@@ -1,0 +1,132 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "4568bd70527f597c4fdd733cde44c1812017a52a9e51b91a7896f98729955657"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/bill/invoice",
+		"$regime": "HR",
+		"uuid": "019b3e6a-2f41-7c18-9d2e-5a7b8c9d0e1f",
+		"type": "standard",
+		"series": "POS1",
+		"code": "1002",
+		"issue_date": "2026-12-21",
+		"currency": "EUR",
+		"tax": {
+			"prices_include": [
+				"VAT",
+				"PP"
+			]
+		},
+		"supplier": {
+			"name": "Pizzeria Ilica d.o.o.",
+			"tax_id": {
+				"country": "HR",
+				"code": "12345678903"
+			},
+			"addresses": [
+				{
+					"num": "10",
+					"street": "Ilica",
+					"locality": "Zagreb",
+					"region": "Grad Zagreb",
+					"code": "10000",
+					"country": "HR"
+				}
+			]
+		},
+		"lines": [
+			{
+				"i": 1,
+				"quantity": "2",
+				"item": {
+					"name": "Točeno pivo 0,5 l",
+					"price": "4.00"
+				},
+				"sum": "8.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "general",
+						"percent": "25.0%"
+					},
+					{
+						"cat": "PP",
+						"percent": "3%"
+					}
+				],
+				"total": "8.00"
+			},
+			{
+				"i": 2,
+				"quantity": "1",
+				"item": {
+					"name": "Pizza Margherita",
+					"price": "9.00"
+				},
+				"sum": "9.00",
+				"taxes": [
+					{
+						"cat": "VAT",
+						"key": "standard",
+						"rate": "reduced",
+						"percent": "13.0%"
+					}
+				],
+				"total": "9.00"
+			}
+		],
+		"payment": {
+			"instructions": {
+				"key": "cash"
+			}
+		},
+		"totals": {
+			"sum": "17.00",
+			"tax_included": "2.79",
+			"total": "14.21",
+			"taxes": {
+				"categories": [
+					{
+						"code": "VAT",
+						"rates": [
+							{
+								"key": "standard",
+								"base": "6.25",
+								"percent": "25.0%",
+								"amount": "1.56"
+							},
+							{
+								"key": "standard",
+								"base": "7.96",
+								"percent": "13.0%",
+								"amount": "1.04"
+							}
+						],
+						"amount": "2.60"
+					},
+					{
+						"code": "PP",
+						"rates": [
+							{
+								"base": "6.25",
+								"percent": "3%",
+								"amount": "0.19"
+							}
+						],
+						"amount": "0.19"
+					}
+				],
+				"sum": "2.79"
+			},
+			"tax": "2.79",
+			"total_with_tax": "17.00",
+			"payable": "17.00"
+		}
+	}
+}
