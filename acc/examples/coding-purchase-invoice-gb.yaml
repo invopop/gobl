@@ -1,0 +1,25 @@
+$schema: "https://gobl.org/draft-0/acc/coding"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c13"
+ledger:
+  uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15"
+series: "PR"
+code: "000214"
+invoice:
+  uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e12"
+  code: "US-40417"
+  issue_date: "2026-06-02"
+currency: "USD"
+lines:
+  - ref: "L1"
+    description: "Design software licence"
+    amount: "1904.76"
+    account: "7700"
+    cost_center: "STUDIO"
+    taxes: ["P-RC"]
+  - ref: "L2"
+    description: "Support"
+    amount: "495.24"
+    account: "7600"
+    taxes: ["P-RC"]
+meta:
+  note: "Annual design software licence and support from a US supplier."

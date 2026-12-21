@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/acc/coding",
+  "$ref": "#/$defs/acc.Coding",
+  "$defs": {
+    "acc.Coding": {
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "UUID",
+          "description": "Universally Unique Identifier."
+        },
+        "ledger": {
+          "$ref": "https://gobl.org/draft-0/acc/ref",
+          "title": "Ledger",
+          "description": "Ledger the coding is for. Its charts provide the accounts and tax codes."
+        },
+        "series": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Series",
+          "description": "Series the coding's code belongs to, such as the ledger's register of\nthe invoices it receives."
+        },
+        "code": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Code",
+          "description": "Code that identifies the coding in the ledger, usually a sequential\nnumber, for people to refer to it by. May be left empty while the\ncoding is drafted, but is required to sign it."
+        },
+        "invoice": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Invoice",
+          "description": "Invoice that is coded. Like the payment, order or delivery, it's linked\nby its UUID; the series, code and issue date are for people to read."
+        },
+        "payment": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Payment",
+          "description": "Payment that is coded."
+        },
+        "order": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Order",
+          "description": "Order that is coded."
+        },
+        "delivery": {
+          "$ref": "https://gobl.org/draft-0/org/document-ref",
+          "title": "Delivery",
+          "description": "Delivery that is coded."
+        },
+        "currency": {
+          "$ref": "https://gobl.org/draft-0/currency/code",
+          "title": "Currency",
+          "description": "Currency of the amounts, the document's."
+        },
+        "lines": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/line"
+          },
+          "type": "array",
+          "title": "Lines",
+          "description": "Lines that code the document's amounts."
+        },
+        "totals": {
+          "$ref": "#/$defs/acc.CodingTotals",
+          "title": "Totals",
+          "description": "Totals of the amounts coded (calculated).",
+          "calculated": true
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the coding."
+        }
+      },
+      "type": "object",
+      "required": [
+        "ledger",
+        "currency"
+      ],
+      "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers, projects and tax codes the amounts of its lines, charges and discounts go to.",
+      "examples": [
+        {
+          "code": "000123",
+          "currency": "EUR",
+          "invoice": {
+            "code": "1012",
+            "issue_date": "2026-11-20",
+            "series": "F1",
+            "uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c"
+          },
+          "ledger": {
+            "code": "PROVIDE-ONE-2026"
+          },
+          "lines": [
+            {
+              "account": "629",
+              "amount": "800.00",
+              "description": "Office chairs",
+              "i": 1,
+              "ref": "L1",
+              "taxes": [
+                "P-VAT21"
+              ]
+            },
+            {
+              "account": "629",
+              "amount": "300.00",
+              "cost_center": "MKT",
+              "description": "Launch campaign",
+              "i": 2,
+              "ref": "L2",
+              "taxes": [
+                "P-VAT21-ND"
+              ]
+            },
+            {
+              "account": "629",
+              "amount": "200.00",
+              "cost_center": "OPS",
+              "description": "Launch campaign",
+              "i": 3,
+              "project": "LAUNCH",
+              "ref": "L2",
+              "taxes": [
+                "P-VAT21-ND"
+              ]
+            },
+            {
+              "account": "624",
+              "amount": "25.00",
+              "description": "Delivery",
+              "i": 4,
+              "ref": "C1",
+              "taxes": [
+                "P-VAT21"
+              ]
+            },
+            {
+              "account": "629",
+              "amount": "-50.00",
+              "description": "Loyalty discount",
+              "i": 5,
+              "ref": "D1",
+              "taxes": [
+                "P-VAT21"
+              ]
+            }
+          ],
+          "series": "R2026",
+          "totals": {
+            "total": "1275.00"
+          }
+        }
+      ]
+    },
+    "acc.CodingTotals": {
+      "properties": {
+        "total": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Total",
+          "description": "Total coded, rounded to the currency as a document's totals are: the\ndocument's total without tax."
+        }
+      },
+      "type": "object",
+      "required": [
+        "total"
+      ],
+      "description": "CodingTotals add up the amounts a coding codes."
+    }
+  }
+}

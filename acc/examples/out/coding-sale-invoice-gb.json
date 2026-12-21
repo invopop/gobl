@@ -1,0 +1,70 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "2bcbcbecf4f14de8f6244c8f73f7ead59c36ba8bb5a4c97f375377f20630e175"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/coding",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c12",
+		"ledger": {
+			"code": "MAPLE-FINCH-2026-27"
+		},
+		"invoice": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e11",
+			"issue_date": "2026-05-14",
+			"series": "INV",
+			"code": "00872"
+		},
+		"currency": "GBP",
+		"lines": [
+			{
+				"i": 1,
+				"ref": "L1",
+				"description": "Website design",
+				"amount": "3200.00",
+				"account": "4001",
+				"taxes": [
+					"S-STD"
+				]
+			},
+			{
+				"i": 2,
+				"ref": "L2",
+				"description": "Printed brochures",
+				"amount": "150.00",
+				"account": "4001",
+				"taxes": [
+					"S-ZERO"
+				]
+			},
+			{
+				"i": 3,
+				"ref": "L3",
+				"description": "Photography",
+				"amount": "850.00",
+				"account": "4002",
+				"cost_center": "STUDIO",
+				"taxes": [
+					"S-STD"
+				]
+			},
+			{
+				"i": 4,
+				"ref": "D1",
+				"description": "Early payment discount",
+				"amount": "-160.00",
+				"account": "4009",
+				"taxes": [
+					"S-STD"
+				]
+			}
+		],
+		"totals": {
+			"total": "4040.00"
+		}
+	}
+}

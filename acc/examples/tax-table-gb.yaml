@@ -1,0 +1,81 @@
+$schema: "https://gobl.org/draft-0/acc/tax-table"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c16"
+$regime: "GB"
+code: "UK-VAT"
+name: "UK VAT codes"
+description: "Tax codes for a UK company that sells in the UK and abroad, and buys services from overseas."
+rows:
+  - code: "S-STD"
+    name: "Sales at the standard rate"
+    side: "sale"
+    cat: "VAT"
+    rate: "general"
+    profile: "charged"
+    match:
+      - keys: ["standard"]
+        parties: ["domestic"]
+  - code: "S-RED"
+    name: "Sales at the reduced rate"
+    side: "sale"
+    cat: "VAT"
+    rate: "reduced"
+    profile: "charged"
+  - code: "S-ZERO"
+    name: "Zero-rated sales"
+    side: "sale"
+    cat: "VAT"
+    key: "zero"
+    profile: "charged"
+    match:
+      - keys: ["zero"]
+        parties: ["domestic"]
+  - code: "S-EXEMPT"
+    name: "Exempt sales"
+    side: "sale"
+    cat: "VAT"
+    key: "exempt"
+    profile: "none"
+  - code: "S-EXPORT"
+    name: "Sales outside the UK"
+    description: "Goods exported and services supplied to customers outside the UK, including the EU."
+    side: "sale"
+    cat: "VAT"
+    key: "export"
+    profile: "none"
+    match:
+      - keys: ["export", "outside-scope"]
+        parties: ["eu", "foreign"]
+  - code: "P-STD"
+    name: "Purchases at the standard rate"
+    side: "purchase"
+    cat: "VAT"
+    rate: "general"
+    profile: "charged"
+    match:
+      - keys: ["standard"]
+        parties: ["domestic"]
+  - code: "P-ZERO"
+    name: "Zero-rated purchases"
+    side: "purchase"
+    cat: "VAT"
+    key: "zero"
+    profile: "charged"
+  - code: "P-RC"
+    name: "Services from overseas, reverse charge"
+    description: "Services bought from suppliers outside the UK, on which the company accounts for the VAT itself and reclaims it."
+    side: "purchase"
+    cat: "VAT"
+    key: "reverse-charge"
+    profile: "self-assessed"
+    match:
+      - keys: ["reverse-charge", "outside-scope"]
+        parties: ["eu", "foreign"]
+  - code: "P-NOVAT"
+    name: "Purchases outside the scope of VAT"
+    side: "purchase"
+    cat: "VAT"
+    key: "outside-scope"
+    profile: "none"
+    match:
+      - keys: ["outside-scope", "none"]
+        parties: ["domestic"]

@@ -1,0 +1,18 @@
+$schema: "https://gobl.org/draft-0/acc/ledger"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15"
+code: "MAPLE-FINCH-2026-27"
+name: "Maple & Finch Ltd, year ending 31 March 2027"
+party:
+  name: "Maple & Finch Ltd"
+  tax_id:
+    country: "GB"
+    code: "844281425"
+currency: "GBP"
+chart:
+  code: "UK-NOMINAL"
+taxes:
+  code: "UK-VAT"
+period:
+  label: "2026-27"
+  start: "2026-04-01"
+  end: "2027-03-31"

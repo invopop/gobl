@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/acc/line",
+  "$ref": "#/$defs/acc.Line",
+  "$defs": {
+    "acc.Line": {
+      "properties": {
+        "i": {
+          "type": "integer",
+          "title": "Index",
+          "description": "Index of the line in the coding (calculated).",
+          "calculated": true
+        },
+        "ref": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Reference",
+          "description": "Ref of the part of the document the line codes, such as one of its\nlines, charges or discounts, in whatever form the coding's maker uses.\nSeveral lines may have the same ref, each coding part of it."
+        },
+        "description": {
+          "type": "string",
+          "title": "Description",
+          "description": "Description of what the line codes, for people to read, such as the\nname of the item, or of the group of lines, it stands for."
+        },
+        "amount": {
+          "$ref": "https://gobl.org/draft-0/num/amount",
+          "title": "Amount",
+          "description": "Amount coded, in the document's currency and without tax: negative for\ndiscounts. It may have more decimal places than the currency, as\namounts taken from prices that include tax do."
+        },
+        "account": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Account",
+          "description": "Code of the account in the ledger's chart of accounts."
+        },
+        "cost_center": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Cost Center",
+          "description": "Code of the cost center."
+        },
+        "project": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Project",
+          "description": "Code of the project."
+        },
+        "taxes": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/cbc/code"
+          },
+          "type": "array",
+          "title": "Taxes",
+          "description": "Codes from the ledger's tax table, one for each tax category."
+        }
+      },
+      "type": "object",
+      "required": [
+        "i",
+        "amount"
+      ],
+      "description": "Line codes an amount of the document: all or part of one of its lines, charges or discounts, a group of them, or the document as a whole."
+    }
+  }
+}

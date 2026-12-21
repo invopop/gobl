@@ -1,0 +1,50 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "25dde142f15211aa493610605a905c97ee237bd295cc9f07c269dfdcee4573ad"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/rel/partnership",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c08",
+		"supplier": {
+			"name": "Atelier Lumière SARL",
+			"tax_id": {
+				"country": "FR",
+				"code": "44732829320"
+			}
+		},
+		"customer": {
+			"name": "Lightworks Inc.",
+			"tax_id": {
+				"country": "US"
+			},
+			"addresses": [
+				{
+					"street": "200 Market Street",
+					"locality": "San Francisco",
+					"region": "CA",
+					"code": "94105",
+					"country": "US"
+				}
+			]
+		},
+		"supplier_code": "EXP-0012",
+		"currency": "USD",
+		"payment_terms": {
+			"key": "deferred",
+			"notes": "30 days from the invoice date"
+		},
+		"period": {
+			"start": "2026-01-01"
+		},
+		"notes": [
+			{
+				"text": "Prices are agreed in US dollars and shipped DAP San Francisco."
+			}
+		]
+	}
+}

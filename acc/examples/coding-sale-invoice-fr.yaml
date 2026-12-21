@@ -1,0 +1,33 @@
+$schema: "https://gobl.org/draft-0/acc/coding"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c02"
+ledger:
+  uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c05"
+  code: "ATELIER-2025-26"
+invoice:
+  uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf2e01"
+  series: "FA"
+  code: "2026-0153"
+  issue_date: "2026-02-12"
+currency: "EUR"
+lines:
+  - ref: "L1"
+    description: "Handmade chairs"
+    amount: "1250.00"
+    account: "707"
+    taxes: ["S-TVA20"]
+  - ref: "L2"
+    description: "Restoration work"
+    amount: "480.00"
+    account: "706"
+    cost_center: "ATELIER"
+    taxes: ["S-TVA20-ENC"]
+  - ref: "L3"
+    description: "Books"
+    amount: "64.00"
+    account: "707"
+    taxes: ["S-TVA55"]
+  - ref: "D1"
+    description: "Trade discount"
+    amount: "-62.50"
+    account: "709"
+    taxes: ["S-TVA20"]
