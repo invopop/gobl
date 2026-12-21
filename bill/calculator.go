@@ -172,11 +172,9 @@ func calculate(doc billable) error {
 	}
 
 	// Remove any included taxes from the total.
-	ct := t.Taxes.Category(pit)
-	if ct != nil {
-		ti := ct.Amount
-		t.TaxIncluded = &ti
-		t.Total = t.Total.Subtract(ti)
+	if ti := t.Taxes.Included(); ti != nil {
+		t.TaxIncluded = ti
+		t.Total = t.Total.MatchPrecision(*ti).Subtract(*ti)
 	}
 
 	// Calculate the total with *all* the taxes.
@@ -286,14 +284,76 @@ func canRemoveIncludedTaxes(doc billable) bool {
 		// Calculations are skipped entirely.
 		return false
 	}
-	return doc.getTax() != nil && !doc.getTax().PricesInclude.IsEmpty()
+	if doc.getTax() != nil && !doc.getTax().PricesInclude.IsEmpty() {
+		return true
+	}
+	for _, ts := range taxSets(doc) {
+		for _, c := range ts {
+			if c != nil && c.Included {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// taxSets provides the taxes of all the document's lines, discounts, and
+// charges.
+func taxSets(doc billable) []tax.Set {
+	var sets []tax.Set
+	for _, l := range doc.getLines() {
+		if l != nil {
+			sets = append(sets, l.Taxes)
+		}
+	}
+	for _, d := range doc.getDiscounts() {
+		if d != nil {
+			sets = append(sets, d.Taxes)
+		}
+	}
+	for _, c := range doc.getCharges() {
+		if c != nil {
+			sets = append(sets, c.Taxes)
+		}
+	}
+	return sets
+}
+
+// markIncludedTaxes sets the included flag on all the document's taxes with
+// the category defined in the tax object's prices include property, needed for
+// documents calculated before the flag was available.
+func markIncludedTaxes(doc billable) {
+	tx := doc.getTax()
+	if tx == nil || tx.PricesInclude.IsEmpty() {
+		return
+	}
+	for _, ts := range taxSets(doc) {
+		if c := ts.Get(tx.PricesInclude); c != nil && c.Percent != nil {
+			c.Included = true
+		}
+	}
+}
+
+// withoutIncluded provides a copy of the taxes with none marked as included.
+func withoutIncluded(ts tax.Set) tax.Set {
+	if ts == nil {
+		return nil
+	}
+	ns := make(tax.Set, len(ts))
+	for i, c := range ts {
+		if c != nil {
+			c2 := *c
+			c2.Included = false
+			ns[i] = &c2
+		}
+	}
+	return ns
 }
 
 func removeIncludedTaxes(doc billable) error {
 	if !canRemoveIncludedTaxes(doc) {
 		return nil
 	}
-	tpi := doc.getTax().PricesInclude
 
 	// The original totals are needed to maintain the amount payable.
 	if err := ensureCalculated(doc); err != nil {
@@ -303,27 +363,31 @@ func removeIncludedTaxes(doc billable) error {
 		return nil
 	}
 	payable := doc.getTotals().Payable
+	markIncludedTaxes(doc)
 
 	doc.setTotals(new(Totals))
 	lines := doc.getLines()
 	for i, l := range doc.getLines() {
-		lines[i] = removeLineIncludedTaxes(l, tpi)
+		lines[i] = removeLineIncludedTaxes(l)
 	}
 
 	discounts := doc.getDiscounts()
 	if len(discounts) > 0 {
 		for i, l := range discounts {
-			discounts[i] = l.removeIncludedTaxes(tpi)
+			discounts[i] = l.removeIncludedTaxes()
 		}
 	}
 	charges := doc.getCharges()
 	if len(charges) > 0 {
 		for i, l := range charges {
-			charges[i] = l.removeIncludedTaxes(tpi)
+			charges[i] = l.removeIncludedTaxes()
 		}
 	}
 
 	tx := doc.getTax()
+	if tx == nil {
+		tx = new(Tax)
+	}
 	tx.PricesInclude = ""
 
 	// Tax-exclusive prices need more decimal places than the currency to
@@ -332,6 +396,7 @@ func removeIncludedTaxes(doc billable) error {
 	// itself is respected.
 	if tx.Rounding == "" && doc.RegimeDef().GetRoundingRule() == tax.RoundingRuleCurrency {
 		tx.Rounding = tax.RoundingRulePrecise
+		doc.setTax(tx)
 	}
 
 	// Account for any rounding errors that we just can't handle

@@ -13,8 +13,11 @@ func (tc *TotalCalculator) calculatePreciseTotals(t *Total, taxLines []*taxLine)
 		tl.total = tl.total.RescaleUp(tc.zero.Exp() + 2)
 	}
 
-	if err := tc.removeIncludedTaxes(taxLines); err != nil {
-		return err
+	// remove all the included taxes from the line totals
+	for _, tl := range taxLines {
+		if p := tl.taxes.IncludedPercent(); p != nil {
+			tl.total = tl.total.Remove(*p)
+		}
 	}
 
 	// Go through each line and add the total to the base of each tax
@@ -27,27 +30,6 @@ func (tc *TotalCalculator) calculatePreciseTotals(t *Total, taxLines []*taxLine)
 	}
 
 	t.calculatePreciseFinalSums(tc.zero)
-	return nil
-}
-
-// removeIncludedTaxes performs a pre-loop to update all the line totals
-// with the total minus the included tax.
-func (tc *TotalCalculator) removeIncludedTaxes(taxLines []*taxLine) error {
-	if tc.Includes.IsEmpty() {
-		return nil
-	}
-	for _, tl := range taxLines {
-		if c := tl.taxes.Get(tc.Includes); c != nil {
-			if err := tc.checkIncludedCombo(c); err != nil {
-				return err
-			}
-			if c.Percent == nil {
-				// no taxes, skip
-				continue
-			}
-			tl.total = tl.total.Remove(*c.Percent)
-		}
-	}
 	return nil
 }
 

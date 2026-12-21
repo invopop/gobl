@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f497c3e911c4c02dcdd0d98fd86bcfbaaac6533da6de9f592685fe7c7a410d9f"
+			"val": "3b3e00312db4e90e327b79581ad5c2694d462296eedb709b0fee4344a7e05c8a"
 		}
 	},
 	"doc": {
@@ -68,7 +68,8 @@
 				"taxes": [
 					{
 						"cat": "ST",
-						"percent": "8.5%"
+						"percent": "8.5%",
+						"included": true
 					}
 				],
 				"total": "1620.00"
@@ -84,6 +85,7 @@
 						"code": "ST",
 						"rates": [
 							{
+								"included": true,
 								"base": "1493.09",
 								"percent": "8.5%",
 								"amount": "126.91"

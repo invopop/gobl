@@ -16,7 +16,8 @@ type TotalCalculator struct {
 	Currency currency.Code
 	Date     cal.Date
 	Lines    []TaxableLine
-	Includes cbc.Code // Tax included in price
+	// Includes marks every combo with the category as included.
+	Includes cbc.Code
 
 	zero num.Amount
 }
@@ -52,12 +53,22 @@ func (tc *TotalCalculator) Calculate(t *Total) error {
 }
 
 // prepareCombos ensures the tax combos of every line have been calculated
-// using the country and date.
+// using the country and date, and that those included in the line totals
+// are supported.
 func (tc *TotalCalculator) prepareCombos(taxLines []*taxLine) error {
 	for _, tl := range taxLines {
 		for _, combo := range tl.taxes {
 			if err := combo.calculate(tc.Country, tc.Date); err != nil {
 				return err
+			}
+			include := combo.Category == tc.Includes
+			if include && combo.Percent != nil {
+				combo.Included = true
+			}
+			if include || combo.Included {
+				if err := checkIncludedCombo(combo); err != nil {
+					return err
+				}
 			}
 		}
 	}
@@ -66,12 +77,12 @@ func (tc *TotalCalculator) prepareCombos(taxLines []*taxLine) error {
 
 // checkIncludedCombo ensures the combo's category can be used for
 // taxes included in prices.
-func (tc *TotalCalculator) checkIncludedCombo(c *Combo) error {
+func checkIncludedCombo(c *Combo) error {
 	if c.retained {
-		return ErrInvalidPricesInclude.WithMessage("cannot include retained category '%s'", tc.Includes.String())
+		return ErrInvalidPricesInclude.WithMessage("cannot include retained category '%s'", c.Category.String())
 	}
 	if c.informative {
-		return ErrInvalidPricesInclude.WithMessage("cannot include informative category '%s'", tc.Includes.String())
+		return ErrInvalidPricesInclude.WithMessage("cannot include informative category '%s'", c.Category.String())
 	}
 	return nil
 }

@@ -137,6 +137,12 @@ func (p Percentage) Factor() Amount {
 	return p.amount.Add(factor1)
 }
 
+// Add provides the sum of the two percentages, using the highest precision
+// of the two.
+func (p Percentage) Add(p2 Percentage) Percentage {
+	return Percentage{amount: p.amount.MatchPrecision(p2.amount).Add(p2.amount)}
+}
+
 // Equals wraps around the amount comparison to see if the two percentages
 // have the same value.
 func (p Percentage) Equals(p2 Percentage) bool {

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "1f33628bcf4765dba263fa6c76dc423d074cadce57ab0bf1a720dba1e1dae940"
+			"val": "f390d9d56e7e295aee3138ddbab8d316636962e7490ba64250467385fb52a1b9"
 		}
 	},
 	"doc": {
@@ -64,7 +64,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -88,7 +89,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -112,7 +114,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -136,7 +139,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -160,7 +164,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -184,7 +189,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -208,7 +214,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -232,7 +239,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -256,7 +264,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -280,7 +289,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -304,7 +314,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -328,7 +339,8 @@
 						"cat": "VAT",
 						"key": "standard",
 						"rate": "general",
-						"percent": "21.0%"
+						"percent": "21.0%",
+						"included": true
 					},
 					{
 						"cat": "IRPF",
@@ -350,6 +362,7 @@
 						"rates": [
 							{
 								"key": "standard",
+								"included": true,
 								"base": "1239.67",
 								"percent": "21.0%",
 								"amount": "260.33"

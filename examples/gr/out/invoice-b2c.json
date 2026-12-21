@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "bd732f16f7f31bb9a6ceaf38353a56479d7390012cd7e8d85feec7cfedb45669"
+			"val": "993eebbc3f504d3f0348c3a2e847e9d3d7316181124d77bbe38d45857b5e1b49"
 		}
 	},
 	"doc": {
@@ -65,6 +65,7 @@
 						"key": "standard",
 						"rate": "general",
 						"percent": "24%",
+						"included": true,
 						"ext": {
 							"gr-mydata-vat-rate": "1"
 						}
@@ -103,6 +104,7 @@
 						"rates": [
 							{
 								"key": "standard",
+								"included": true,
 								"ext": {
 									"gr-mydata-vat-rate": "1"
 								},

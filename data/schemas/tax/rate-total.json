@@ -15,6 +15,11 @@
           "title": "Key",
           "description": "Tax key if supported by the category."
         },
+        "included": {
+          "type": "boolean",
+          "title": "Included",
+          "description": "True when the tax was already included in the amounts used to determine\nthe base."
+        },
         "ext": {
           "$ref": "https://gobl.org/draft-0/tax/extensions",
           "title": "Extensions",
