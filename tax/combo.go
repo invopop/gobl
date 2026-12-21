@@ -30,6 +30,9 @@ type Combo struct {
 	Percent *num.Percentage `json:"percent,omitempty" jsonschema:"title=Percent" jsonschema_extras:"calculated=true"`
 	// Some countries require an additional surcharge (may be determined if key present).
 	Surcharge *num.Percentage `json:"surcharge,omitempty" jsonschema:"title=Surcharge" jsonschema_extras:"calculated=true"`
+	// When true, the amounts the tax applies to already include it, so it will be
+	// extracted from them instead of being added on top.
+	Included bool `json:"included,omitempty" jsonschema:"title=Included"`
 	// Local codes that apply for a given rate or percentage that need to be identified and validated.
 	Ext Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
 
@@ -127,6 +130,11 @@ func (c *Combo) calculate(country l10n.TaxCountryCode, date cal.Date) error {
 	}
 
 	return c.prepareRate(cd, date)
+}
+
+// isIncluded is true when there is an included percentage to extract.
+func (c *Combo) isIncluded() bool {
+	return c.Included && c.Percent != nil
 }
 
 // prepare updates the Combo object's Percent and Retained properties using the base totals

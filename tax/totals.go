@@ -25,6 +25,9 @@ type RateTotal struct {
 	Country l10n.TaxCountryCode `json:"country,omitempty" jsonschema:"title=Country"`
 	// Tax key if supported by the category.
 	Key cbc.Key `json:"key,omitempty" jsonschema:"title=Key"`
+	// True when the tax was already included in the amounts used to determine
+	// the base.
+	Included bool `json:"included,omitempty" jsonschema:"title=Included"`
 	// Extensions used to group the rate, if defined.
 	Ext Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
 	// Base amount that the percentage is applied to.
@@ -71,7 +74,8 @@ func newRateTotal(c *Combo, zero num.Amount) *RateTotal {
 	rt := new(RateTotal)
 	rt.Key = c.Key         // may be empty!
 	rt.Country = c.Country // usually empty
-	rt.Ext = c.Ext         // may be empty!
+	rt.Included = c.isIncluded()
+	rt.Ext = c.Ext // may be empty!
 	if c.Percent != nil {
 		pc := *c.Percent
 		rt.Percent = &pc
@@ -103,6 +107,9 @@ func (t *Total) Category(code cbc.Code) *CategoryTotal {
 func (rt *RateTotal) matches(c *Combo) bool {
 	if !rt.Ext.Equals(c.Ext) {
 		// Extensions, if set, should always match
+		return false
+	}
+	if rt.Included != c.isIncluded() {
 		return false
 	}
 	// assume country will always be empty if same as the base
@@ -153,6 +160,28 @@ func (t *Total) rateTotalFor(c *Combo, zero num.Amount) *RateTotal {
 	return rateTotal
 }
 
+// Included provides the sum of the tax amounts that were already included in
+// the original amounts, or nil if there are none.
+func (t *Total) Included() *num.Amount {
+	if t == nil {
+		return nil
+	}
+	var sum *num.Amount
+	for _, ct := range t.Categories {
+		for _, rt := range ct.Rates {
+			if !rt.Included {
+				continue
+			}
+			a := rt.Amount
+			if sum != nil {
+				a = sum.MatchPrecision(a).Add(a)
+			}
+			sum = &a
+		}
+	}
+	return sum
+}
+
 // Negate provides a new total with all the values inverted (positive to negative and vice versa).
 // Will return nil if total is nil.
 func (t *Total) Negate() *Total {
@@ -172,10 +201,10 @@ func (t *Total) Negate() *Total {
 }
 
 // Matches returns true if the two totals have the same percent, surchage,
-// and extensions, but potentially different amounts. Keys are ignored during
+// extensions, and included flag, but potentially different amounts. Keys are ignored during
 // comparisons as only the output is relevant.
 func (rt *RateTotal) Matches(rt2 *RateTotal) bool {
-	if rt.Ext.Equals(rt2.Ext) {
+	if rt.Included == rt2.Included && rt.Ext.Equals(rt2.Ext) {
 		if rt.Country == rt2.Country {
 			if rt.Percent == nil && rt2.Percent == nil {
 				return true
@@ -216,6 +245,7 @@ func (t *Total) Clone() *Total {
 			nt.Categories[i].Rates[j] = new(RateTotal)
 			nt.Categories[i].Rates[j].Key = rt.Key
 			nt.Categories[i].Rates[j].Country = rt.Country
+			nt.Categories[i].Rates[j].Included = rt.Included
 			nt.Categories[i].Rates[j].Ext = rt.Ext
 			nt.Categories[i].Rates[j].Base = rt.Base
 			nt.Categories[i].Rates[j].Percent = rt.Percent
@@ -281,6 +311,7 @@ func (t *Total) Merge(t2 *Total) *Total {
 					rateTotal = new(RateTotal)
 					rateTotal.Key = rt.Key
 					rateTotal.Country = rt.Country
+					rateTotal.Included = rt.Included
 					rateTotal.Ext = rt.Ext
 					rateTotal.Base = rt.Base
 					rateTotal.Percent = rt.Percent
@@ -354,7 +385,7 @@ func (t *Total) Calculate(cur currency.Code, rr cbc.Key) {
 	zero := cur.Def().Zero()
 	switch rr {
 	case RoundingRuleCurrency:
-		t.calculateCurrencyFinalSums(zero, cbc.CodeEmpty)
+		t.calculateCurrencyFinalSums(zero, false)
 	default:
 		t.calculatePreciseFinalSums(zero)
 	}

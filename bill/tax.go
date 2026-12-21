@@ -13,7 +13,9 @@ import (
 type Tax struct {
 	// Category of the tax already included in the line item prices, especially
 	// useful for B2C retailers with customers who prefer final prices inclusive of
-	// tax.
+	// tax. All taxes with this category will be marked as `included`.
+	//
+	// Deprecated: use the `included` flag of each tax instead.
 	PricesInclude cbc.Code `json:"prices_include,omitempty" jsonschema:"title=Prices Include"`
 
 	// Rounding model used to perform tax calculations on the invoice. This
@@ -129,6 +131,9 @@ func (t *Tax) UnmarshalJSON(data []byte) error {
 
 // JSONSchemaExtend is used to add the additional options to the JSON schema.
 func (t Tax) JSONSchemaExtend(schema *jsonschema.Schema) {
+	if p, ok := schema.Properties.Get("prices_include"); ok {
+		p.Deprecated = true
+	}
 	if p, ok := schema.Properties.Get("rounding"); ok {
 		p.OneOf = make([]*jsonschema.Schema, len(tax.RoundingRules))
 		for i, r := range tax.RoundingRules {

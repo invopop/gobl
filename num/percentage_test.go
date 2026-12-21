@@ -185,3 +185,10 @@ func TestPercentageMarshalJSON(t *testing.T) {
 	de := []byte(`{"percent":"16.0%"}`)
 	assert.Equal(t, de, d)
 }
+
+func TestPercentageAdd(t *testing.T) {
+	p := num.MakePercentage(9, 2).Add(num.MakePercentage(25, 3))
+	assert.Equal(t, "11.5%", p.String())
+	p = num.MakePercentage(25, 3).Add(num.MakePercentage(9, 2))
+	assert.Equal(t, "11.5%", p.String())
+}

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/num"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/rules/is"
 )
@@ -56,6 +57,23 @@ func (s Set) Get(cat cbc.Code) *Combo {
 		}
 	}
 	return nil
+}
+
+// IncludedPercent provides the sum of the percentages of all the taxes marked
+// as included, or nil if there are none.
+func (s Set) IncludedPercent() *num.Percentage {
+	var sum *num.Percentage
+	for _, c := range s {
+		if c == nil || !c.isIncluded() {
+			continue
+		}
+		p := *c.Percent
+		if sum != nil {
+			p = sum.Add(p)
+		}
+		sum = &p
+	}
+	return sum
 }
 
 // Key returns the key from the matching category, if set.
