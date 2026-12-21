@@ -51,7 +51,8 @@ type Coding struct {
 	// the invoices it receives.
 	Series cbc.Code `json:"series,omitempty" jsonschema:"title=Series"`
 	// Code that identifies the coding in the ledger, usually a sequential
-	// number given when it's registered, for people to refer to it by.
+	// number, for people to refer to it by. May be left empty while the
+	// coding is drafted, but is required to sign it.
 	Code cbc.Code `json:"code,omitempty" jsonschema:"title=Code"`
 
 	// Invoice that is coded. Like the payment, order or delivery, it's linked
@@ -109,6 +110,11 @@ type CodingTotals struct {
 	// Total coded, rounded to the currency as a document's totals are: the
 	// document's total without tax.
 	Total num.Amount `json:"total" jsonschema:"title=Total"`
+}
+
+// CanSign says whether the coding is ready to be signed: it needs a code.
+func (c *Coding) CanSign() bool {
+	return c != nil && !c.Code.IsEmpty()
 }
 
 // Calculate normalizes the coding, numbers its lines and adds up its total.

@@ -144,6 +144,20 @@ func TestCoding(t *testing.T) {
 		assert.Empty(t, c.LinesFor("L3"))
 		assert.Equal(t, "624", c.LinesFor("C1")[0].Account.String())
 	})
+	t.Run("journal can sign with a code", func(t *testing.T) {
+		j := &acc.Journal{Ledger: ledger()}
+		assert.False(t, j.CanSign(), "a draft without a code")
+		j.Code = "0251"
+		assert.True(t, j.CanSign())
+		assert.False(t, (*acc.Journal)(nil).CanSign())
+	})
+	t.Run("can sign with a code", func(t *testing.T) {
+		c := &acc.Coding{Ledger: ledger(), Currency: "EUR"}
+		assert.False(t, c.CanSign(), "a draft without a code")
+		c.Code = "000001"
+		assert.True(t, c.CanSign())
+		assert.False(t, (*acc.Coding)(nil).CanSign())
+	})
 	t.Run("precise amounts", func(t *testing.T) {
 		c := &acc.Coding{
 			Ledger:   ledger(),

@@ -72,7 +72,8 @@ type Journal struct {
 	// Series the entry's code belongs to, such as the ledger's numbering of
 	// its entries.
 	Series cbc.Code `json:"series,omitempty" jsonschema:"title=Series"`
-	// Code that identifies the entry in the ledger, such as its number.
+	// Code that identifies the entry in the ledger, such as its number. May
+	// be left empty while the entry is drafted, but is required to sign it.
 	Code cbc.Code `json:"code,omitempty" jsonschema:"title=Code"`
 	// Date the entry is posted on. It must fall in the ledger's period.
 	Date cal.Date `json:"date" jsonschema:"title=Date"`
@@ -117,6 +118,11 @@ type JournalLine struct {
 	Party *org.Party `json:"party,omitempty" jsonschema:"title=Party"`
 	// Description of the line.
 	Description string `json:"description,omitempty" jsonschema:"title=Description"`
+}
+
+// CanSign says whether the entry is ready to be signed: it needs a code.
+func (j *Journal) CanSign() bool {
+	return j != nil && !j.Code.IsEmpty()
 }
 
 // Calculate normalizes the journal, and sets its type to a transaction when

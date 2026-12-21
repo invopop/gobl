@@ -57,7 +57,7 @@
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",
-          "description": "Code that identifies the entry in the ledger, such as its number."
+          "description": "Code that identifies the entry in the ledger, such as its number. May\nbe left empty while the entry is drafted, but is required to sign it."
         },
         "date": {
           "$ref": "https://gobl.org/draft-0/cal/date",

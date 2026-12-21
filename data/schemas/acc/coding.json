@@ -24,7 +24,7 @@
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",
-          "description": "Code that identifies the coding in the ledger, usually a sequential\nnumber given when it's registered, for people to refer to it by."
+          "description": "Code that identifies the coding in the ledger, usually a sequential\nnumber, for people to refer to it by. May be left empty while the\ncoding is drafted, but is required to sign it."
         },
         "invoice": {
           "$ref": "https://gobl.org/draft-0/org/document-ref",
