@@ -9,17 +9,16 @@ invoice:
   issue_date: "2026-03-03"
 currency: "EUR"
 lines:
-  - ref: 1
+  - ref: "L1"
     amount: "2400.00"
     account: "2183"
     taxes: ["P-UE"]
-  - ref: 2
+  - ref: "L2"
     amount: "186.50"
     account: "6064"
     cost_center: "BUREAU"
     taxes: ["P-UE"]
-charges:
-  - ref: 1
+  - ref: "C1"
     amount: "45.00"
     account: "6068"
     taxes: ["P-UE"]

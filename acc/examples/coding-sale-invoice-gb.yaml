@@ -9,21 +9,20 @@ invoice:
   issue_date: "2026-05-14"
 currency: "GBP"
 lines:
-  - ref: 1
+  - ref: "L1"
     amount: "3200.00"
     account: "4001"
     taxes: ["S-STD"]
-  - ref: 2
+  - ref: "L2"
     amount: "150.00"
     account: "4001"
     taxes: ["S-ZERO"]
-  - ref: 3
+  - ref: "L3"
     amount: "850.00"
     account: "4002"
     cost_center: "STUDIO"
     taxes: ["S-STD"]
-discounts:
-  - ref: 1
-    amount: "160.00"
+  - ref: "D1"
+    amount: "-160.00"
     account: "4009"
     taxes: ["S-STD"]

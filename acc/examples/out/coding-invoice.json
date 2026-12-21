@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "22ba3698d6f202db5b6e124bf626c187e97cb3a99bef2f41681b7fafa4d8c2cb"
+			"val": "34f91f57a527acd0724503c85d99b13a22458ed203ee4277bef91ecc8d05d193"
 		}
 	},
 	"doc": {
@@ -23,7 +23,7 @@
 		"lines": [
 			{
 				"i": 1,
-				"ref": 1,
+				"ref": "L1",
 				"amount": "800.00",
 				"account": "602",
 				"taxes": [
@@ -32,7 +32,7 @@
 			},
 			{
 				"i": 2,
-				"ref": 2,
+				"ref": "L2",
 				"amount": "300.00",
 				"account": "629",
 				"cost_center": "MKT",
@@ -42,7 +42,7 @@
 			},
 			{
 				"i": 3,
-				"ref": 2,
+				"ref": "L2",
 				"amount": "200.00",
 				"account": "629",
 				"cost_center": "OPS",
@@ -50,12 +50,10 @@
 				"taxes": [
 					"P-VAT21-ND"
 				]
-			}
-		],
-		"charges": [
+			},
 			{
-				"i": 1,
-				"ref": 1,
+				"i": 4,
+				"ref": "C1",
 				"amount": "25.00",
 				"account": "624",
 				"taxes": [
@@ -64,8 +62,6 @@
 			}
 		],
 		"totals": {
-			"sum": "1300.00",
-			"charge": "25.00",
 			"total": "1325.00"
 		}
 	}

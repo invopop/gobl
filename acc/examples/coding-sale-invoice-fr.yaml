@@ -10,21 +10,20 @@ invoice:
   issue_date: "2026-02-12"
 currency: "EUR"
 lines:
-  - ref: 1
+  - ref: "L1"
     amount: "1250.00"
     account: "707"
     taxes: ["S-TVA20"]
-  - ref: 2
+  - ref: "L2"
     amount: "480.00"
     account: "706"
     cost_center: "ATELIER"
     taxes: ["S-TVA20-ENC"]
-  - ref: 3
+  - ref: "L3"
     amount: "64.00"
     account: "707"
     taxes: ["S-TVA55"]
-discounts:
-  - ref: 1
-    amount: "62.50"
+  - ref: "D1"
+    amount: "-62.50"
     account: "709"
     taxes: ["S-TVA20"]

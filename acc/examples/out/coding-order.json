@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "059f2d6548e8db58c1804ea18c880a7b8fd37f582bcd91650fb545256d5aa421"
+			"val": "440668b4bf6c157db7df2f0e9f95bb756743283c58b4b182f4a2c5c2f6a7e72d"
 		}
 	},
 	"doc": {
@@ -22,7 +22,7 @@
 		"lines": [
 			{
 				"i": 1,
-				"ref": 1,
+				"ref": "L1",
 				"amount": "1200.00",
 				"account": "602",
 				"cost_center": "MKT",
@@ -32,7 +32,7 @@
 			},
 			{
 				"i": 2,
-				"ref": 2,
+				"ref": "L2",
 				"amount": "450.00",
 				"account": "629",
 				"cost_center": "OPS",
@@ -42,7 +42,6 @@
 			}
 		],
 		"totals": {
-			"sum": "1650.00",
 			"total": "1650.00"
 		}
 	}

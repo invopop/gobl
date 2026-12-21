@@ -8,12 +8,12 @@ invoice:
   issue_date: "2026-06-02"
 currency: "USD"
 lines:
-  - ref: 1
+  - ref: "L1"
     amount: "1904.76"
     account: "7700"
     cost_center: "STUDIO"
     taxes: ["P-RC"]
-  - ref: 2
+  - ref: "L2"
     amount: "495.24"
     account: "7600"
     taxes: ["P-RC"]

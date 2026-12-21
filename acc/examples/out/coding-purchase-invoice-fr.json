@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "604a5ee5022edbecd76f50bf0c04068f5e70759efce6e5e5558e7fe5360683a0"
+			"val": "7c1de3dc3843465631a359d411b3ff73ec53de0fbd28d77139e950d525716386"
 		}
 	},
 	"doc": {
@@ -23,7 +23,7 @@
 		"lines": [
 			{
 				"i": 1,
-				"ref": 1,
+				"ref": "L1",
 				"amount": "2400.00",
 				"account": "2183",
 				"taxes": [
@@ -32,19 +32,17 @@
 			},
 			{
 				"i": 2,
-				"ref": 2,
+				"ref": "L2",
 				"amount": "186.50",
 				"account": "6064",
 				"cost_center": "BUREAU",
 				"taxes": [
 					"P-UE"
 				]
-			}
-		],
-		"charges": [
+			},
 			{
-				"i": 1,
-				"ref": 1,
+				"i": 3,
+				"ref": "C1",
 				"amount": "45.00",
 				"account": "6068",
 				"taxes": [
@@ -53,8 +51,6 @@
 			}
 		],
 		"totals": {
-			"sum": "2586.50",
-			"charge": "45.00",
 			"total": "2631.50"
 		}
 	}

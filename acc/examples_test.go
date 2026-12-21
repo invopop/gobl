@@ -46,12 +46,10 @@ func TestExamplesAgree(t *testing.T) {
 				loadExample(t, name+country, c)
 				assert.True(t, refTo(c.Ledger, ledger.UUID, ledger.Code), "%s links the ledger", name)
 				assert.True(t, ledger.Covers(*c.Invoice.IssueDate), "%s invoice is in the ledger's period", name)
-				for _, lines := range [][]*acc.Line{c.Lines, c.Charges, c.Discounts} {
-					for _, l := range lines {
-						assert.True(t, chart.Assignable(l.Account), "%s account %s", name, l.Account)
-						for _, code := range l.Taxes {
-							assert.NotNil(t, table.RowFor(code), "%s tax code %s", name, code)
-						}
+				for _, l := range c.Lines {
+					assert.True(t, chart.Assignable(l.Account), "%s account %s", name, l.Account)
+					for _, code := range l.Taxes {
+						assert.NotNil(t, table.RowFor(code), "%s tax code %s", name, code)
 					}
 				}
 			}

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f41b4cce6450752162364a293cfad7e04affc890bd29f1f9b912259b7549f6f5"
+			"val": "2bdb858c0f9d8d9565d432041b39cfe91a729d909c58ab221d0ec1bfd64ebe7a"
 		}
 	},
 	"doc": {
@@ -23,7 +23,7 @@
 		"lines": [
 			{
 				"i": 1,
-				"ref": 1,
+				"ref": "L1",
 				"amount": "3200.00",
 				"account": "4001",
 				"taxes": [
@@ -32,7 +32,7 @@
 			},
 			{
 				"i": 2,
-				"ref": 2,
+				"ref": "L2",
 				"amount": "150.00",
 				"account": "4001",
 				"taxes": [
@@ -41,20 +41,18 @@
 			},
 			{
 				"i": 3,
-				"ref": 3,
+				"ref": "L3",
 				"amount": "850.00",
 				"account": "4002",
 				"cost_center": "STUDIO",
 				"taxes": [
 					"S-STD"
 				]
-			}
-		],
-		"discounts": [
+			},
 			{
-				"i": 1,
-				"ref": 1,
-				"amount": "160.00",
+				"i": 4,
+				"ref": "D1",
+				"amount": "-160.00",
 				"account": "4009",
 				"taxes": [
 					"S-STD"
@@ -62,8 +60,6 @@
 			}
 		],
 		"totals": {
-			"sum": "4200.00",
-			"discount": "160.00",
 			"total": "4040.00"
 		}
 	}

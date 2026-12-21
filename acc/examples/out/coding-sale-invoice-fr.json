@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "c3c7cadbd4cdd0f613be43e3071caf72de263ed5e8c8e7557fd3222a7622f36e"
+			"val": "ccc56c6e851227cc326ab712d2637c1a61f457bc3350dff4b4eda0f6a0f8d5b2"
 		}
 	},
 	"doc": {
@@ -24,7 +24,7 @@
 		"lines": [
 			{
 				"i": 1,
-				"ref": 1,
+				"ref": "L1",
 				"amount": "1250.00",
 				"account": "707",
 				"taxes": [
@@ -33,7 +33,7 @@
 			},
 			{
 				"i": 2,
-				"ref": 2,
+				"ref": "L2",
 				"amount": "480.00",
 				"account": "706",
 				"cost_center": "ATELIER",
@@ -43,19 +43,17 @@
 			},
 			{
 				"i": 3,
-				"ref": 3,
+				"ref": "L3",
 				"amount": "64.00",
 				"account": "707",
 				"taxes": [
 					"S-TVA55"
 				]
-			}
-		],
-		"discounts": [
+			},
 			{
-				"i": 1,
-				"ref": 1,
-				"amount": "62.50",
+				"i": 4,
+				"ref": "D1",
+				"amount": "-62.50",
 				"account": "709",
 				"taxes": [
 					"S-TVA20"
@@ -63,8 +61,6 @@
 			}
 		],
 		"totals": {
-			"sum": "1794.00",
-			"discount": "62.50",
 			"total": "1731.50"
 		}
 	}

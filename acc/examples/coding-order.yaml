@@ -8,12 +8,12 @@ order:
   issue_date: "2026-04-01"
 currency: "EUR"
 lines:
-  - ref: 1
+  - ref: "L1"
     amount: "1200.00"
     account: "602"
     cost_center: "MKT"
     taxes: ["P-VAT21"]
-  - ref: 2
+  - ref: "L2"
     amount: "450.00"
     account: "629"
     cost_center: "OPS"

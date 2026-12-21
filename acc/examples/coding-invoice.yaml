@@ -9,24 +9,23 @@ invoice:
   issue_date: "2026-11-20"
 currency: "EUR"
 lines:
-  - ref: 1
+  - ref: "L1"
     amount: "800.00"
     account: "602"
     taxes: ["P-VAT21"]
   # The second line is split between two cost centers, one for a project.
-  - ref: 2
+  - ref: "L2"
     amount: "300.00"
     account: "629"
     cost_center: "MKT"
     taxes: ["P-VAT21-ND"]
-  - ref: 2
+  - ref: "L2"
     amount: "200.00"
     account: "629"
     cost_center: "OPS"
     project: "LAUNCH"
     taxes: ["P-VAT21-ND"]
-charges:
-  - ref: 1
+  - ref: "C1"
     amount: "25.00"
     account: "624"
     taxes: ["P-VAT21"]

@@ -12,14 +12,14 @@
           "calculated": true
         },
         "ref": {
-          "type": "integer",
+          "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Reference",
-          "description": "Ref is the index of the document's line, charge or discount that is\ncoded, as \"i\" gives it in the document. Several lines may have the same\nref, each coding part of it. Empty codes the document as a whole."
+          "description": "Ref of the part of the document the line codes, such as one of its\nlines, charges or discounts, in whatever form the coding's maker uses.\nSeveral lines may have the same ref, each coding part of it."
         },
         "amount": {
           "$ref": "https://gobl.org/draft-0/num/amount",
           "title": "Amount",
-          "description": "Amount coded, in the document's currency and without tax. It has the\nsign the document gives it, and may have more decimal places than the\ncurrency, as amounts taken from prices that include tax do."
+          "description": "Amount coded, in the document's currency and without tax: negative for\ndiscounts. It may have more decimal places than the currency, as\namounts taken from prices that include tax do."
         },
         "account": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
@@ -50,7 +50,7 @@
         "i",
         "amount"
       ],
-      "description": "Line codes an amount of the document: all or part of one of its lines, charges or discounts, or of the document as a whole."
+      "description": "Line codes an amount of the document: all or part of one of its lines, charges or discounts, a group of them, or the document as a whole."
     }
   }
 }

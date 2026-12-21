@@ -47,23 +47,7 @@
           },
           "type": "array",
           "title": "Lines",
-          "description": "Coding of the document's lines, or of the whole document."
-        },
-        "charges": {
-          "items": {
-            "$ref": "https://gobl.org/draft-0/acc/line"
-          },
-          "type": "array",
-          "title": "Charges",
-          "description": "Coding of the document's charges. Payments have none."
-        },
-        "discounts": {
-          "items": {
-            "$ref": "https://gobl.org/draft-0/acc/line"
-          },
-          "type": "array",
-          "title": "Discounts",
-          "description": "Coding of the document's discounts. Payments have none."
+          "description": "Lines that code the document's amounts."
         },
         "totals": {
           "$ref": "#/$defs/acc.CodingTotals",
@@ -85,17 +69,6 @@
       "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers, projects and tax codes the amounts of its lines, charges and discounts go to.",
       "examples": [
         {
-          "charges": [
-            {
-              "account": "624",
-              "amount": "25.00",
-              "i": 1,
-              "ref": 1,
-              "taxes": [
-                "P-VAT21"
-              ]
-            }
-          ],
           "currency": "EUR",
           "invoice": {
             "code": "1012",
@@ -111,7 +84,7 @@
               "account": "629",
               "amount": "800.00",
               "i": 1,
-              "ref": 1,
+              "ref": "L1",
               "taxes": [
                 "P-VAT21"
               ]
@@ -121,7 +94,7 @@
               "amount": "300.00",
               "cost_center": "MKT",
               "i": 2,
-              "ref": 2,
+              "ref": "L2",
               "taxes": [
                 "P-VAT21-ND"
               ]
@@ -132,49 +105,49 @@
               "cost_center": "OPS",
               "i": 3,
               "project": "LAUNCH",
-              "ref": 2,
+              "ref": "L2",
               "taxes": [
                 "P-VAT21-ND"
+              ]
+            },
+            {
+              "account": "624",
+              "amount": "25.00",
+              "i": 4,
+              "ref": "C1",
+              "taxes": [
+                "P-VAT21"
+              ]
+            },
+            {
+              "account": "629",
+              "amount": "-50.00",
+              "i": 5,
+              "ref": "D1",
+              "taxes": [
+                "P-VAT21"
               ]
             }
           ],
           "totals": {
-            "charge": "25.00",
-            "sum": "1300.00",
-            "total": "1325.00"
+            "total": "1275.00"
           }
         }
       ]
     },
     "acc.CodingTotals": {
       "properties": {
-        "sum": {
-          "$ref": "https://gobl.org/draft-0/num/amount",
-          "title": "Sum",
-          "description": "Sum of the lines' amounts."
-        },
-        "discount": {
-          "$ref": "https://gobl.org/draft-0/num/amount",
-          "title": "Discount",
-          "description": "Sum of the discounts' amounts."
-        },
-        "charge": {
-          "$ref": "https://gobl.org/draft-0/num/amount",
-          "title": "Charge",
-          "description": "Sum of the charges' amounts."
-        },
         "total": {
           "$ref": "https://gobl.org/draft-0/num/amount",
           "title": "Total",
-          "description": "Total coded: the sum, less the discounts and with the charges, which\nis the document's total without tax."
+          "description": "Total coded, rounded to the currency as a document's totals are: the\ndocument's total without tax."
         }
       },
       "type": "object",
       "required": [
-        "sum",
         "total"
       ],
-      "description": "CodingTotals add up the amounts a coding codes, as the document's totals do before tax."
+      "description": "CodingTotals add up the amounts a coding codes."
     }
   }
 }

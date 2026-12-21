@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "32f50f833c35ec086c432126e04947e0d2022da32ec247ff3247f37a890e5481"
+			"val": "db04ee12c5d6f2f10f2a4ab883b35bfe4c5ce6b958dda978a90723a0a14c0813"
 		}
 	},
 	"doc": {
@@ -31,7 +31,6 @@
 			}
 		],
 		"totals": {
-			"sum": "41.32",
 			"total": "41.32"
 		},
 		"meta": {
