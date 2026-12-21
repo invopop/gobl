@@ -82,7 +82,8 @@
             "type": "string",
             "pattern": "^[A-ZÑa-z0-9]+([.\\-:/,_\u0026 ]?[A-ZÑa-z0-9]+)*$"
           },
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         }
       ]
     }

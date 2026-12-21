@@ -54,4 +54,5 @@ func TestCategoryCodesJSONSchema(t *testing.T) {
 	assert.Equal(t, "string", s.OneOf[0].Type)
 	assert.Equal(t, "array", s.OneOf[1].Type)
 	assert.Equal(t, s.OneOf[0], s.OneOf[1].Items)
+	assert.True(t, s.OneOf[1].UniqueItems)
 }

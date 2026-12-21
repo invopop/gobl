@@ -5,6 +5,7 @@ import (
 
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/rules"
+	"github.com/invopop/gobl/rules/is"
 	"github.com/invopop/gobl/tax"
 	"github.com/invopop/jsonschema"
 )
@@ -109,7 +110,27 @@ func taxRules() *rules.Set {
 				cbc.InKeyDefs(tax.PointDefs),
 			),
 		),
+		rules.Field("prices_include",
+			rules.Assert("03", "prices_include categories must be unique",
+				is.Func("no repeated categories", categoryCodesUnique),
+			),
+		),
 	)
+}
+
+func categoryCodesUnique(val any) bool {
+	codes, ok := val.(tax.CategoryCodes)
+	if !ok {
+		return true
+	}
+	seen := make(map[cbc.Code]bool, len(codes))
+	for _, code := range codes {
+		if seen[code] {
+			return false
+		}
+		seen[code] = true
+	}
+	return true
 }
 
 // UnmarshalJSON helps migrate the desc field to description.

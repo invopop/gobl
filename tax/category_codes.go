@@ -62,8 +62,9 @@ func (CategoryCodes) JSONSchema() *jsonschema.Schema {
 		OneOf: []*jsonschema.Schema{
 			code,
 			{
-				Type:  "array",
-				Items: code,
+				Type:        "array",
+				Items:       code,
+				UniqueItems: true,
 			},
 		},
 	}

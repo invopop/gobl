@@ -45,6 +45,19 @@ func TestTaxValidation(t *testing.T) {
 		err := rules.Validate(tx)
 		assert.ErrorContains(t, err, "tax point is not valid")
 	})
+	t.Run("with several prices include categories", func(t *testing.T) {
+		tx := &bill.Tax{
+			PricesInclude: tax.CategoryCodes{tax.CategoryVAT, "PP"},
+		}
+		assert.NoError(t, rules.Validate(tx))
+	})
+	t.Run("with a repeated prices include category", func(t *testing.T) {
+		tx := &bill.Tax{
+			PricesInclude: tax.CategoryCodes{tax.CategoryVAT, "PP", tax.CategoryVAT},
+		}
+		err := rules.Validate(tx)
+		assert.ErrorContains(t, err, "prices_include categories must be unique")
+	})
 }
 
 func TestTaxNormalize(t *testing.T) {

@@ -776,6 +776,16 @@
               ]
             }
           ]
+        },
+        {
+          "field": "prices_include",
+          "assert": [
+            {
+              "id": "GOBL-BILL-TAX-03",
+              "desc": "prices_include categories must be unique",
+              "tests": "no repeated categories"
+            }
+          ]
         }
       ]
     },
