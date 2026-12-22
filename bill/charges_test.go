@@ -82,7 +82,7 @@ func TestChargeTotals(t *testing.T) {
 		assert.Equal(t, "60.00", ls[1].Amount.String())
 		assert.Equal(t, "200.00", ls[2].Base.String())
 		assert.Equal(t, "40.0000", ls[2].Amount.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "40.00", ls[2].Amount.String())
 
 		ls = []*Charge{}
@@ -109,7 +109,7 @@ func TestChargeTotals(t *testing.T) {
 		assert.Equal(t, "50.00", ls[0].Amount.String())
 		assert.Equal(t, "6.168842", ls[1].Amount.String())
 		assert.Equal(t, "56.168842", sum.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "6.17", ls[1].Amount.String())
 	})
 
@@ -131,7 +131,7 @@ func TestChargeTotals(t *testing.T) {
 		assert.Equal(t, "50.00", ls[0].Amount.String())
 		assert.Equal(t, "6.17", ls[1].Amount.String())
 		assert.Equal(t, "56.17", sum.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "6.17", ls[1].Amount.String()) // no change
 	})
 
@@ -149,7 +149,7 @@ func TestChargeTotals(t *testing.T) {
 		require.NotNil(t, sum)
 		assert.Equal(t, "10.0240", ls[0].Amount.String())
 		assert.Equal(t, "10.0240", sum.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "10.02", ls[0].Amount.String())
 	})
 
@@ -166,7 +166,7 @@ func TestChargeTotals(t *testing.T) {
 		require.NotNil(t, sum)
 		assert.Equal(t, "50.1762", ls[0].Amount.String())
 		assert.Equal(t, "50.1762", sum.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "50.18", ls[0].Amount.String())
 	})
 
@@ -185,7 +185,7 @@ func TestChargeTotals(t *testing.T) {
 		assert.Equal(t, "50.1234", ls[0].Base.String())
 		assert.Equal(t, "10.0247", ls[0].Amount.String())
 		assert.Equal(t, "10.0247", sum.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "10.0247", ls[0].Amount.String())
 	})
 
@@ -204,7 +204,7 @@ func TestChargeTotals(t *testing.T) {
 		assert.Equal(t, "50.1234", ls[0].Base.String())
 		assert.Equal(t, "10.02", ls[0].Amount.String())
 		assert.Equal(t, "10.02", sum.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "50.1234", ls[0].Base.String(), "should maintain original precision")
 		assert.Equal(t, "10.02", ls[0].Amount.String())
 	})
@@ -258,7 +258,7 @@ func TestChargeTotals(t *testing.T) {
 		assert.Equal(t, "0%", ls[0].Percent.String())
 		assert.Equal(t, "0.00", ls[0].Amount.String())
 		assert.Equal(t, "0.00", sum.String())
-		roundCharges(ls, currency.EUR)
+		roundCharges(ls, currency.EUR, tax.RoundingRuleCurrency)
 		assert.Equal(t, "0.00", ls[0].Amount.String())
 	})
 }

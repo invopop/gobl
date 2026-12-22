@@ -107,6 +107,12 @@ func TestApprovedAddons(t *testing.T) {
 			},
 		},
 		{
+			name: "CZ EET",
+			modules: map[cbc.Key]string{
+				"cz-eet-v1": "github.com/invopop/gobl.cz.eet",
+			},
+		},
+		{
 			name: "HR eRačun",
 			modules: map[cbc.Key]string{
 				"hr-eracun-v1": "github.com/invopop/gobl.hr.eracun",

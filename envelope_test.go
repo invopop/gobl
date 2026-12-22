@@ -21,6 +21,7 @@ import (
 	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/schema"
+	"github.com/invopop/gobl/tax"
 	"github.com/invopop/gobl/uuid"
 )
 
@@ -340,6 +341,25 @@ func TestEnvelopeValidate(t *testing.T) {
 			assert.EqualError(t, err, tt.want)
 		})
 	}
+}
+
+// A payment line takes extensions, cleaned and kept like any other.
+func TestEnvelopePaymentLineExtensions(t *testing.T) {
+	pmt := testaddons.Payment(testaddons.LineType)
+	pmt.Lines[0].Ext = tax.ExtensionsOf(cbc.CodeMap{
+		testaddons.ExtKeyLineType: "02",
+		"test-empty":              "",
+	})
+	env, err := gobl.Envelop(pmt)
+	require.NoError(t, err)
+	require.NoError(t, env.Validate())
+
+	doc := env.Extract().(*bill.Payment)
+	assert.Equal(t, tax.ExtensionsOf(cbc.CodeMap{testaddons.ExtKeyLineType: "02"}), doc.Lines[0].Ext)
+
+	data, err := json.Marshal(env)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), `"ext":{"test-line-type":"02"}`)
 }
 
 func TestEnvelopeSign(t *testing.T) {

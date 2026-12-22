@@ -626,6 +626,70 @@ func TestRemoveIncludedTaxes(t *testing.T) {
 	})
 }
 
+func TestRemoveIncludedTaxesRecalculate(t *testing.T) {
+	vat16 := func() tax.Set {
+		return tax.Set{
+			{
+				Category: tax.CategoryVAT,
+				Percent:  num.NewPercentage(16, 2),
+			},
+		}
+	}
+	line := func(price num.Amount) *bill.Line {
+		return &bill.Line{
+			Quantity: num.MakeAmount(1, 0),
+			Item: &org.Item{
+				Name:  "Test Item",
+				Price: &price,
+			},
+			Taxes: vat16(),
+		}
+	}
+	assertIdempotent := func(t *testing.T, inv *bill.Invoice, payable string) {
+		t.Helper()
+		require.NoError(t, inv.Calculate())
+		require.NoError(t, inv.RemoveIncludedTaxes())
+		first := *inv.Totals
+		assert.Equal(t, payable, first.TotalWithTax.String())
+		assert.Equal(t, payable, first.Payable.String())
+
+		require.NoError(t, inv.Calculate())
+		assert.Equal(t, first.Sum.String(), inv.Totals.Sum.String())
+		assert.Equal(t, first.Total.String(), inv.Totals.Total.String())
+		assert.Equal(t, first.Tax.String(), inv.Totals.Tax.String())
+		assert.Equal(t, first.TotalWithTax.String(), inv.Totals.TotalWithTax.String())
+		assert.Equal(t, first.Payable.String(), inv.Totals.Payable.String())
+		assert.Equal(t, first.Rounding, inv.Totals.Rounding)
+		assert.Equal(t, payable, inv.Totals.Payable.String())
+	}
+
+	t.Run("with a document discount", func(t *testing.T) {
+		inv := baseInvoice(t, line(num.MakeAmount(8000, 2)))
+		inv.Discounts = []*bill.Discount{
+			{
+				Reason: "deduction",
+				Amount: num.MakeAmount(8000, 2),
+				Taxes:  vat16(),
+			},
+		}
+		assertIdempotent(t, inv, "0.00")
+		assert.Equal(t, "68.9655", inv.Discounts[0].Amount.String())
+	})
+
+	t.Run("with a document charge", func(t *testing.T) {
+		inv := baseInvoice(t, line(num.MakeAmount(8000, 2)))
+		inv.Charges = []*bill.Charge{
+			{
+				Key:    bill.ChargeKeyHandling,
+				Amount: num.MakeAmount(8000, 2),
+				Taxes:  vat16(),
+			},
+		}
+		assertIdempotent(t, inv, "160.00")
+		assert.Equal(t, "68.9655", inv.Charges[0].Amount.String())
+	})
+}
+
 func TestCalculatePricesIncludeCurrencyRounding(t *testing.T) {
 	t.Run("multiple lines", func(t *testing.T) {
 		lines := make([]*bill.Line, 12)

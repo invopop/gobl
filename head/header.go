@@ -167,24 +167,24 @@ func (h *Header) Link(category, key cbc.Key) *Link {
 // and audience of *this* signature, as bare GOBL Net addresses
 // (FQDNs); IssuedAt is the time the signature was produced as a
 // JWT-standard NumericDate (Unix seconds, per RFC 7519 §2).
-// ExpiresAt (optional, set via head.WithExpiration) is the
-// JWT-standard `exp` claim (RFC 7519 §4.1.4): the time after which
-// the signature's assertions should no longer be relied upon.
-// Verifier (optional, set via head.WithVerifier) names the GOBL Net
-// address of the participant that performed identity verification
-// (KYC/KYB) of the party; it is asserted by a registration
+// Sub (optional, set via head.WithSubject) is the JWT-standard `sub`
+// claim: the GOBL Net address of the party the signature vouches
+// for, which marks it as a countersignature.
+// Att (optional, set via head.WithAttestor) names the GOBL Net
+// address of the participant that attested the party's identity
+// (KYC/KYB); it is asserted by a registration
 // authority on its countersignature and is confirmed by the named
-// verifier's own countersignature on the same envelope. Header
+// attestor's own countersignature on the same envelope. Header
 // stamps, links, tags, meta, notes and the (unsigned, intent-level)
 // From/To fields can still be modified after signing.
 type SigningPayload struct {
-	UUID      uuid.UUID    `json:"uuid"`
-	Digest    *dsig.Digest `json:"dig"`
-	Iss       string       `json:"iss,omitempty"`
-	Aud       string       `json:"aud,omitempty"`
-	IssuedAt  int64        `json:"iat,omitempty"`
-	ExpiresAt int64        `json:"exp,omitempty"`
-	Verifier  string       `json:"verifier,omitempty"`
+	UUID     uuid.UUID    `json:"uuid"`
+	Digest   *dsig.Digest `json:"dig"`
+	Iss      string       `json:"iss,omitempty"`
+	Aud      string       `json:"aud,omitempty"`
+	Sub      string       `json:"sub,omitempty"`
+	IssuedAt int64        `json:"iat,omitempty"`
+	Att      string       `json:"att,omitempty"`
 }
 
 // SignOption configures a call to Header.Sign / Envelope.Sign.
@@ -193,14 +193,14 @@ type SignOption func(*signOptions)
 type signOptions struct {
 	iss      string
 	aud      string
-	exp      int64
-	verifier string
+	sub      string
+	attestor string
 	signer   []dsig.SignerOption
 }
 
 // WithIssuer sets the signer's verifiable GOBL Net address (a bare
 // FQDN) as the `iss` claim of the signed payload. Generic JWT
-// verifiers resolve the public keys by fetching
+// attestors resolve the public keys by fetching
 // `https://<iss>/.well-known/jwks.json`.
 func WithIssuer(iss string) SignOption {
 	return func(o *signOptions) { o.iss = iss }
@@ -212,22 +212,21 @@ func WithAudience(aud string) SignOption {
 	return func(o *signOptions) { o.aud = aud }
 }
 
-// WithVerifier sets the `verifier` claim in the signed payload: the
-// GOBL Net address (a bare FQDN) of the participant that performed
-// identity verification (KYC/KYB) of the party. Set by registration
-// authorities on their countersignatures; the named verifier is
-// expected to countersign the same envelope. Default (no option)
-// leaves it unset — the signature asserts registration only.
-func WithVerifier(v string) SignOption {
-	return func(o *signOptions) { o.verifier = v }
+// WithSubject sets the GOBL Net address (a bare FQDN) of the party the
+// signature vouches for as the `sub` claim of the signed payload.
+func WithSubject(sub string) SignOption {
+	return func(o *signOptions) { o.sub = sub }
 }
 
-// WithExpiration sets the JWT-standard `exp` claim in the signed
-// payload: the time after which the signature's assertions should no
-// longer be relied upon. Default (no option) leaves it unset — the
-// signature does not expire.
-func WithExpiration(t time.Time) SignOption {
-	return func(o *signOptions) { o.exp = t.UTC().Unix() }
+// WithAttestor sets the `att` claim in the signed payload: the
+// GOBL Net address (a bare FQDN) of the participant that attested the
+// party's identity (KYC/KYB). Set by registration
+// authorities on their countersignatures; the named attestor is
+// expected to countersign the same envelope. A signature with a `sub`
+// and an `att` is a registration, one with only a `sub` is an
+// attestation, and one with neither is an ordinary signature.
+func WithAttestor(v string) SignOption {
+	return func(o *signOptions) { o.attestor = v }
 }
 
 // WithSignerOption forwards a low-level dsig.SignerOption (e.g.
@@ -236,24 +235,13 @@ func WithSignerOption(opts ...dsig.SignerOption) SignOption {
 	return func(o *signOptions) { o.signer = append(o.signer, opts...) }
 }
 
-func (h *Header) payload(iss, aud string, iat, exp int64, verifier string) *SigningPayload {
-	return &SigningPayload{
-		UUID:      h.UUID,
-		Digest:    h.Digest,
-		Iss:       iss,
-		Aud:       aud,
-		IssuedAt:  iat,
-		ExpiresAt: exp,
-		Verifier:  verifier,
-	}
-}
-
 // Sign creates a JWS signature over the header's document identity
 // (UUID + Digest) together with the current UTC time as a
 // JWT-standard `iat` claim (Unix seconds), and any optional claims
 // configured via options: the signer's GOBL Net identity
 // (head.WithIssuer), the audience it is bound to (head.WithAudience),
-// and a verifier assertion (head.WithVerifier). Generic JWT verifiers
+// the party it vouches for (head.WithSubject), and an attestor
+// assertion (head.WithAttestor). Generic JWT verifiers
 // resolve the public keys by fetching `<iss>/.well-known/jwks.json`
 // from the HTTPS iss URL — no `jku` header is needed.
 func (h *Header) Sign(key *dsig.PrivateKey, opts ...SignOption) (*dsig.Signature, error) {
@@ -261,8 +249,16 @@ func (h *Header) Sign(key *dsig.PrivateKey, opts ...SignOption) (*dsig.Signature
 	for _, opt := range opts {
 		opt(so)
 	}
-	iat := time.Now().UTC().Unix()
-	return dsig.NewSignature(key, h.payload(so.iss, so.aud, iat, so.exp, so.verifier), so.signer...)
+	p := &SigningPayload{
+		UUID:     h.UUID,
+		Digest:   h.Digest,
+		Iss:      so.iss,
+		Aud:      so.aud,
+		Sub:      so.sub,
+		IssuedAt: time.Now().UTC().Unix(),
+		Att:      so.attestor,
+	}
+	return dsig.NewSignature(key, p, so.signer...)
 }
 
 // Verify checks that the signature covers this header's document

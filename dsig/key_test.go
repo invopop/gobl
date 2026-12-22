@@ -139,3 +139,16 @@ func TestPrivateKeySignAndVerify(t *testing.T) {
 		assert.Equal(t, "hello world", str)
 	})
 }
+
+func TestPublicKeyTimestamp(t *testing.T) {
+	pk := dsig.NewES256Key().Public()
+	pk.Timestamp = "dG9rZW4="
+	data, err := json.Marshal(pk)
+	require.NoError(t, err)
+	assert.Contains(t, string(data), `"timestamp":"dG9rZW4="`)
+
+	out := new(dsig.PublicKey)
+	require.NoError(t, json.Unmarshal(data, out))
+	assert.Equal(t, "dG9rZW4=", out.Timestamp)
+	assert.Equal(t, pk.Thumbprint(), out.Thumbprint())
+}

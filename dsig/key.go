@@ -50,6 +50,9 @@ type PublicKey struct {
 	// means no upper bound; a value in the past indicates a retired
 	// key whose historical signatures still verify.
 	ValidUntil *cal.Timestamp
+	// Timestamp is an RFC 3161 time-stamp token, in base64, showing the
+	// key existed by a given time. It serialises as `timestamp`.
+	Timestamp string
 }
 
 // NewPublicKey creates a PublicKey from a jose.JSONWebKey.
@@ -195,7 +198,7 @@ func (k *PublicKey) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if k.ValidFrom == nil && k.ValidUntil == nil {
+	if k.ValidFrom == nil && k.ValidUntil == nil && k.Timestamp == "" {
 		return b, nil
 	}
 	m := make(map[string]json.RawMessage)
@@ -215,6 +218,13 @@ func (k *PublicKey) MarshalJSON() ([]byte, error) {
 			return nil, err
 		}
 		m["valid_until"] = v
+	}
+	if k.Timestamp != "" {
+		v, err := json.Marshal(k.Timestamp)
+		if err != nil {
+			return nil, err
+		}
+		m["timestamp"] = v
 	}
 	return json.Marshal(m)
 }
@@ -258,11 +268,13 @@ func (k *PublicKey) UnmarshalJSON(data []byte) error {
 	aux := struct {
 		ValidFrom  *cal.Timestamp `json:"valid_from"`
 		ValidUntil *cal.Timestamp `json:"valid_until"`
+		Timestamp  string         `json:"timestamp"`
 	}{}
 	if err := json.Unmarshal(data, &aux); err != nil {
 		return err
 	}
 	k.ValidFrom = aux.ValidFrom
 	k.ValidUntil = aux.ValidUntil
+	k.Timestamp = aux.Timestamp
 	return nil
 }

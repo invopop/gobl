@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/invopop/gobl"
@@ -25,8 +26,8 @@ var (
 
 // buildPartyEnvelope returns the JSON of a party envelope from subject
 // to testRequester, signed for it by subject, optionally countersigned by
-// an authority naming a verifier.
-func buildPartyEnvelope(t *testing.T, subjKey *dsig.PrivateKey, subject Address, authKey *dsig.PrivateKey, authority, verifier Address) []byte {
+// an authority naming an attestor.
+func buildPartyEnvelope(t *testing.T, subjKey *dsig.PrivateKey, subject Address, authKey *dsig.PrivateKey, authority, attestor Address) []byte {
 	t.Helper()
 	party := &org.Party{
 		Name:      "Test Subject",
@@ -43,10 +44,10 @@ func buildPartyEnvelope(t *testing.T, subjKey *dsig.PrivateKey, subject Address,
 	if authKey != nil {
 		opts := []head.SignOption{
 			head.WithIssuer(authority.String()),
-			head.WithAudience(subject.String()),
+			head.WithSubject(subject.String()),
 		}
-		if verifier != "" {
-			opts = append(opts, head.WithVerifier(verifier.String()))
+		if attestor != "" {
+			opts = append(opts, head.WithAttestor(attestor.String()))
 		}
 		require.NoError(t, env.Sign(authKey, opts...))
 	}
@@ -77,6 +78,19 @@ func TestWho(t *testing.T) {
 		party, ok := env.Extract().(*org.Party)
 		require.True(t, ok)
 		assert.Equal(t, "Test Subject", party.Name)
+	})
+
+	t.Run("rejects party details changed after signing", func(t *testing.T) {
+		raw := buildPartyEnvelope(t, subjKey, subject, nil, "", "")
+		changed := strings.Replace(string(raw), `"Test Subject"`, `"Somebody Else"`, 1)
+		require.NotEqual(t, string(raw), changed)
+		c := NewClient(WithIdentity(testRequester, testRequesterKey), WithFetcher(&mapFetcher{data: map[string][]byte{
+			subject.WhoURL():             []byte(changed),
+			subject.KeyURL(subjKey.ID()): jwkOf(subjKey),
+		}}))
+		_, err := c.Who(ctx, subject)
+		require.ErrorIs(t, err, ErrVerifyFailed)
+		assert.Contains(t, err.Error(), "digest does not match")
 	})
 
 	t.Run("canonicalizes a non-canonical address", func(t *testing.T) {
@@ -151,7 +165,7 @@ func TestWho(t *testing.T) {
 		authKey := dsig.NewES256Key()
 		require.NoError(t, env.Sign(authKey,
 			head.WithIssuer("lookup.example.com"),
-			head.WithAudience(subject.String())))
+			head.WithSubject(subject.String())))
 		require.NoError(t, env.Sign(subjKey,
 			head.WithIssuer(subject.String()),
 			head.WithAudience(testRequester.String())))
@@ -164,7 +178,7 @@ func TestWho(t *testing.T) {
 		}}))
 		got, err := c.Who(ctx, subject)
 		require.NoError(t, err)
-		require.Len(t, got.Signatures, 3, "countersignatures preserved for VerifyAuthority")
+		require.Len(t, got.Signatures, 3, "countersignatures preserved for VerifyEndorsement")
 	})
 
 	t.Run("rejects a non-party document", func(t *testing.T) {
@@ -270,10 +284,10 @@ func TestVerifySender(t *testing.T) {
 	ctx := context.Background()
 	subject := Address("supplier.example.com")
 	authority := Address("kyc.example.com")
-	verifier := Address("verify.example.com")
+	attestor := Address("attest.example.com")
 	subjKey := dsig.NewES256Key()
 	authKey := dsig.NewES256Key()
-	verifierKey := dsig.NewES256Key()
+	attestorKey := dsig.NewES256Key()
 
 	jwkOf := func(k *dsig.PrivateKey) []byte {
 		t.Helper()
@@ -284,20 +298,32 @@ func TestVerifySender(t *testing.T) {
 
 	endorsedEnvelope := new(gobl.Envelope)
 	require.NoError(t, json.Unmarshal(
-		buildPartyEnvelope(t, subjKey, subject, authKey, authority, verifier),
+		buildPartyEnvelope(t, subjKey, subject, authKey, authority, attestor),
 		endorsedEnvelope,
 	))
-	require.NoError(t, endorsedEnvelope.Sign(verifierKey,
-		head.WithIssuer(verifier.String()),
-		head.WithAudience(subject.String())))
+	require.NoError(t, endorsedEnvelope.Sign(attestorKey,
+		head.WithIssuer(attestor.String()),
+		head.WithSubject(subject.String())))
 	endorsedData, err := json.Marshal(endorsedEnvelope)
 	require.NoError(t, err)
+
+	// delivery returns an invoice-like envelope from subject to the
+	// test requester, signed with key.
+	delivery := func(t *testing.T, key *dsig.PrivateKey) *gobl.Envelope {
+		t.Helper()
+		msg := &note.Message{Content: "invoice"}
+		msg.SetUUID(uuid.V7())
+		env, err := gobl.Envelop(msg)
+		require.NoError(t, err)
+		require.NoError(t, Sign(env, key, subject, testRequester))
+		return env
+	}
 
 	endorsed := map[string][]byte{
 		subject.WhoURL():                  endorsedData,
 		subject.KeyURL(subjKey.ID()):      jwkOf(subjKey),
 		authority.KeyURL(authKey.ID()):    jwkOf(authKey),
-		verifier.KeyURL(verifierKey.ID()): jwkOf(verifierKey),
+		attestor.KeyURL(attestorKey.ID()): jwkOf(attestorKey),
 	}
 
 	t.Run("accepts an authority-endorsed sender", func(t *testing.T) {
@@ -306,9 +332,25 @@ func TestVerifySender(t *testing.T) {
 			WithAuthorities(authority),
 			WithFetcher(&mapFetcher{data: endorsed}),
 		)
-		party, err := c.VerifySender(ctx, subject, true)
+		party, err := c.VerifySender(ctx, delivery(t, subjKey))
 		require.NoError(t, err)
 		assert.Equal(t, "Test Subject", party.Name)
+	})
+
+	t.Run("rejects a delivery not for the client", func(t *testing.T) {
+		c := NewClient(
+			WithIdentity("someone-else.example.com", testRequesterKey),
+			WithAuthorities(authority),
+			WithFetcher(&mapFetcher{data: endorsed}),
+		)
+		_, err := c.VerifySender(ctx, delivery(t, subjKey))
+		require.ErrorIs(t, err, ErrVerifyFailed)
+	})
+
+	t.Run("requires a client identity", func(t *testing.T) {
+		c := NewClient(WithAuthorities(authority), WithFetcher(&mapFetcher{data: endorsed}))
+		_, err := c.VerifySender(ctx, delivery(t, subjKey))
+		require.ErrorIs(t, err, ErrFetchFailed)
 	})
 
 	t.Run("rejects a self-signed sender", func(t *testing.T) {
@@ -320,29 +362,44 @@ func TestVerifySender(t *testing.T) {
 				subject.KeyURL(subjKey.ID()): jwkOf(subjKey),
 			}}),
 		)
-		_, err := c.VerifySender(ctx, subject, false)
+		_, err := c.VerifySender(ctx, delivery(t, subjKey))
 		require.Error(t, err)
-		assert.True(t, errors.Is(err, ErrUnknownAuthority))
+		assert.True(t, errors.Is(err, ErrNotEndorsed))
 	})
 
-	t.Run("rejects an unverified sender when verification is required", func(t *testing.T) {
-		registered := map[string][]byte{
-			subject.WhoURL():               buildPartyEnvelope(t, subjKey, subject, authKey, authority, ""),
-			subject.KeyURL(subjKey.ID()):   jwkOf(subjKey),
-			authority.KeyURL(authKey.ID()): jwkOf(authKey),
-		}
+	t.Run("rejects a sender whose authority names no attestor", func(t *testing.T) {
 		c := NewClient(
 			WithIdentity(testRequester, testRequesterKey),
 			WithAuthorities(authority),
-			WithFetcher(&mapFetcher{data: registered}),
+			WithFetcher(&mapFetcher{data: map[string][]byte{
+				subject.WhoURL():               buildPartyEnvelope(t, subjKey, subject, authKey, authority, ""),
+				subject.KeyURL(subjKey.ID()):   jwkOf(subjKey),
+				authority.KeyURL(authKey.ID()): jwkOf(authKey),
+			}}),
 		)
-		_, err := c.VerifySender(ctx, subject, true)
-		require.Error(t, err)
-		assert.True(t, errors.Is(err, ErrNotVerified))
+		_, err := c.VerifySender(ctx, delivery(t, subjKey))
+		require.ErrorIs(t, err, ErrVerifyFailed)
+	})
 
-		// Registration alone satisfies a caller that does not require
-		// verification.
-		party, err := c.VerifySender(ctx, subject, false)
+	t.Run("accepts a sender endorsed by a trusted attestor directly", func(t *testing.T) {
+		env := new(gobl.Envelope)
+		require.NoError(t, json.Unmarshal(buildPartyEnvelope(t, subjKey, subject, nil, "", ""), env))
+		require.NoError(t, env.Sign(attestorKey,
+			head.WithIssuer(attestor.String()),
+			head.WithSubject(subject.String())))
+		data, err := json.Marshal(env)
+		require.NoError(t, err)
+		c := NewClient(
+			WithIdentity(testRequester, testRequesterKey),
+			WithAuthorities(),
+			WithAttestors(attestor),
+			WithFetcher(&mapFetcher{data: map[string][]byte{
+				subject.WhoURL():                  data,
+				subject.KeyURL(subjKey.ID()):      jwkOf(subjKey),
+				attestor.KeyURL(attestorKey.ID()): jwkOf(attestorKey),
+			}}),
+		)
+		party, err := c.VerifySender(ctx, delivery(t, subjKey))
 		require.NoError(t, err)
 		assert.Equal(t, "Test Subject", party.Name)
 	})
@@ -351,9 +408,12 @@ func TestVerifySender(t *testing.T) {
 		c := NewClient(
 			WithIdentity(testRequester, testRequesterKey),
 			WithAuthorities(authority),
-			WithFetcher(&mockFetcher{err: ErrNoContent}),
+			WithFetcher(&mapFetcher{
+				data: map[string][]byte{subject.KeyURL(subjKey.ID()): jwkOf(subjKey)},
+				errs: map[string]error{subject.WhoURL(): ErrNoContent},
+			}),
 		)
-		_, err := c.VerifySender(ctx, subject, true)
+		_, err := c.VerifySender(ctx, delivery(t, subjKey))
 		require.Error(t, err)
 		assert.True(t, errors.Is(err, ErrNoContent))
 	})

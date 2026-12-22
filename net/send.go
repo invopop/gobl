@@ -12,8 +12,8 @@ import (
 
 // Sign sets env's header from and to fields and signs it with key as from
 // for to, the pair a GOBL Net envelope must carry a signature for. Options
-// such as head.WithExpiration or head.WithVerifier are added to the
-// signature.
+// are added to the signature. An envelope without a document, as HeaderOnly
+// returns, is signed without being validated.
 func Sign(env *gobl.Envelope, key *dsig.PrivateKey, from, to Address, opts ...head.SignOption) error {
 	if env == nil || env.Head == nil {
 		return fmt.Errorf("%w: envelope has no header", ErrVerifyFailed)
@@ -28,7 +28,17 @@ func Sign(env *gobl.Envelope, key *dsig.PrivateKey, from, to Address, opts ...he
 	}
 	env.Head.From, env.Head.To = from.URI(), to.URI()
 	opts = append(opts, head.WithIssuer(from.String()), head.WithAudience(to.String()))
-	return env.Sign(key, opts...)
+	if hasDocument(env) {
+		return env.Sign(key, opts...)
+	}
+	// An envelope sent without its document (README.md §8.3): the
+	// signature covers the header.
+	sig, err := env.Head.Sign(key, opts...)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrVerifyFailed, err)
+	}
+	env.Signatures = append(env.Signatures, sig)
+	return nil
 }
 
 // Send posts env to the inbox of its to address. A 202 response succeeds,

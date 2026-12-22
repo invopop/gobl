@@ -6,6 +6,64 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 This file is generated from the change files in the [changes](./changes) directory. Add new entries to `changes/unreleased` instead of editing this file; see [changes/README.md](./changes/README.md).
 
+## [v0.513.0] - 2026-12-04
+
+### Added
+
+- `l10n`: `XK` extension code for Kosovo, usable as a tax country code (for example in a customer's tax ID) but not as an ISO country code, as Kosovo has no official ISO 3166-1 code.
+- `addons`: approved `cz-eet-v1` as an external addon implemented by [`github.com/invopop/gobl.cz.eet`](https://github.com/invopop/gobl.cz.eet), so it is now a valid `$addons` value.
+- `bill`: payment lines accept `ext`, so an addon can mark what a single line of a payment is for, as invoice lines already allow. Payment lines have their own schema, `bill/payment-line`, for extensions to name in their usage.
+- `ae`: identity types for the Tax Identification Number (`TIN`), trade licence (`TL`), Emirates ID (`EID`) and Cabinet Decision (`CD`). TINs must be 10 digits starting with 1 (`GOBL-AE-ORG-IDENTITY-01`) and end in a Luhn check digit (`GOBL-AE-ORG-IDENTITY-02`), as the Federal Tax Authority registered them under ISO 6523. Emirates ID numbers must be 15 digits starting with 784 (`GOBL-AE-ORG-IDENTITY-03`). Shown in the new `invoice-ae-identities` example.
+- `ae`: identity type `TRN`, only for the TRN of another party an invoice refers to without describing it, such as the PINT AE beneficiary or principal; a party's own TRN stays its tax ID. Checked like a VAT TRN: 15 digits starting with 1 (`GOBL-AE-ORG-IDENTITY-04`), a Luhn check digit in the first 10 (`GOBL-AE-ORG-IDENTITY-05`) and ending in `03` (`GOBL-AE-ORG-IDENTITY-06`).
+- `untdid`: document type code `480` ("Invoice out of scope of tax") to the `untdid-document-type` catalogue extension.
+- `hr`: added the Croatia tax regime, covering the 25% general rate and the 13% and 5% reduced rates of Article 38 of the VAT Act (NN 73/2013), plus normalization and ISO 7064 MOD 11,10 validation of OIB tax codes and `OIB` identities. Rates are dated from the Act's commencement on 1 July 2013, including the reduced rate's rise from 10% to 13% on 1 January 2014.
+- `hr`: added the `cash-basis` invoice tag for suppliers that apply the cash accounting scheme of Article 125.i of the VAT Act. It adds the required "Obračun prema naplaćenim naknadama" VAT note.
+- `sk`: identity type `ICO` for the IČO, with separators removed and validated as 8 digits with its mod 11 check digit, following Peppol participant identifier scheme 0158.
+
+### Changed
+
+- `eu-en16931-v2017`: **breaking**: an invoice customer must have a name (BR-7), with or without a tax ID. Customers without a name now fail with `GOBL-EU-EN16931-BILL-INVOICE-09`.
+- `ae`: **breaking**: the tax ID code (TRN) must be 15 digits starting with 1 (`GOBL-AE-TAX-IDENTITY-01`), its first 10 digits, the TIN, must end in a Luhn check digit (`GOBL-AE-TAX-IDENTITY-02`), and it must end with `03`, the VAT registration suffix (`GOBL-AE-TAX-IDENTITY-03`). Made-up numbers such as `123456789012345` now fail.
+- `head`/`net`: **breaking**: verifiers are now attestors, and the `verifier` claim is `att`: `head.WithVerifier` is `head.WithAttestor`, and `Endorsement.Verifier` is `Endorsement.Attestor`.
+- `head`/`net`: **breaking**: countersignatures name the address they vouch for in `sub` (`head.WithSubject`) and have no `aud`. They count only for that address, and never confirm a delivery.
+- `head`: **breaking**: signatures have no `exp`: `WithExpiration` and `SigningPayload.ExpiresAt` are removed. A registration counts for 30 days from its `iat` and an attestation for a year.
+- `net`: **breaking**: `Client.VerifyEndorsement` replaces `Client.VerifyAuthority`. A registration must name an attestor whose attestation is valid; there is no registered-only status, and `ErrNotEndorsed` replaces `ErrUnknownAuthority` and `ErrNotVerified`.
+- `net`: **breaking**: `Client.VerifySender(ctx, env)` takes a delivered envelope and requires a verified sender.
+- `net`: **breaking**: a delivery's key must be valid both at its `iat` and on receipt. A countersignature's key must be valid at its `iat`.
+- `net`: **breaking**: the default authorities are `authority.gobl.org` and `authority.sandbox.gobl.org`, replacing `lookup.gobl.org` and `lookup.sandbox.gobl.org`.
+- `net`: `WithAttestors` sets attestors a client accepts directly, without an authority. There are none by default.
+- `net`: `HeaderOnly`, `Client.VerifyHeaderDelivery`, `Countersign` and `AddCountersignatures` let an attestor or authority countersign an envelope without receiving its document.
+- `net`: `Client.FindAttestations` reads an attestor's valid countersignatures, for authorities registering a subject.
+- `net`: `Client.VerifyRecord` reads an authority's countersignature on any document as a `Record` of when its subject was registered.
+- `dsig`: `PublicKey.Timestamp` holds a key's `timestamp` member, an RFC 3161 token.
+- `net`: only the first four signatures by one issuer are checked against its keys, and `Client.FetchKey` rejects a malformed `kid` without fetching it.
+- `net`: `WithKeyCacheTTL` keeps fetched keys for at most an hour.
+- `net`: **breaking**: request tokens have no `exp`: `NewToken` takes no TTL, `TokenClaims.Exp` is removed, and a token is accepted for five minutes from its `iat`. A token with an `exp` is still accepted, and the claim ignored.
+- `net`: **breaking**: GOBL Net envelopes must carry header `from` and `to` fields holding `gobl:` addresses, and a valid signature whose `iss` is `from` and whose `aud` is `to`. Envelopes are no longer forwarded on another participant's behalf.
+- `net`: **breaking**: `Client.VerifyParty` is removed. `Client.VerifyDelivery` checks any GOBL Net envelope against the `from` and `to` pair, and returns only an error; the sender is the `from` address.
+- `net`: **breaking**: a party envelope's subject is its `from` address, instead of the party's `gobl:` endpoint, which is now optional and only a hint. A party can be verified before it has an address, and used at several addresses, each holding its own copy of the envelope.
+- `net`: `Sign` sets an envelope's `from` and `to` and signs it for that pair.
+- `net`: **breaking**: `Client.Send(ctx, env)` posts to the envelope's `to` address and sends no request token; inbox deliveries are authenticated by the envelope's signature alone. `Fetcher.Post` no longer takes a header.
+- `net`: **breaking**: `Client.Who` requires a client identity, and accepts a response only from the queried address to that identity, signed for it by the subject.
+- `net`: attestor countersignatures need an `iat` no later than the present.
+- `sk`: **breaking**: the tax ID code must start with 1 to 7, the types of person of Peppol participant identifier scheme 0245. A code starting with 8 or 9 now fails `GOBL-SK-TAX-IDENTITY-01`.
+- `sk`: the description explains the DIČ, the IČ DPH and the IČO, and exports and intra-EU supplies are described as exempt with the right to deduct.
+
+### Removed
+
+- `ae`: the scenarios that added "Reverse Charge" and "Simplified Tax Invoice" notes. PINT AE carries these cases in structured fields, and neither text met the VAT Executive Regulation's wording requirements.
+- `ae`: the `invoice-ae-simplified` example and the regime description's paragraph on simplified invoices, which do not apply to PINT AE e-invoices.
+
+### Fixed
+
+- `eu-en16931-v2017`: the charge and line discount reason rules cite BR-38 and BR-42, not BR-36 (charge amount) and BR-41 (line allowance amount). Fault codes are unchanged.
+- `bill`: under the `precise` rounding rule, fixed document-level discount and charge amounts keep their precision, so recalculating a document, for example after `RemoveIncludedTaxes`, no longer changes its totals.
+- `net`: `HTTPFetcher` dials the addresses it has checked, follows no redirects, and refuses every address range that is not globally reachable.
+- `net`: an envelope whose document is missing or does not match its digest is rejected.
+- `net`: an unreachable key is reported as `ErrUnavailable`, over an old or invalid signature.
+- `net`: a delivery with no valid signature reports why the last candidate failed.
+- `net`: deliveries signed as a key becomes valid are accepted from a sender whose clock is up to 30 seconds ahead.
+
 ## [v0.512.0] - 2026-11-11
 
 ### Added

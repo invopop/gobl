@@ -4,12 +4,15 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "867a0e61406d3b7bed5c0f049a97576db2be783f8fb8d2406811065691d5a2d1"
+			"val": "e5883d27abb0bd4e7e23733cce1194774061ecdd2da1ac863ce28815804ba64b"
 		}
 	},
 	"doc": {
 		"$schema": "https://gobl.org/draft-0/bill/payment",
 		"$regime": "ES",
+		"$addons": [
+			"test-line-type-v1"
+		],
 		"uuid": "0194ad4c-3462-7695-a40c-66a30ccc1405",
 		"type": "receipt",
 		"series": "RCT",
@@ -54,15 +57,26 @@
 					"series": "SAMPLE",
 					"code": "001"
 				},
-				"amount": "1630.00"
+				"amount": "1630.00",
+				"ext": {
+					"test-line-type": "01"
+				}
+			},
+			{
+				"i": 2,
+				"description": "Prepaid card top-up",
+				"amount": "200.00",
+				"ext": {
+					"test-line-type": "02"
+				}
 			}
 		],
 		"methods": [
 			{
 				"key": "credit-transfer",
-				"amount": "1630.00"
+				"amount": "1830.00"
 			}
 		],
-		"total": "1630.00"
+		"total": "1830.00"
 	}
 }
