@@ -23,7 +23,7 @@ supplier:
 # Prices are without taxes. PP has the same base as VAT, so a drink with both
 # pays 25% + 3% on its net price.
 lines:
-  # Coffee with milk
+  # Coffee with milk. PP does not apply to coffee and tea.
   - quantity: 2
     item:
       name: "Kava s mlijekom"
