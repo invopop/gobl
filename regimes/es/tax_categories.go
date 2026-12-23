@@ -23,6 +23,7 @@ func taxCategories() []*tax.CategoryDef {
 				i18n.GL: "IVE",
 				i18n.EU: "BEZ",
 				i18n.CA: "IVA",
+				i18n.PT: "IVA",
 			},
 			Title: i18n.String{
 				i18n.EN: "Value Added Tax",
@@ -30,6 +31,7 @@ func taxCategories() []*tax.CategoryDef {
 				i18n.GL: "Imposto sobre o Valor Engadido",
 				i18n.EU: "Balio Erantsiaren Zerga",
 				i18n.CA: "Impost sobre el Valor Afegit",
+				i18n.PT: "Imposto sobre o Valor Acrescentado",
 			},
 			Description: &i18n.String{
 				i18n.EN: here.Doc(`
