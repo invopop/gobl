@@ -20,7 +20,10 @@ supplier:
       code: "10000"
       country: "HR"
 
+# Prices are without taxes. PP has the same base as VAT, so a drink with both
+# pays 25% + 3% on its net price.
 lines:
+  # Coffee with milk
   - quantity: 2
     item:
       name: "Kava s mlijekom"
@@ -29,6 +32,7 @@ lines:
       - cat: VAT
         rate: standard
 
+  # Beer
   - quantity: 2
     item:
       name: "Pivo 0,5 l"
