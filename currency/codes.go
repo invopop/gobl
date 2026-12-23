@@ -364,4 +364,6 @@ const (
 	CNH Code = "CNH"
 	// USD Coin (USDC)
 	USDC Code = "USDC"
+	// Nano (Ӿ)
+	XNO Code = "XNO"
 )

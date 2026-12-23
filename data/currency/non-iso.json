@@ -124,5 +124,19 @@
     "thousands_separator": ",",
     "iso_numeric": "",
     "smallest_denomination": 1
+  },
+  {
+    "priority": 100,
+    "iso_code": "XNO",
+    "name": "Nano",
+    "symbol": "Ӿ",
+    "disambiguate_symbol": "XNO",
+    "alternate_symbols": [],
+    "subunit_name": "",
+    "subunits": 6,
+    "decimal_mark": ".",
+    "thousands_separator": ",",
+    "iso_numeric": "",
+    "smallest_denomination": 1
   }
 ]

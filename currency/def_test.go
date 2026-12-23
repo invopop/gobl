@@ -88,6 +88,14 @@ func TestDefFormat(t *testing.T) {
 		assert.Equal(t, "€1.234,56", f.Amount(a))
 	})
 
+	t.Run("with XNO", func(t *testing.T) {
+		d := currency.XNO.Def()
+		assert.Equal(t, "Nano", d.Name)
+		a := num.MakeAmount(1234567891, 6)
+		assert.Equal(t, "Ӿ1,234.567891", d.FormatAmount(a))
+		assert.Equal(t, "Ӿ1,234.567891", d.FormatAmount(d.Rescale(num.MakeAmount(12345678912, 7))))
+	})
+
 	t.Run("with numeral system", func(t *testing.T) {
 		d := currency.USD.Def()
 		f := d.Formatter(currency.WithNumeralSystem(num.NumeralArabic))
@@ -116,6 +124,10 @@ func TestDefZero(t *testing.T) {
 	t.Run("with zero BTC", func(t *testing.T) {
 		d := currency.BTC.Def()
 		assert.Equal(t, "0.00000000", d.Zero().String())
+	})
+	t.Run("with zero XNO", func(t *testing.T) {
+		d := currency.XNO.Def()
+		assert.Equal(t, "0.000000", d.Zero().String())
 	})
 }
 

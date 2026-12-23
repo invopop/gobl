@@ -724,6 +724,10 @@
         {
           "const": "USDC",
           "title": "USD Coin"
+        },
+        {
+          "const": "XNO",
+          "title": "Nano"
         }
       ],
       "type": "string",
