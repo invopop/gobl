@@ -33,12 +33,14 @@ import (
 //   - 27: Female individual (CUIL)
 //   - 30: Company/Legal entity (CUIT)
 //   - 33: Company with check digit conflict resolution
+//   - 34: Company/Legal entity (CUIT), e.g. 34-99903208-9 (Gobierno de la Ciudad de Buenos Aires)
 //
 // References:
 // - Algorithm explanation: https://whiz.tools/en/legal-business/argentinian-cuit-cuil-generator-validator
 // - Wikipedia: https://es.wikipedia.org/wiki/Clave_%C3%9Anica_de_Identificaci%C3%B3n_Tributaria
+// - Prefix 34 in use: https://buenosaires.gob.ar/gcaba_historico/cuit-del-gobierno-de-la-ciudad
 
-var validTypeCodes = []string{"20", "23", "24", "27", "30", "33"}
+var validTypeCodes = []string{"20", "23", "24", "27", "30", "33", "34"}
 
 func normalizeTaxIdentity(tID *tax.Identity) {
 	// Use standard normalization to remove spaces and convert to uppercase

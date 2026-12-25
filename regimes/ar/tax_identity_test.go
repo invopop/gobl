@@ -42,6 +42,10 @@ func TestTaxIdentityRules(t *testing.T) {
 			name: "valid CUIL - prefix 24 (individual contingency prefix)",
 			code: "24000000007",
 		},
+		{
+			name: "valid CUIT - prefix 34 (Gobierno de la Ciudad de Buenos Aires)",
+			code: "34999032089",
+		},
 
 		// Invalid - wrong length
 		{
@@ -76,6 +80,11 @@ func TestTaxIdentityRules(t *testing.T) {
 		{
 			name: "wrong check digit - company",
 			code: "30500010911", // Changed last digit
+			err:  "IDENTITY-01",
+		},
+		{
+			name: "wrong check digit - prefix 34",
+			code: "34999032088",
 			err:  "IDENTITY-01",
 		},
 
