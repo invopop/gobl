@@ -144,6 +144,12 @@ func (m *Discount) GetTotal() num.Amount {
 	return m.Amount.Invert()
 }
 
+// InvertsTaxBase reports that the discount subtracts the bases set in its
+// taxes, like its amount.
+func (m *Discount) InvertsTaxBase() bool {
+	return true
+}
+
 func (m *Discount) removeIncludedTaxes(cat cbc.Code) *Discount {
 	accuracy := defaultTaxRemovalAccuracy
 	rate := m.Taxes.Get(cat)

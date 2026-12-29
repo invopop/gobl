@@ -57,6 +57,55 @@ func TestInvoiceConvertInto(t *testing.T) {
 		assert.JSONEq(t, `[{"amount":"1.12","from":"EUR","to":"USD"}]`, string(ex))
 	})
 
+	t.Run("conversion with tax bases", func(t *testing.T) {
+		lines := []*bill.Line{
+			{
+				Quantity: num.MakeAmount(1, 0),
+				Item: &org.Item{
+					Name:  "Test Item",
+					Price: num.NewAmount(12050, 2),
+				},
+				Taxes: tax.Set{
+					{
+						Category: "VAT",
+						Rate:     tax.RateGeneral,
+						Base:     num.NewAmount(10000, 2),
+					},
+				},
+			},
+		}
+		inv := baseInvoice(t, lines...)
+		inv.Tax = nil // a base can't be set on the tax included in prices
+		inv.Discounts = []*bill.Discount{
+			{
+				Amount: num.MakeAmount(1000, 2),
+				Reason: "testing",
+				Taxes: tax.Set{
+					{
+						Category: "VAT",
+						Rate:     tax.RateGeneral,
+						Base:     num.NewAmount(800, 2),
+					},
+				},
+			},
+		}
+		inv.ExchangeRates = append(inv.ExchangeRates, &currency.ExchangeRate{
+			From:   currency.EUR,
+			To:     currency.USD,
+			Amount: num.MakeAmount(112, 2),
+		})
+
+		i2, err := inv.ConvertInto(currency.USD)
+		require.NoError(t, err)
+		assert.Equal(t, "112.0000", i2.Lines[0].Taxes[0].Base.String())
+		assert.Equal(t, "8.9600", i2.Discounts[0].Taxes[0].Base.String())
+		rt := i2.Totals.Taxes.Categories[0].Rates[0]
+		assert.Equal(t, "103.04", rt.Base.String())
+		assert.Equal(t, "21.64", rt.Amount.String())
+		assert.Equal(t, "100.00", inv.Lines[0].Taxes[0].Base.String(), "original unchanged")
+		assert.Equal(t, "8.00", inv.Discounts[0].Taxes[0].Base.String(), "original unchanged")
+	})
+
 	t.Run("conversion with alt prices", func(t *testing.T) {
 		lines := []*bill.Line{
 			{

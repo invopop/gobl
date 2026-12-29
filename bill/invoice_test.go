@@ -1286,6 +1286,42 @@ func TestInvertWithTopLevelChargesAndDiscounts(t *testing.T) {
 	assert.Equal(t, "-50.00", inv.Charges[0].Amount.String())
 }
 
+func TestInvertWithTaxBase(t *testing.T) {
+	inv := baseInvoiceWithLines(t)
+	inv.Tax = nil
+	inv.Lines[0].Taxes[0].Base = num.NewAmount(80000, 2)
+
+	require.NoError(t, inv.Calculate())
+	assert.Equal(t, "168.00", inv.Totals.Tax.String())
+	require.NoError(t, inv.Invert())
+
+	assert.Equal(t, "-800.00", inv.Lines[0].Taxes[0].Base.String())
+	assert.Equal(t, "-168.00", inv.Totals.Tax.String())
+}
+
+func TestCalculateWithDiscountTaxBase(t *testing.T) {
+	inv := baseInvoiceWithLines(t)
+	inv.Tax = nil
+	inv.Lines[0].Taxes[0].Base = num.NewAmount(80000, 2)
+	inv.Discounts = []*bill.Discount{
+		{
+			Reason: "Discount",
+			Amount: num.MakeAmount(10000, 2),
+			Taxes: tax.Set{
+				{
+					Category: "VAT",
+					Rate:     "general",
+					Base:     num.NewAmount(8000, 2),
+				},
+			},
+		},
+	}
+
+	require.NoError(t, inv.Calculate())
+	assert.Equal(t, "720.00", inv.Totals.Taxes.Categories[0].Rates[0].Base.String())
+	assert.Equal(t, "151.20", inv.Totals.Tax.String())
+}
+
 func TestInvoiceEmpty(t *testing.T) {
 	t.Run("clears lines, charges, discounts, totals", func(t *testing.T) {
 		inv := baseInvoiceWithLines(t)
