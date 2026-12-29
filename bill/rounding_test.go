@@ -314,6 +314,33 @@ func TestRoundToCurrencyPrecisionChecks(t *testing.T) {
 		assert.Equal(t, "10.12", inv.Charges[0].Base.String())
 	})
 
+	t.Run("a tax base above the currency's precision", func(t *testing.T) {
+		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
+		inv.Lines[0].Taxes[0].Base = num.NewAmount(101234, 4)
+		inv.Discounts = []*bill.Discount{
+			{
+				Amount: num.MakeAmount(100, 2),
+				Reason: "testing",
+				Taxes: tax.Set{
+					{
+						Category: tax.CategoryVAT,
+						Percent:  num.NewPercentage(210, 3),
+						Base:     num.NewAmount(5555, 4),
+					},
+				},
+			},
+		}
+		require.NoError(t, inv.Calculate())
+
+		require.NoError(t, inv.RoundToCurrency())
+
+		assert.Equal(t, "10.12", inv.Lines[0].Taxes[0].Base.String())
+		assert.Equal(t, "0.56", inv.Discounts[0].Taxes[0].Base.String())
+		rt := inv.Totals.Taxes.Categories[0].Rates[0]
+		assert.Equal(t, "9.56", rt.Base.String())
+		assert.Equal(t, "2.01", rt.Amount.String())
+	})
+
 	t.Run("a breakdown sub-line above the currency's precision", func(t *testing.T) {
 		price := num.MakeAmount(10555, 3)
 		inv := roundingInvoice(t, &bill.Line{

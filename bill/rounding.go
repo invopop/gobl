@@ -78,12 +78,12 @@ func exceedsCurrencyPrecision(doc billable, cd *currency.Def) bool {
 		}
 	}
 	for _, d := range doc.getDiscounts() {
-		if d != nil && (over(&d.Amount) || over(d.Base)) {
+		if d != nil && (over(&d.Amount) || over(d.Base) || taxBasesExceedCurrencyPrecision(d.Taxes, over)) {
 			return true
 		}
 	}
 	for _, c := range doc.getCharges() {
-		if c != nil && (over(&c.Amount) || over(c.Base)) {
+		if c != nil && (over(&c.Amount) || over(c.Base) || taxBasesExceedCurrencyPrecision(c.Taxes, over)) {
 			return true
 		}
 	}
@@ -107,7 +107,7 @@ func lineExceedsCurrencyPrecision(l *Line, over func(*num.Amount) bool) bool {
 	if l == nil {
 		return false
 	}
-	if over(l.Sum) || over(l.Total) {
+	if over(l.Sum) || over(l.Total) || taxBasesExceedCurrencyPrecision(l.Taxes, over) {
 		return true
 	}
 	if lineAdjustmentsExceedCurrencyPrecision(l.Discounts, l.Charges, over) {
@@ -150,6 +150,15 @@ func lineAdjustmentsExceedCurrencyPrecision(discounts []*LineDiscount, charges [
 	return false
 }
 
+func taxBasesExceedCurrencyPrecision(taxes tax.Set, over func(*num.Amount) bool) bool {
+	for _, c := range taxes {
+		if c != nil && over(c.Base) {
+			return true
+		}
+	}
+	return false
+}
+
 func taxTotalExceedsCurrencyPrecision(t *tax.Total, over func(*num.Amount) bool) bool {
 	if t == nil {
 		return false
@@ -180,6 +189,7 @@ func rescaleBases(doc billable, cd *currency.Def) {
 		if l == nil {
 			continue
 		}
+		rescaleTaxBases(l.Taxes, cd)
 		rescaleLineBases(l.Discounts, l.Charges, cd)
 		for _, sl := range l.Breakdown {
 			if sl != nil {
@@ -195,9 +205,19 @@ func rescaleBases(doc billable, cd *currency.Def) {
 	for _, d := range doc.getDiscounts() {
 		if d != nil {
 			d.Base = rescaledBase(d.Base, cd)
+			rescaleTaxBases(d.Taxes, cd)
 		}
 	}
 	for _, c := range doc.getCharges() {
+		if c != nil {
+			c.Base = rescaledBase(c.Base, cd)
+			rescaleTaxBases(c.Taxes, cd)
+		}
+	}
+}
+
+func rescaleTaxBases(taxes tax.Set, cd *currency.Def) {
+	for _, c := range taxes {
 		if c != nil {
 			c.Base = rescaledBase(c.Base, cd)
 		}

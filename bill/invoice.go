@@ -208,12 +208,15 @@ func (inv *Invoice) Invert() error {
 		for _, c := range row.Charges {
 			c.Amount = c.Amount.Invert()
 		}
+		invertTaxBases(row.Taxes)
 	}
 	for _, row := range inv.Charges {
 		row.Amount = row.Amount.Invert()
+		invertTaxBases(row.Taxes)
 	}
 	for _, row := range inv.Discounts {
 		row.Amount = row.Amount.Invert()
+		invertTaxBases(row.Taxes)
 	}
 	if inv.Payment != nil {
 		for _, row := range inv.Payment.Advances {
@@ -233,6 +236,15 @@ func (inv *Invoice) Invert() error {
 	}
 
 	return nil
+}
+
+func invertTaxBases(taxes tax.Set) {
+	for _, c := range taxes {
+		if c != nil && c.Base != nil {
+			b := c.Base.Invert()
+			c.Base = &b
+		}
+	}
 }
 
 // Empty is a convenience method that will empty all the lines and
