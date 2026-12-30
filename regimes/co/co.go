@@ -53,8 +53,15 @@ func New() *tax.RegimeDef {
 				invoice corrections, each requiring a specific correction cause code from the
 				DIAN (e.g. partial refund, revoked, discount, adjustment for credit notes;
 				interest, pending charges, change in value for debit notes).
+
+				The prefix authorized by the DIAN forms part of the invoice number, so the
+				series and code are joined with nothing between them, as in "SETT1", and
+				the "none" separator is always used.
 			`),
 		},
+		// DIAN Resolución 000019 de 2016, art. 5: when a prefix is used it forms
+		// part of the invoice number.
+		Separators: []cbc.Separator{cbc.SeparatorNone},
 		Sources: []*cbc.Source{
 			{
 				Title: i18n.NewString("DIAN - Invoice numbering authorization"),

@@ -47,6 +47,12 @@ type AddonDef struct {
 	// the add-on targets, registered in the head package.
 	Stamps []*cbc.Definition `json:"stamps,omitempty" jsonschema:"title=Stamps"`
 
+	// Separators that may join the series and code of a document using the
+	// add-on, when the format it targets limits how a document number is written.
+	// The first is used when a document does not choose one, or chooses one that
+	// is not listed. When empty, the add-on leaves the choice to the tax regime.
+	Separators []cbc.Separator `json:"separators,omitempty" jsonschema:"title=Separators"`
+
 	// Tag sets that define what can be assigned to each document schema.
 	Tags []*TagSet `json:"tags,omitempty" jsonschema:"title=Tags"`
 

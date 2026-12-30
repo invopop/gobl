@@ -5,7 +5,7 @@
     "es": "Colombia"
   },
   "description": {
-    "en": "Colombia's tax system is administered by the DIAN (Dirección de Impuestos y\nAduanas Nacionales). Electronic invoicing is mandatory for most businesses\nthrough the DIAN's e-invoicing platform.\n\nBusinesses are identified by their NIT (Número de Identificación Tributaria),\nwhich includes a check digit. For B2C transactions (using the simplified tag),\ncustomers may be identified using various document types including Registro\ncivil, Tarjeta de identidad, Cédula de ciudadanía, Tarjeta de extranjería,\nCédula de extranjería, Pasaporte, PEP, or NUIP. If no customer identity is\nprovided for simplified invoices, the reserved final consumer code is used\nautomatically.\n\nIVA (Impuesto sobre el Valor Agregado) applies at general, reduced, and zero\nrates. Some goods and services are excluded or exempt from IVA.\n\nInvoice series must be pre-registered with the DIAN. Municipality codes are\nrequired for addresses. Both credit notes and debit notes are supported for\ninvoice corrections, each requiring a specific correction cause code from the\nDIAN (e.g. partial refund, revoked, discount, adjustment for credit notes;\ninterest, pending charges, change in value for debit notes)."
+    "en": "Colombia's tax system is administered by the DIAN (Dirección de Impuestos y\nAduanas Nacionales). Electronic invoicing is mandatory for most businesses\nthrough the DIAN's e-invoicing platform.\n\nBusinesses are identified by their NIT (Número de Identificación Tributaria),\nwhich includes a check digit. For B2C transactions (using the simplified tag),\ncustomers may be identified using various document types including Registro\ncivil, Tarjeta de identidad, Cédula de ciudadanía, Tarjeta de extranjería,\nCédula de extranjería, Pasaporte, PEP, or NUIP. If no customer identity is\nprovided for simplified invoices, the reserved final consumer code is used\nautomatically.\n\nIVA (Impuesto sobre el Valor Agregado) applies at general, reduced, and zero\nrates. Some goods and services are excluded or exempt from IVA.\n\nInvoice series must be pre-registered with the DIAN. Municipality codes are\nrequired for addresses. Both credit notes and debit notes are supported for\ninvoice corrections, each requiring a specific correction cause code from the\nDIAN (e.g. partial refund, revoked, discount, adjustment for credit notes;\ninterest, pending charges, change in value for debit notes).\n\nThe prefix authorized by the DIAN forms part of the invoice number, so the\nseries and code are joined with nothing between them, as in \"SETT1\", and\nthe \"none\" separator is always used."
   },
   "sources": [
     {
@@ -24,6 +24,9 @@
   "time_zone": "America/Bogota",
   "country": "CO",
   "currency": "COP",
+  "separators": [
+    "none"
+  ],
   "corrections": [
     {
       "schema": "bill/invoice",

@@ -89,6 +89,17 @@
       ]
     },
     {
+      "id": "GOBL-CBC-SEPARATOR",
+      "object": "cbc.Separator",
+      "assert": [
+        {
+          "id": "GOBL-CBC-SEPARATOR-01",
+          "desc": "separator must be one of dash, slash, dot, underscore, space or none",
+          "tests": "valid separator"
+        }
+      ]
+    },
+    {
       "id": "GOBL-CBC-SOURCE",
       "object": "cbc.Source",
       "subsets": [

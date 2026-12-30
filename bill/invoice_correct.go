@@ -294,6 +294,7 @@ func (inv *Invoice) Correct(opts ...schema.Option) error {
 		Identify:  uuid.Identify{UUID: inv.UUID},
 		Type:      inv.Type,
 		Series:    inv.Series,
+		Separator: inv.Separator,
 		Code:      inv.Code,
 		IssueDate: inv.IssueDate.Clone(),
 		Reason:    o.Reason,

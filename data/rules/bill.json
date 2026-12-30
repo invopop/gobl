@@ -5,6 +5,13 @@
     {
       "id": "GOBL-BILL-INVOICE",
       "object": "bill.Invoice",
+      "assert": [
+        {
+          "id": "GOBL-BILL-INVOICE-12",
+          "desc": "separator is not accepted by the tax regime or addons",
+          "tests": "separator accepted by regime and addons"
+        }
+      ],
       "subsets": [
         {
           "field": "type",
@@ -153,6 +160,13 @@
     {
       "id": "GOBL-BILL-DELIVERY",
       "object": "bill.Delivery",
+      "assert": [
+        {
+          "id": "GOBL-BILL-DELIVERY-06",
+          "desc": "separator is not accepted by the tax regime or addons",
+          "tests": "separator accepted by regime and addons"
+        }
+      ],
       "subsets": [
         {
           "field": "type",
@@ -204,6 +218,13 @@
     {
       "id": "GOBL-BILL-ORDER",
       "object": "bill.Order",
+      "assert": [
+        {
+          "id": "GOBL-BILL-ORDER-07",
+          "desc": "separator is not accepted by the tax regime or addons",
+          "tests": "separator accepted by regime and addons"
+        }
+      ],
       "subsets": [
         {
           "field": "type",
@@ -270,6 +291,11 @@
           "id": "GOBL-BILL-PAYMENT-08",
           "desc": "methods sum must match total",
           "tests": "methods sum"
+        },
+        {
+          "id": "GOBL-BILL-PAYMENT-12",
+          "desc": "separator is not accepted by the tax regime or addons",
+          "tests": "separator accepted by regime and addons"
         }
       ],
       "subsets": [

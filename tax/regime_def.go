@@ -55,6 +55,12 @@ type RegimeDef struct {
 	// constants for more details. If not provided, the default is RoundingRulePrecise.
 	CalculatorRoundingRule cbc.Key `json:"calculator_rounding_rule,omitempty" jsonschema:"title=Calculator Rounding Rule"`
 
+	// Separators that may join the series and code of a document issued under the
+	// regime, when the country's rules limit how a document number is written. The
+	// first is used when a document does not choose one, or chooses one that is not
+	// listed. When empty, any separator may be used and the default is a dash.
+	Separators []cbc.Separator `json:"separators,omitempty" jsonschema:"title=Separators"`
+
 	// Tags that can be applied at the document level to identify additional
 	// considerations.
 	Tags []*TagSet `json:"tags,omitempty" jsonschema:"title=Tags"`

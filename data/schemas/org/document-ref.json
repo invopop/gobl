@@ -31,6 +31,11 @@
           "title": "Series",
           "description": "Series the referenced document belongs to."
         },
+        "separator": {
+          "$ref": "https://gobl.org/draft-0/cbc/separator",
+          "title": "Separator",
+          "description": "How the series and code of the referenced document are joined when written as a\nsingle number, so that it is cited as it was issued. See the `separator` of the\ndocument itself for the values accepted. When empty, the document that holds\nthe reference decides."
+        },
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Code",

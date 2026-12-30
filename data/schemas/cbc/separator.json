@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/cbc/separator",
+  "$ref": "#/$defs/cbc.Separator",
+  "$defs": {
+    "cbc.Separator": {
+      "oneOf": [
+        {
+          "const": "dash",
+          "title": "Dash",
+          "description": "Series and code joined with a hyphen, as in `INV-001`. Used when no separator is set."
+        },
+        {
+          "const": "slash",
+          "title": "Slash",
+          "description": "Series and code joined with a forward slash, as in `INV/001`."
+        },
+        {
+          "const": "dot",
+          "title": "Dot",
+          "description": "Series and code joined with a full stop, as in `INV.001`."
+        },
+        {
+          "const": "underscore",
+          "title": "Underscore",
+          "description": "Series and code joined with an underscore, as in `INV_001`."
+        },
+        {
+          "const": "space",
+          "title": "Space",
+          "description": "Series and code joined with a single space, as in `INV 001`."
+        },
+        {
+          "const": "none",
+          "title": "None",
+          "description": "Series and code joined with nothing between them, as in `INV001`."
+        },
+        {
+          "const": "-",
+          "title": "Dash (character)",
+          "description": "Replaced with `dash` when the document is built."
+        },
+        {
+          "const": "/",
+          "title": "Slash (character)",
+          "description": "Replaced with `slash` when the document is built."
+        },
+        {
+          "const": ".",
+          "title": "Dot (character)",
+          "description": "Replaced with `dot` when the document is built."
+        },
+        {
+          "const": "_",
+          "title": "Underscore (character)",
+          "description": "Replaced with `underscore` when the document is built."
+        },
+        {
+          "const": " ",
+          "title": "Space (character)",
+          "description": "Replaced with `space` when the document is built."
+        }
+      ],
+      "type": "string",
+      "title": "Separator",
+      "description": "What is written between the series and the code of a document when they are joined into a single number."
+    }
+  }
+}

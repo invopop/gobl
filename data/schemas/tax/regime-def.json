@@ -254,6 +254,14 @@
           "title": "Calculator Rounding Rule",
           "description": "Rounding rule to use when calculating the tax totals. See the RoundingRule\nconstants for more details. If not provided, the default is RoundingRulePrecise."
         },
+        "separators": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/cbc/separator"
+          },
+          "type": "array",
+          "title": "Separators",
+          "description": "Separators that may join the series and code of a document issued under the\nregime, when the country's rules limit how a document number is written. The\nfirst is used when a document does not choose one, or chooses one that is not\nlisted. When empty, any separator may be used and the default is a dash."
+        },
         "tags": {
           "items": {
             "$ref": "https://gobl.org/draft-0/tax/tag-set"

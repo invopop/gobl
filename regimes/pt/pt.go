@@ -69,9 +69,17 @@ func New() *tax.RegimeDef {
 				linking sequential documents. The SAF-T (Standard Audit File for Tax Purposes)
 				format is used for tax reporting. Both credit notes and debit notes are
 				supported for invoice corrections.
+
+				A document's number is written as its series and its sequential number
+				joined with a slash, as in "FT A/123", so the "slash" separator is always
+				used.
 			`),
 		},
-		TimeZone:   "Europe/Lisbon",
+		TimeZone: "Europe/Lisbon",
+		// The AT identifies a document by its type code and series, a slash, and
+		// the sequential number: the InvoiceNo pattern of SAF-T (PT), also used
+		// in the QR code specification (`FT AB2019/0035`).
+		Separators: []cbc.Separator{cbc.SeparatorSlash},
 		Extensions: extensionKeys,
 		Stamps:     stamps,
 		Tags: []*tax.TagSet{
