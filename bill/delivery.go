@@ -205,17 +205,17 @@ func (dlv *Delivery) Number() cbc.Code {
 	if dlv == nil {
 		return cbc.CodeEmpty
 	}
-	return separatorFor(dlv).Join(dlv.Series, dlv.Code)
+	return joinNumber(dlv, dlv.Separator, dlv.Series, dlv.Code)
 }
 
 // RefNumber provides the series and code of a document the delivery refers to, such
-// as a preceding document, joined into a single number. The reference's own
-// separator is used when it has one, and that of the delivery when it does not.
+// as a preceding document, joined into a single number in the same way as the
+// delivery's own.
 func (dlv *Delivery) RefNumber(ref *org.DocumentRef) cbc.Code {
-	if dlv == nil {
+	if dlv == nil || ref == nil {
 		return cbc.CodeEmpty
 	}
-	return refNumber(dlv, ref)
+	return joinNumber(dlv, dlv.Separator, ref.Series, ref.Code)
 }
 
 func normalizeDelivery(dlv *Delivery) {
@@ -240,7 +240,6 @@ func deliveryRules() *rules.Set {
 		rules.Field("lines",
 			rules.Assert("05", "lines are required", is.Present),
 		),
-		separatorRule("06"),
 	)
 }
 
@@ -342,9 +341,6 @@ func (dlv *Delivery) getTax() *Tax {
 }
 func (dlv *Delivery) getPreceding() []*org.DocumentRef {
 	return dlv.Preceding
-}
-func (dlv *Delivery) getSeparator() cbc.Separator {
-	return dlv.Separator
 }
 func (dlv *Delivery) getCustomer() *org.Party {
 	return dlv.Customer

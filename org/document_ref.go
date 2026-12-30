@@ -25,11 +25,6 @@ type DocumentRef struct {
 	IssueDate *cal.Date `json:"issue_date,omitempty" jsonschema:"title=Issue Date"`
 	// Series the referenced document belongs to.
 	Series cbc.Code `json:"series,omitempty" jsonschema:"title=Series"`
-	// How the series and code of the referenced document are joined when written as a
-	// single number, so that it is cited as it was issued. See the `separator` of the
-	// document itself for the values accepted. When empty, the document that holds
-	// the reference decides.
-	Separator cbc.Separator `json:"separator,omitempty" jsonschema:"title=Separator"`
 	// Source document's code or other identifier.
 	Code cbc.Code `json:"code" jsonschema:"title=Code"`
 	// Currency used in the document, if different from the parent's currency.

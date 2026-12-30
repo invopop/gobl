@@ -118,17 +118,17 @@ func (inv *Invoice) Number() cbc.Code {
 	if inv == nil {
 		return cbc.CodeEmpty
 	}
-	return separatorFor(inv).Join(inv.Series, inv.Code)
+	return joinNumber(inv, inv.Separator, inv.Series, inv.Code)
 }
 
 // RefNumber provides the series and code of a document the invoice refers to, such
-// as a preceding document, joined into a single number. The reference's own
-// separator is used when it has one, and that of the invoice when it does not.
+// as a preceding document, joined into a single number in the same way as the
+// invoice's own.
 func (inv *Invoice) RefNumber(ref *org.DocumentRef) cbc.Code {
-	if inv == nil {
+	if inv == nil || ref == nil {
 		return cbc.CodeEmpty
 	}
-	return refNumber(inv, ref)
+	return joinNumber(inv, inv.Separator, ref.Series, ref.Code)
 }
 
 func normalizeInvoice(inv *Invoice) {
@@ -187,7 +187,6 @@ func invoiceRules() *rules.Set {
 				rules.Assert("10", "invoice lines are required without discounts or charges", is.Present),
 			),
 		),
-		separatorRule("12"),
 	)
 }
 
@@ -356,9 +355,6 @@ func (inv *Invoice) getTax() *Tax {
 }
 func (inv *Invoice) getPreceding() []*org.DocumentRef {
 	return inv.Preceding
-}
-func (inv *Invoice) getSeparator() cbc.Separator {
-	return inv.Separator
 }
 func (inv *Invoice) getCustomer() *org.Party {
 	return inv.Customer

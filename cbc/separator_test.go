@@ -1,13 +1,11 @@
 package cbc_test
 
 import (
-	"encoding/json"
 	"testing"
 
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/rules"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 func TestSeparators(t *testing.T) {
@@ -32,11 +30,11 @@ func TestSeparatorJoin(t *testing.T) {
 		{cbc.SeparatorUnderscore, "INV_001"},
 		{cbc.SeparatorSpace, "INV 001"},
 		{cbc.SeparatorNone, "INV001"},
-		{cbc.SeparatorEmpty, "INV-001"},
+		{"", "INV-001"},
 		{"unknown", "INV-001"},
 	}
 	for _, tt := range tests {
-		t.Run(tt.sep.String(), func(t *testing.T) {
+		t.Run(string(tt.sep), func(t *testing.T) {
 			assert.Equal(t, tt.want, tt.sep.Join("INV", "001").String())
 		})
 	}
@@ -62,7 +60,7 @@ func TestSeparatorNormalize(t *testing.T) {
 		{"slash", cbc.SeparatorSlash},
 		{"Slash", cbc.SeparatorSlash},
 		{" none ", cbc.SeparatorNone},
-		{"", cbc.SeparatorEmpty},
+		{"", ""},
 		{"#", "#"},
 		{"hyphen", "hyphen"},
 	}
@@ -73,24 +71,17 @@ func TestSeparatorNormalize(t *testing.T) {
 	}
 }
 
-func TestSeparatorHelpers(t *testing.T) {
-	assert.True(t, cbc.SeparatorEmpty.IsEmpty())
-	assert.False(t, cbc.SeparatorNone.IsEmpty())
+func TestSeparatorIsValid(t *testing.T) {
 	assert.True(t, cbc.SeparatorNone.IsValid())
-	assert.False(t, cbc.SeparatorEmpty.IsValid())
+	assert.False(t, cbc.Separator("").IsValid())
 	assert.False(t, cbc.Separator("/").IsValid())
-	assert.True(t, cbc.SeparatorDot.In(cbc.SeparatorDash, cbc.SeparatorDot))
-	assert.False(t, cbc.SeparatorDot.In(cbc.SeparatorDash))
-	assert.Equal(t, " ", cbc.SeparatorSpace.Character())
-	assert.Equal(t, "", cbc.SeparatorNone.Character())
-	assert.Equal(t, "-", cbc.SeparatorEmpty.Character())
 }
 
 func TestSeparatorRules(t *testing.T) {
 	for _, s := range cbc.Separators() {
-		assert.NoError(t, rules.Validate(s), s.String())
+		assert.NoError(t, rules.Validate(s), string(s))
 	}
-	assert.NoError(t, rules.Validate(cbc.SeparatorEmpty))
+	assert.NoError(t, rules.Validate(cbc.Separator("")))
 
 	err := rules.Validate(cbc.Separator("/"))
 	assert.ErrorContains(t, err, "GOBL-CBC-SEPARATOR-01")
@@ -99,12 +90,8 @@ func TestSeparatorRules(t *testing.T) {
 
 func TestSeparatorJSONSchema(t *testing.T) {
 	js := cbc.Separator("").JSONSchema()
-	data, err := json.Marshal(js)
-	require.NoError(t, err)
 	assert.Equal(t, "string", js.Type)
-	require.Len(t, js.OneOf, 11) // six names and the five characters behind them
-	assert.Equal(t, "dash", js.OneOf[0].Const)
-	assert.Equal(t, "none", js.OneOf[5].Const)
-	assert.Contains(t, string(data), `"const":"/"`)
-	assert.Contains(t, string(data), `"const":" "`)
+	assert.Equal(t, []any{
+		"dash", "-", "slash", "/", "dot", ".", "underscore", "_", "space", " ", "none",
+	}, js.Enum)
 }

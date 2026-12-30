@@ -177,17 +177,17 @@ func (pmt *Payment) Number() cbc.Code {
 	if pmt == nil {
 		return cbc.CodeEmpty
 	}
-	return separatorFor(pmt).Join(pmt.Series, pmt.Code)
+	return joinNumber(pmt, pmt.Separator, pmt.Series, pmt.Code)
 }
 
 // RefNumber provides the series and code of a document the payment refers to, such
-// as a preceding document, joined into a single number. The reference's own
-// separator is used when it has one, and that of the payment when it does not.
+// as a preceding document, joined into a single number in the same way as the
+// payment's own.
 func (pmt *Payment) RefNumber(ref *org.DocumentRef) cbc.Code {
-	if pmt == nil {
+	if pmt == nil || ref == nil {
 		return cbc.CodeEmpty
 	}
-	return refNumber(pmt, ref)
+	return joinNumber(pmt, pmt.Separator, ref.Series, ref.Code)
 }
 
 func normalizePayment(pmt *Payment) {
@@ -232,7 +232,6 @@ func paymentRules() *rules.Set {
 		rules.Assert("08", "methods sum must match total",
 			is.FuncError("methods sum", paymentMethodsSumMatchesTotal),
 		),
-		separatorRule("12"),
 	)
 }
 
@@ -427,8 +426,4 @@ func (pmt Payment) JSONSchemaExtend(js *jsonschema.Schema) {
 			"lines",
 		},
 	}
-}
-
-func (pmt *Payment) getSeparator() cbc.Separator {
-	return pmt.Separator
 }

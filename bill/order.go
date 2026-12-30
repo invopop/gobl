@@ -168,17 +168,17 @@ func (ord *Order) Number() cbc.Code {
 	if ord == nil {
 		return cbc.CodeEmpty
 	}
-	return separatorFor(ord).Join(ord.Series, ord.Code)
+	return joinNumber(ord, ord.Separator, ord.Series, ord.Code)
 }
 
 // RefNumber provides the series and code of a document the order refers to, such
-// as a preceding document, joined into a single number. The reference's own
-// separator is used when it has one, and that of the order when it does not.
+// as a preceding document, joined into a single number in the same way as the
+// order's own.
 func (ord *Order) RefNumber(ref *org.DocumentRef) cbc.Code {
-	if ord == nil {
+	if ord == nil || ref == nil {
 		return cbc.CodeEmpty
 	}
-	return refNumber(ord, ref)
+	return joinNumber(ord, ord.Separator, ref.Series, ref.Code)
 }
 
 func normalizeOrder(ord *Order) {
@@ -206,7 +206,6 @@ func orderRules() *rules.Set {
 		rules.Field("lines",
 			rules.Assert("06", "lines are required", is.Present),
 		),
-		separatorRule("07"),
 	)
 }
 
@@ -288,9 +287,6 @@ func (ord *Order) getTax() *Tax {
 }
 func (ord *Order) getPreceding() []*org.DocumentRef {
 	return ord.Preceding
-}
-func (ord *Order) getSeparator() cbc.Separator {
-	return ord.Separator
 }
 func (ord *Order) getCustomer() *org.Party {
 	return ord.Customer

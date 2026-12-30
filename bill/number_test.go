@@ -97,85 +97,53 @@ func TestInvoiceNumber(t *testing.T) {
 }
 
 func TestInvoiceSeparatorAddon(t *testing.T) {
-	// A format's rules are declared by its addon. The addon decides for the
-	// documents that use it, within what the regime accepts.
+	// A format's rules are declared by its addon, which decides for the
+	// documents that use it in place of the regime.
 	key := cbc.Key("test-separator-v1")
 	tax.RegisterAddonDef(&tax.AddonDef{
 		Key:        key,
 		Separators: []cbc.Separator{cbc.SeparatorSlash, cbc.SeparatorDash, cbc.SeparatorNone},
 	})
 
-	t.Run("addon default", func(t *testing.T) {
-		inv := numberedInvoice(t, "ES", "")
-		inv.SetAddons(key)
-		require.NoError(t, inv.Calculate())
-		assert.Empty(t, inv.Separator)
-		assert.Equal(t, "INV/001", inv.Number().String())
-	})
-	t.Run("addon accepts", func(t *testing.T) {
-		inv := numberedInvoice(t, "ES", "none")
-		inv.SetAddons(key)
-		require.NoError(t, inv.Calculate())
-		assert.Equal(t, cbc.SeparatorNone, inv.Separator)
-		assert.Equal(t, "INV001", inv.Number().String())
-	})
-	t.Run("addon replaces", func(t *testing.T) {
-		inv := numberedInvoice(t, "ES", "space")
-		inv.SetAddons(key)
-		require.NoError(t, inv.Calculate())
-		assert.Equal(t, cbc.SeparatorSlash, inv.Separator)
-		assert.Equal(t, "INV/001", inv.Number().String())
-	})
-	t.Run("addon within the regime", func(t *testing.T) {
-		inv := numberedInvoice(t, "IN", "")
-		inv.SetAddons(key)
-		require.NoError(t, inv.Calculate())
-		assert.Equal(t, "INV/001", inv.Number().String())
-	})
-	t.Run("regime wins a conflict", func(t *testing.T) {
-		inv := numberedInvoice(t, "CO", "slash")
-		inv.SetAddons(key)
-		require.NoError(t, inv.Calculate())
-		assert.Equal(t, cbc.SeparatorNone, inv.Separator)
-		assert.Equal(t, "INV001", inv.Number().String())
-	})
+	tests := []struct {
+		name    string
+		country l10n.TaxCountryCode
+		sep     cbc.Separator
+		want    cbc.Separator
+		number  string
+	}{
+		{"default", "ES", "", "", "INV/001"},
+		{"accepted", "ES", "none", "none", "INV001"},
+		{"replaced", "ES", "space", "slash", "INV/001"},
+		{"in place of the regime", "CO", "", "", "INV/001"},
+		{"accepted in place of the regime", "CO", "dash", "dash", "INV-001"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			inv := numberedInvoice(t, tt.country, tt.sep)
+			inv.SetAddons(key)
+			require.NoError(t, inv.Calculate())
+			assert.Equal(t, tt.want, inv.Separator)
+			assert.Equal(t, tt.number, inv.Number().String())
+		})
+	}
 }
 
 func TestInvoiceSeparatorRules(t *testing.T) {
-	const (
-		notAccepted = "GOBL-BILL-INVOICE-12"
-		notValid    = "GOBL-CBC-SEPARATOR-01"
-	)
+	const notValid = "GOBL-CBC-SEPARATOR-01"
 
-	t.Run("accepted after calculating", func(t *testing.T) {
+	t.Run("replaced separator", func(t *testing.T) {
 		inv := numberedInvoice(t, "PT", "dash")
 		require.NoError(t, inv.Calculate())
-		err := rules.Validate(inv)
-		if err != nil {
-			assert.NotContains(t, err.Error(), notAccepted)
+		if err := rules.Validate(inv); err != nil {
 			assert.NotContains(t, err.Error(), notValid)
-		}
-	})
-	t.Run("rejected when not calculated", func(t *testing.T) {
-		inv := numberedInvoice(t, "PT", "dash")
-		err := rules.Validate(inv)
-		assert.ErrorContains(t, err, notAccepted)
-		assert.ErrorContains(t, err, "separator is not accepted by the tax regime or addons")
-	})
-	t.Run("free regime accepts any", func(t *testing.T) {
-		inv := numberedInvoice(t, "ES", "space")
-		err := rules.Validate(inv)
-		if err != nil {
-			assert.NotContains(t, err.Error(), notAccepted)
 		}
 	})
 	t.Run("unknown separator", func(t *testing.T) {
 		inv := numberedInvoice(t, "ES", "#")
 		require.NoError(t, inv.Calculate())
 		assert.Equal(t, cbc.Separator("#"), inv.Separator, "left for validation to report")
-		err := rules.Validate(inv)
-		assert.ErrorContains(t, err, notValid)
-		assert.NotContains(t, err.Error(), notAccepted)
+		assert.ErrorContains(t, rules.Validate(inv), notValid)
 		assert.Equal(t, "INV-001", inv.Number().String())
 	})
 }
@@ -204,45 +172,24 @@ func TestInvoiceSeparatorJSON(t *testing.T) {
 }
 
 func TestInvoiceRefNumber(t *testing.T) {
-	t.Run("as the invoice is joined", func(t *testing.T) {
+	ref := &org.DocumentRef{Series: "SETT", Code: "1041282"}
+
+	t.Run("as the regime requires", func(t *testing.T) {
 		inv := numberedInvoice(t, "CO", "")
-		ref := &org.DocumentRef{Series: "SETT", Code: "1041282"}
 		assert.Equal(t, "SETT1041282", inv.RefNumber(ref).String())
 	})
-	t.Run("with its own separator", func(t *testing.T) {
-		inv := numberedInvoice(t, "ES", "")
-		ref := &org.DocumentRef{Series: "INV", Separator: "slash", Code: "001"}
-		assert.Equal(t, "INV/001", inv.RefNumber(ref).String())
-	})
-	t.Run("free regime default", func(t *testing.T) {
+	t.Run("as the invoice chooses", func(t *testing.T) {
 		inv := numberedInvoice(t, "ES", "dot")
-		ref := &org.DocumentRef{Series: "INV", Code: "001"}
-		assert.Equal(t, "INV.001", inv.RefNumber(ref).String())
+		assert.Equal(t, "SETT.1041282", inv.RefNumber(ref).String())
 	})
-	t.Run("character is normalized", func(t *testing.T) {
-		inv := numberedInvoice(t, "ES", "")
-		inv.Preceding = []*org.DocumentRef{{Series: "INV", Separator: "/", Code: "001"}}
-		require.NoError(t, inv.Calculate())
-		assert.Equal(t, cbc.SeparatorSlash, inv.Preceding[0].Separator)
-		assert.Equal(t, "INV/001", inv.RefNumber(inv.Preceding[0]).String())
+	t.Run("no series", func(t *testing.T) {
+		inv := numberedInvoice(t, "ES", "dot")
+		assert.Equal(t, "7", inv.RefNumber(&org.DocumentRef{Code: "7"}).String())
 	})
 	t.Run("nil reference", func(t *testing.T) {
 		inv := numberedInvoice(t, "ES", "")
 		assert.Equal(t, cbc.CodeEmpty, inv.RefNumber(nil))
 	})
-}
-
-func TestInvoiceCorrectCopiesSeparator(t *testing.T) {
-	inv := testInvoiceESForCorrection(t)
-	inv.Separator = "slash"
-	require.NoError(t, inv.Calculate())
-	original := inv.Number()
-
-	require.NoError(t, inv.Correct(bill.Credit, bill.WithExtension("es-facturae-correction", "01")))
-	require.Len(t, inv.Preceding, 1)
-	assert.Equal(t, cbc.SeparatorSlash, inv.Preceding[0].Separator)
-	assert.Equal(t, original, inv.RefNumber(inv.Preceding[0]))
-	assert.Equal(t, cbc.SeparatorSlash, inv.Separator, "the correction keeps the separator")
 }
 
 func TestOtherDocumentNumbers(t *testing.T) {
@@ -252,7 +199,6 @@ func TestOtherDocumentNumbers(t *testing.T) {
 		ord := baseOrderWithLines(t)
 		ord.Regime = tax.WithRegime("PT")
 		ord.Series, ord.Code, ord.Separator = "PO", "7", "dash"
-		assert.ErrorContains(t, rules.Validate(ord), "GOBL-BILL-ORDER-07")
 		require.NoError(t, ord.Calculate())
 		assert.Equal(t, cbc.SeparatorSlash, ord.Separator)
 		assert.Equal(t, "PO/7", ord.Number().String())
@@ -265,7 +211,6 @@ func TestOtherDocumentNumbers(t *testing.T) {
 		dlv := baseDeliveryWithLines(t)
 		dlv.Regime = tax.WithRegime("PT")
 		dlv.Series, dlv.Code, dlv.Separator = "DN", "7", "dash"
-		assert.ErrorContains(t, rules.Validate(dlv), "GOBL-BILL-DELIVERY-06")
 		require.NoError(t, dlv.Calculate())
 		assert.Equal(t, cbc.SeparatorSlash, dlv.Separator)
 		assert.Equal(t, "DN/7", dlv.Number().String())
@@ -278,7 +223,6 @@ func TestOtherDocumentNumbers(t *testing.T) {
 		pmt := testPaymentMinimal(t)
 		pmt.Regime = tax.WithRegime("PT")
 		pmt.Series, pmt.Code, pmt.Separator = "RG", "7", "dash"
-		assert.ErrorContains(t, rules.Validate(pmt), "GOBL-BILL-PAYMENT-12")
 		require.NoError(t, pmt.Calculate())
 		assert.Equal(t, cbc.SeparatorSlash, pmt.Separator)
 		assert.Equal(t, "RG/7", pmt.Number().String())

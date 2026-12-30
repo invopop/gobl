@@ -58,7 +58,7 @@
           },
           "type": "array",
           "title": "Separators",
-          "description": "Separators that may join the series and code of a document using the\nadd-on, when the format it targets limits how a document number is written.\nThe first is used when a document does not choose one, or chooses one that\nis not listed. When empty, the add-on leaves the choice to the tax regime."
+          "description": "Separators that may join the series and code of a document using the\nadd-on, when the format it targets limits how a document number is written.\nThe first is used when a document does not choose one, or chooses one that\nis not listed. The list takes the place of the tax regime's. When empty, the\nadd-on leaves the choice to the tax regime."
         },
         "tags": {
           "items": {
