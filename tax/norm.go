@@ -17,6 +17,9 @@ func init() {
 		// normalizer that inspects a raw code (e.g. org.Inbox).
 		norm.For(func(c *cbc.Code) { *c = cbc.NormalizeCode(*c) }),
 		norm.For(func(e *Extensions) { *e = e.Clean() }),
+		// Separators may be given as the character they stand for, which is
+		// replaced with its name before any other normalizer sees it.
+		norm.For(func(s *cbc.Separator) { *s = s.Normalize() }),
 		norm.For(normalizeCombo),
 		// Tax identities are an exception to the normal normalization rules:
 		// they are normalized by their own country's regime (not the document

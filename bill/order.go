@@ -74,11 +74,16 @@ type Order struct {
 
 	// Type of the order.
 	Type cbc.Key `json:"type,omitempty" jsonschema:"title=Type"`
-	// Identifies groups of orders by date, business area, project, type, customer,
-	// a combination of any, or other company specific data. If the output format does not
-	// support the series as a separate field, it will be prepended to the code with a dash
-	// (`-`) for separation.
+	// Identifies groups of orders by date, business area, project, type, customer, a
+	// combination of any, or other company specific data. When the output format has no
+	// separate field for the series, it is joined to the code using the `separator`.
 	Series cbc.Code `json:"series,omitempty" jsonschema:"title=Series"`
+	// How the series and code are joined when they need to be written as a single
+	// number: `dash`, `slash`, `dot`, `underscore`, `space`, or `none`. The character
+	// itself may be given instead and will be replaced with its name. Tax regimes and
+	// addons that limit how a number is written only accept some of them. When empty,
+	// their default is used, or a dash if they have none.
+	Separator cbc.Separator `json:"separator,omitempty" jsonschema:"title=Separator"`
 	// Sequential identifier that uniquely identifies the order. May be left empty
 	// initially, but is **required** to **sign** the document.
 	Code cbc.Code `json:"code,omitempty" jsonschema:"title=Code"`
@@ -154,6 +159,27 @@ func (ord *Order) CanSign() bool {
 	return !ord.Code.IsEmpty()
 }
 
+// Number provides the series and code of the order joined into a single number
+// with its separator, as the tax regime and addons accept it. Use it whenever an
+// output has no separate field for the series, so that every output shows the same
+// number.
+func (ord *Order) Number() cbc.Code {
+	if ord == nil {
+		return cbc.CodeEmpty
+	}
+	return joinNumber(ord, ord.Series, ord.Code)
+}
+
+// RefNumber provides the series and code of a document the order refers to, such
+// as a preceding document, joined into a single number in the same way as the
+// order's own.
+func (ord *Order) RefNumber(ref *org.DocumentRef) cbc.Code {
+	if ord == nil || ref == nil {
+		return cbc.CodeEmpty
+	}
+	return joinNumber(ord, ref.Series, ref.Code)
+}
+
 func normalizeOrder(ord *Order) {
 	if ord.Type == cbc.KeyEmpty {
 		ord.Type = OrderTypePurchase
@@ -178,6 +204,7 @@ func orderRules() *rules.Set {
 		rules.Field("lines",
 			rules.Assert("06", "lines are required", is.Present),
 		),
+		separatorRule("07"),
 	)
 }
 
@@ -259,6 +286,9 @@ func (ord *Order) getTax() *Tax {
 }
 func (ord *Order) getPreceding() []*org.DocumentRef {
 	return ord.Preceding
+}
+func (ord *Order) getSeparator() cbc.Separator {
+	return ord.Separator
 }
 func (ord *Order) getCustomer() *org.Party {
 	return ord.Customer

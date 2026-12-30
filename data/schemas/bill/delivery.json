@@ -71,7 +71,12 @@
         "series": {
           "$ref": "https://gobl.org/draft-0/cbc/code",
           "title": "Series",
-          "description": "Identifies groups of deliveries by date, business area, project, type, customer,\na combination of any, or other company specific data. If the output format does not\nsupport the series as a separate field, it will be prepended to the code with a dash\n(`-`) for separation."
+          "description": "Identifies groups of deliveries by date, business area, project, type, customer, a\ncombination of any, or other company specific data. When the output format has no\nseparate field for the series, it is joined to the code using the `separator`."
+        },
+        "separator": {
+          "$ref": "https://gobl.org/draft-0/cbc/separator",
+          "title": "Separator",
+          "description": "How the series and code are joined when they need to be written as a single\nnumber: `dash`, `slash`, `dot`, `underscore`, `space`, or `none`. The character\nitself may be given instead and will be replaced with its name. Tax regimes and\naddons that limit how a number is written only accept some of them. When empty,\ntheir default is used, or a dash if they have none."
         },
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",

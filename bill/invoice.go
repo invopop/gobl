@@ -30,10 +30,16 @@ type Invoice struct {
 	// Type of invoice document. May be restricted by local tax regime requirements.
 	Type cbc.Key `json:"type" jsonschema:"title=Type" jsonschema_extras:"calculated=true"`
 	// Identifies groups of invoices by date, business area, project, type of document,
-	// customer type, a combination of any, or other company specific data. If the output
-	// format does not support the series as a separate field, it will be prepended to the
-	// code with a dash (`-`) for separation.
+	// customer type, a combination of any, or other company specific data. When the output
+	// format has no separate field for the series, it is joined to the code using the
+	// `separator`.
 	Series cbc.Code `json:"series,omitempty" jsonschema:"title=Series"`
+	// How the series and code are joined when they need to be written as a single
+	// number: `dash`, `slash`, `dot`, `underscore`, `space`, or `none`. The character
+	// itself may be given instead and will be replaced with its name. Tax regimes and
+	// addons that limit how a number is written only accept some of them. When empty,
+	// their default is used, or a dash if they have none.
+	Separator cbc.Separator `json:"separator,omitempty" jsonschema:"title=Separator"`
 	// Sequential identifier that uniquely identifies the invoice. May be left empty
 	// initially, but is **required** to **sign** the invoice.
 	Code cbc.Code `json:"code,omitempty" jsonschema:"title=Code"`
@@ -103,6 +109,27 @@ func (inv *Invoice) CanSign() bool {
 	return inv != nil && !inv.Code.IsEmpty()
 }
 
+// Number provides the series and code of the invoice joined into a single number
+// with its separator, as the tax regime and addons accept it. Use it whenever an
+// output has no separate field for the series, so that every output shows the same
+// number.
+func (inv *Invoice) Number() cbc.Code {
+	if inv == nil {
+		return cbc.CodeEmpty
+	}
+	return joinNumber(inv, inv.Series, inv.Code)
+}
+
+// RefNumber provides the series and code of a document the invoice refers to, such
+// as a preceding document, joined into a single number in the same way as the
+// invoice's own.
+func (inv *Invoice) RefNumber(ref *org.DocumentRef) cbc.Code {
+	if inv == nil || ref == nil {
+		return cbc.CodeEmpty
+	}
+	return joinNumber(inv, ref.Series, ref.Code)
+}
+
 func normalizeInvoice(inv *Invoice) {
 	if inv.Type == cbc.KeyEmpty {
 		inv.Type = InvoiceTypeStandard
@@ -158,6 +185,7 @@ func invoiceRules() *rules.Set {
 				rules.Assert("10", "invoice lines are required without discounts or charges", is.Present),
 			),
 		),
+		separatorRule("12"),
 	)
 }
 
@@ -326,6 +354,9 @@ func (inv *Invoice) getTax() *Tax {
 }
 func (inv *Invoice) getPreceding() []*org.DocumentRef {
 	return inv.Preceding
+}
+func (inv *Invoice) getSeparator() cbc.Separator {
+	return inv.Separator
 }
 func (inv *Invoice) getCustomer() *org.Party {
 	return inv.Customer

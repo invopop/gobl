@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/cbc/separator",
+  "$ref": "#/$defs/cbc.Separator",
+  "$defs": {
+    "cbc.Separator": {
+      "type": "string",
+      "enum": [
+        "dash",
+        "-",
+        "slash",
+        "/",
+        "dot",
+        ".",
+        "underscore",
+        "_",
+        "space",
+        " ",
+        "none"
+      ],
+      "title": "Separator",
+      "description": "What is written between the series and the code of a document when they are joined into a single number. The character may be given in place of the name, and is replaced with it when the document is built."
+    }
+  }
+}

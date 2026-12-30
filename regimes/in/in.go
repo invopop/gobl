@@ -63,8 +63,15 @@ func New() *tax.RegimeDef {
 				Items on invoices must include HSN (Harmonized System of Nomenclature) codes
 				for goods classification. India supports both credit notes and debit notes for
 				invoice corrections.
+
+				An invoice number may only contain letters, digits, hyphens and slashes, so
+				the series and code can be joined with the "dash", "slash" or "none"
+				separators. Any other separator is rejected.
 			`),
 		},
+		// CGST Rules 2017, rule 46(b): a serial number of up to sixteen characters
+		// containing letters, numerals, and the hyphen and slash.
+		Separators: []cbc.Separator{cbc.SeparatorDash, cbc.SeparatorSlash, cbc.SeparatorNone},
 		Sources: []*cbc.Source{
 			{
 				Title: i18n.NewString("GST Portal"),
