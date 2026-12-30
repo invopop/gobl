@@ -107,9 +107,8 @@ type Payment struct {
 	// How the series and code are joined when they need to be written as a single
 	// number: `dash`, `slash`, `dot`, `underscore`, `space`, or `none`. The character
 	// itself may be given instead and will be replaced with its name. Tax regimes and
-	// addons that limit how a number is written replace a separator they do not accept
-	// with the one they use. When empty, their default is used, or a dash if they have
-	// none.
+	// addons that limit how a number is written only accept some of them. When empty,
+	// their default is used, or a dash if they have none.
 	Separator cbc.Separator `json:"separator,omitempty" jsonschema:"title=Separator"`
 	// Sequential identifier that uniquely identifies the payment. May be left empty
 	// initially, but is **required** to **sign** the document.
@@ -177,7 +176,7 @@ func (pmt *Payment) Number() cbc.Code {
 	if pmt == nil {
 		return cbc.CodeEmpty
 	}
-	return joinNumber(pmt, pmt.Separator, pmt.Series, pmt.Code)
+	return joinNumber(pmt, pmt.Series, pmt.Code)
 }
 
 // RefNumber provides the series and code of a document the payment refers to, such
@@ -187,14 +186,13 @@ func (pmt *Payment) RefNumber(ref *org.DocumentRef) cbc.Code {
 	if pmt == nil || ref == nil {
 		return cbc.CodeEmpty
 	}
-	return joinNumber(pmt, pmt.Separator, ref.Series, ref.Code)
+	return joinNumber(pmt, ref.Series, ref.Code)
 }
 
 func normalizePayment(pmt *Payment) {
 	if pmt.Type == cbc.KeyEmpty {
 		pmt.Type = PaymentTypeReceipt
 	}
-	normalizeSeparator(pmt, &pmt.Separator)
 }
 
 func paymentRules() *rules.Set {
@@ -232,6 +230,7 @@ func paymentRules() *rules.Set {
 		rules.Assert("08", "methods sum must match total",
 			is.FuncError("methods sum", paymentMethodsSumMatchesTotal),
 		),
+		separatorRule("12"),
 	)
 }
 
@@ -426,4 +425,8 @@ func (pmt Payment) JSONSchemaExtend(js *jsonschema.Schema) {
 			"lines",
 		},
 	}
+}
+
+func (pmt *Payment) getSeparator() cbc.Separator {
+	return pmt.Separator
 }

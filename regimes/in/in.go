@@ -66,7 +66,7 @@ func New() *tax.RegimeDef {
 
 				An invoice number may only contain letters, digits, hyphens and slashes, so
 				the series and code can be joined with the "dash", "slash" or "none"
-				separators. Any other separator is replaced with a dash.
+				separators. Any other separator is rejected.
 			`),
 		},
 		// CGST Rules 2017, rule 46(b): a serial number of up to sixteen characters

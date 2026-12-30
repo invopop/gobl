@@ -260,7 +260,7 @@
           },
           "type": "array",
           "title": "Separators",
-          "description": "Separators that may join the series and code of a document issued under the\nregime, when the country's rules limit how a document number is written. The\nfirst is used when a document does not choose one, or chooses one that is not\nlisted. When empty, any separator may be used and the default is a dash."
+          "description": "Separators that may join the series and code of a document issued under the\nregime, when the country's rules limit how a document number is written. The\nfirst is used when a document does not choose one, and a document that chooses\none that is not listed fails validation. When empty, any separator may be used\nand the default is a dash."
         },
         "tags": {
           "items": {

@@ -1,7 +1,11 @@
 package bill
 
 import (
+	"slices"
+
 	"github.com/invopop/gobl/cbc"
+	"github.com/invopop/gobl/rules"
+	"github.com/invopop/gobl/rules/is"
 	"github.com/invopop/gobl/tax"
 )
 
@@ -10,21 +14,27 @@ import (
 type numbered interface {
 	RegimeDef() *tax.RegimeDef
 	AddonDefs() []*tax.AddonDef
+	getSeparator() cbc.Separator
 }
 
-// joinNumber joins a series and code with the separator the document asks
-// for when its tax regime and add-ons accept it, and with their default
-// otherwise.
-func joinNumber(doc numbered, sep cbc.Separator, series, code cbc.Code) cbc.Code {
-	return tax.SeparatorFor(sep, doc.RegimeDef(), doc.AddonDefs()...).Join(series, code)
+// joinNumber joins a series and code with the document's separator, or with
+// the default of its tax regime and add-ons when it has none.
+func joinNumber(doc numbered, series, code cbc.Code) cbc.Code {
+	return tax.SeparatorFor(doc.getSeparator(), doc.RegimeDef(), doc.AddonDefs()...).Join(series, code)
 }
 
-// normalizeSeparator replaces a separator that the document's tax regime or
-// add-ons do not accept with the one they use by default. A document without
-// a separator is left as it is, as is one whose separator is not recognized,
-// which validation will reject.
-func normalizeSeparator(doc numbered, sep *cbc.Separator) {
-	if sep.IsValid() {
-		*sep = tax.SeparatorFor(*sep, doc.RegimeDef(), doc.AddonDefs()...)
-	}
+// separatorRule provides the assertion shared by every numbered document: a
+// separator, when set, must be one that the tax regime and add-ons accept. A
+// separator that is not recognized is reported by its own rule.
+func separatorRule(id rules.Code) rules.Def {
+	return rules.Assert(id, "separator is not accepted by the tax regime or addons",
+		is.Func("separator accepted by regime and addons", func(val any) bool {
+			doc, ok := val.(numbered)
+			if !ok {
+				return true
+			}
+			sep := doc.getSeparator()
+			return !sep.IsValid() || slices.Contains(tax.Separators(doc.RegimeDef(), doc.AddonDefs()...), sep)
+		}),
+	)
 }

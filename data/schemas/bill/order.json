@@ -59,7 +59,7 @@
         "separator": {
           "$ref": "https://gobl.org/draft-0/cbc/separator",
           "title": "Separator",
-          "description": "How the series and code are joined when they need to be written as a single\nnumber: `dash`, `slash`, `dot`, `underscore`, `space`, or `none`. The character\nitself may be given instead and will be replaced with its name. Tax regimes and\naddons that limit how a number is written replace a separator they do not accept\nwith the one they use. When empty, their default is used, or a dash if they have\nnone."
+          "description": "How the series and code are joined when they need to be written as a single\nnumber: `dash`, `slash`, `dot`, `underscore`, `space`, or `none`. The character\nitself may be given instead and will be replaced with its name. Tax regimes and\naddons that limit how a number is written only accept some of them. When empty,\ntheir default is used, or a dash if they have none."
         },
         "code": {
           "$ref": "https://gobl.org/draft-0/cbc/code",

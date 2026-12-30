@@ -49,8 +49,9 @@ type AddonDef struct {
 
 	// Separators that may join the series and code of a document using the
 	// add-on, when the format it targets limits how a document number is written.
-	// The first is used when a document does not choose one, or chooses one that
-	// is not listed. The list takes the place of the tax regime's. When empty, the
+	// The first is used when a document does not choose one, and a document that
+	// chooses one that is not listed fails validation. The list takes the place of
+	// the tax regime's. When empty, the
 	// add-on leaves the choice to the tax regime.
 	Separators []cbc.Separator `json:"separators,omitempty" jsonschema:"title=Separators"`
 
