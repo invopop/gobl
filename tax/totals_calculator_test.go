@@ -31,6 +31,7 @@ func TestTotalBySumCalculate(t *testing.T) {
 		lines       []tax.TaxableLine
 		date        *cal.Date
 		taxIncluded cbc.Code
+		bases       map[cbc.Code]*tax.BaseDef // category bases set on the regime
 		want        *tax.Total
 		err         error
 		errContent  string
@@ -1684,6 +1685,171 @@ func TestTotalBySumCalculate(t *testing.T) {
 			},
 		},
 		{
+			desc:     "line rounding with a category base subtracting a tax with its own base",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleLine,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(50, 2),
+							Base:     num.NewAmount(1005, 3),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(10, 2),
+						},
+					},
+					amount: num.MakeAmount(1000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(101, 2),
+								Percent: num.NewPercentage(50, 2),
+								Amount:  num.MakeAmount(51, 2),
+							},
+						},
+						Amount: num.MakeAmount(51, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(949, 2), // 10.00 - 0.51
+								Percent: num.NewPercentage(10, 2),
+								Amount:  num.MakeAmount(95, 2),
+							},
+						},
+						Amount: num.MakeAmount(95, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:     "line rounding with a category base",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleLine,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(10, 2),
+						},
+					},
+					amount: num.MakeAmount(25, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(10, 2),
+						},
+					},
+					amount: num.MakeAmount(25, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(10, 2),
+						},
+					},
+					amount: num.MakeAmount(25, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryPISRet,
+							Percent:  num.NewPercentage(1, 2),
+						},
+						{
+							Category: br.TaxCategoryCOFINSRet,
+							Percent:  num.NewPercentage(3, 2),
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(75, 2),
+								Percent: num.NewPercentage(18, 2),
+								Amount:  num.MakeAmount(15, 2), // the sum of the amounts subtracted
+							},
+						},
+						Amount: num.MakeAmount(15, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(60, 2),
+								Percent: num.NewPercentage(10, 2),
+								Amount:  num.MakeAmount(6, 2),
+							},
+						},
+						Amount: num.MakeAmount(6, 2),
+					},
+					{
+						Code:     br.TaxCategoryPISRet,
+						Retained: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(1, 2),
+								Amount:  num.MakeAmount(100, 2),
+							},
+						},
+						Amount: num.MakeAmount(100, 2),
+					},
+					{
+						Code:     br.TaxCategoryCOFINSRet,
+						Retained: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(3, 2),
+								Amount:  num.MakeAmount(300, 2),
+							},
+						},
+						Amount: num.MakeAmount(300, 2),
+					},
+				},
+				Sum:      num.MakeAmount(0, 2),
+				Retained: num.NewAmount(400, 2),
+			},
+		},
+		{
 			desc:     "line rounding with surcharge and retained tax",
 			rounding: tax.RoundingRuleLine,
 			lines: []tax.TaxableLine{
@@ -1993,6 +2159,621 @@ func TestTotalBySumCalculate(t *testing.T) {
 			err:         tax.ErrInvalidPricesInclude,
 			errContent:  "cannot include category 'VAT' with a base",
 		},
+		{
+			desc:     "with a category base",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(100000, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100000, 2),
+								Percent: num.NewPercentage(18, 2),
+								Amount:  num.MakeAmount(18000, 2),
+							},
+						},
+						Amount: num.MakeAmount(18000, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(92000, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(828, 2),
+							},
+						},
+						Amount: num.MakeAmount(828, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:     "with a category base and a combo base",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+							Base:     num.NewAmount(75000, 2),
+						},
+					},
+					amount: num.MakeAmount(100000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100000, 2),
+								Percent: num.NewPercentage(18, 2),
+								Amount:  num.MakeAmount(18000, 2),
+							},
+						},
+						Amount: num.MakeAmount(18000, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(75000, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(675, 2),
+							},
+						},
+						Amount: num.MakeAmount(675, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:     "with a category base on an inverted line",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(100000, 2),
+				},
+				&invertedTaxableLine{
+					taxableLine: taxableLine{
+						taxes: tax.Set{
+							{
+								Category: br.TaxCategoryICMS,
+								Percent:  num.NewPercentage(18, 2),
+							},
+							{
+								Category: br.TaxCategoryCBS,
+								Percent:  num.NewPercentage(9, 3),
+							},
+						},
+						amount: num.MakeAmount(-10000, 2),
+					},
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(90000, 2),
+								Percent: num.NewPercentage(18, 2),
+								Amount:  num.MakeAmount(16200, 2),
+							},
+						},
+						Amount: num.MakeAmount(16200, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(73800, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(664, 2),
+							},
+						},
+						Amount: num.MakeAmount(664, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:    "with a category base and precise rounding",
+			country: "BR",
+			bases:   cbsBase,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(17, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(33333, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(33333, 2),
+								Percent: num.NewPercentage(17, 2),
+								Amount:  num.MakeAmount(5667, 2),
+							},
+						},
+						Amount: num.MakeAmount(5667, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(27666, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(249, 2),
+							},
+						},
+						Amount: num.MakeAmount(249, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:    "with a category base and precise rounding of the subtracted taxes",
+			country: "BR",
+			bases:   cbsBase,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(5, 3),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(100, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100, 2),
+								Percent: num.NewPercentage(5, 3),
+								Amount:  num.MakeAmount(1, 2),
+							},
+						},
+						Amount: num.MakeAmount(1, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(1, 2),
+							},
+						},
+						Amount: num.MakeAmount(1, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:     "with a category base subtracting an exempt tax",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(100000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:   num.MakeAmount(100000, 2),
+								Amount: num.MakeAmount(0, 2),
+							},
+						},
+						Amount: num.MakeAmount(0, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100000, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(900, 2),
+							},
+						},
+						Amount: num.MakeAmount(900, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:     "with a category base and a tax it does not subtract",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryIPI,
+							Percent:  num.NewPercentage(10, 2),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(100000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: br.TaxCategoryIPI,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100000, 2),
+								Percent: num.NewPercentage(10, 2),
+								Amount:  num.MakeAmount(10000, 2),
+							},
+						},
+						Amount: num.MakeAmount(10000, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100000, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(900, 2),
+							},
+						},
+						Amount: num.MakeAmount(900, 2),
+					},
+				},
+				Sum: num.MakeAmount(10000, 2),
+			},
+		},
+		{
+			desc:    "with a category base subtracting a tax with a category base",
+			country: "BR",
+			bases: map[cbc.Code]*tax.BaseDef{
+				br.TaxCategoryPIS: {Subtract: []*tax.Filter{{Category: br.TaxCategoryICMS}}},
+				br.TaxCategoryCBS: {Subtract: []*tax.Filter{{Category: br.TaxCategoryICMS}, {Category: br.TaxCategoryPIS}}},
+			},
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+						{
+							Category: br.TaxCategoryPIS,
+							Percent:  num.NewPercentage(165, 4),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(9, 3),
+						},
+					},
+					amount: num.MakeAmount(100000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(100000, 2),
+								Percent: num.NewPercentage(18, 2),
+								Amount:  num.MakeAmount(18000, 2),
+							},
+						},
+						Amount: num.MakeAmount(18000, 2),
+					},
+					{
+						Code:        br.TaxCategoryPIS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(82000, 2),
+								Percent: num.NewPercentage(165, 4),
+								Amount:  num.MakeAmount(1353, 2),
+							},
+						},
+						Amount: num.MakeAmount(1353, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(80647, 2),
+								Percent: num.NewPercentage(9, 3),
+								Amount:  num.MakeAmount(726, 2),
+							},
+						},
+						Amount: num.MakeAmount(726, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:     "with a category base subtracting a tax with its own base and currency rounding",
+			country:  "BR",
+			bases:    cbsBase,
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(50, 2),
+							Base:     num.NewAmount(1005, 3),
+						},
+						{
+							Category: br.TaxCategoryCBS,
+							Percent:  num.NewPercentage(10, 2),
+						},
+					},
+					amount: num.MakeAmount(1000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(101, 2),
+								Percent: num.NewPercentage(50, 2),
+								Amount:  num.MakeAmount(51, 2),
+							},
+						},
+						Amount: num.MakeAmount(51, 2),
+					},
+					{
+						Code:        br.TaxCategoryCBS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(949, 2), // 10.00 - 0.51
+								Percent: num.NewPercentage(10, 2),
+								Amount:  num.MakeAmount(95, 2),
+							},
+						},
+						Amount: num.MakeAmount(95, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc: "with a category base subtracting the included tax",
+			bases: map[cbc.Code]*tax.BaseDef{
+				es.TaxCategoryIRPF: {Subtract: []*tax.Filter{{Category: tax.CategoryVAT}}},
+			},
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+						{
+							Category: es.TaxCategoryIRPF,
+							Percent:  num.NewPercentage(15, 2),
+						},
+					},
+					amount: num.MakeAmount(12100, 2),
+				},
+			},
+			taxIncluded: tax.CategoryVAT,
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(2100, 2),
+							},
+						},
+						Amount: num.MakeAmount(2100, 2),
+					},
+					{
+						Code:     es.TaxCategoryIRPF,
+						Retained: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(15, 2),
+								Amount:  num.MakeAmount(1500, 2),
+							},
+						},
+						Amount: num.MakeAmount(1500, 2),
+					},
+				},
+				Sum:      num.MakeAmount(2100, 2),
+				Retained: num.NewAmount(1500, 2),
+			},
+		},
+		{
+			desc:     "with a category base subtracting the included tax and currency rounding",
+			rounding: tax.RoundingRuleCurrency,
+			bases: map[cbc.Code]*tax.BaseDef{
+				es.TaxCategoryIRPF: {Subtract: []*tax.Filter{{Category: tax.CategoryVAT}}},
+			},
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+						{
+							Category: es.TaxCategoryIRPF,
+							Percent:  num.NewPercentage(15, 2),
+						},
+					},
+					amount: num.MakeAmount(12100, 2),
+				},
+			},
+			taxIncluded: tax.CategoryVAT,
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(2100, 2),
+							},
+						},
+						Amount: num.MakeAmount(2100, 2),
+					},
+					{
+						Code:     es.TaxCategoryIRPF,
+						Retained: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(15, 2),
+								Amount:  num.MakeAmount(1500, 2),
+							},
+						},
+						Amount: num.MakeAmount(1500, 2),
+					},
+				},
+				Sum:      num.MakeAmount(2100, 2),
+				Retained: num.NewAmount(1500, 2),
+			},
+		},
+		{
+			desc: "with a category base on the included tax",
+			bases: map[cbc.Code]*tax.BaseDef{
+				tax.CategoryVAT: {Subtract: []*tax.Filter{{Category: es.TaxCategoryIRPF}}},
+			},
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+			},
+			taxIncluded: tax.CategoryVAT,
+			err:         tax.ErrInvalidPricesInclude,
+			errContent:  "cannot include category 'VAT' with a base",
+		},
 	}
 
 	for _, test := range tests {
@@ -2005,6 +2786,7 @@ func TestTotalBySumCalculate(t *testing.T) {
 			if test.country != "" {
 				country = test.country
 			}
+			setCategoryBases(t, country, test.bases)
 			tc := &tax.TotalCalculator{
 				Country:  country,
 				Currency: currency.EUR,
@@ -2037,6 +2819,22 @@ func TestTotalBySumCalculate(t *testing.T) {
 		})
 	}
 
+}
+
+var cbsBase = map[cbc.Code]*tax.BaseDef{
+	br.TaxCategoryCBS: {Subtract: []*tax.Filter{{Category: br.TaxCategoryICMS}}},
+}
+
+// setCategoryBases sets the bases on the regime's categories until the test ends.
+func setCategoryBases(t *testing.T, country l10n.TaxCountryCode, bases map[cbc.Code]*tax.BaseDef) {
+	t.Helper()
+	r := tax.RegimeDefFor(country.Code())
+	for code, bd := range bases {
+		cd := r.CategoryDef(code)
+		prev := cd.Base
+		cd.Base = bd
+		t.Cleanup(func() { cd.Base = prev })
+	}
 }
 
 func TestTotalCalculatorCurrencyRoundingIncludedTaxes(t *testing.T) {

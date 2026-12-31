@@ -241,6 +241,13 @@
     {
       "id": "GOBL-TAX-REGIMEDEF",
       "object": "tax.RegimeDef",
+      "assert": [
+        {
+          "id": "GOBL-TAX-REGIMEDEF-06",
+          "desc": "category bases cannot subtract their own category, directly or through others",
+          "tests": "no base cycles"
+        }
+      ],
       "subsets": [
         {
           "field": "country",

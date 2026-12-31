@@ -8,8 +8,10 @@ import (
 
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/currency"
+	"github.com/invopop/gobl/i18n"
 	"github.com/invopop/gobl/l10n"
 	"github.com/invopop/gobl/regimes/es"
+	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/tax"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -101,5 +103,49 @@ func TestRegimeDefCategoryDef(t *testing.T) {
 		var r *tax.RegimeDef
 		cd := r.CategoryDef(cbc.Code("UNKNOWN"))
 		assert.Nil(t, cd)
+	})
+}
+
+func TestRegimeDefBaseCycles(t *testing.T) {
+	regime := func(cats ...*tax.CategoryDef) *tax.RegimeDef {
+		return &tax.RegimeDef{
+			Country:    "ES",
+			Name:       i18n.NewString("Test"),
+			TimeZone:   "Europe/Madrid",
+			Categories: cats,
+		}
+	}
+	cat := func(code cbc.Code, base *tax.BaseDef) *tax.CategoryDef {
+		return &tax.CategoryDef{
+			Code:  code,
+			Name:  i18n.NewString(code.String()),
+			Title: i18n.NewString(code.String()),
+			Base:  base,
+		}
+	}
+	subtract := func(codes ...cbc.Code) *tax.BaseDef {
+		bd := new(tax.BaseDef)
+		for _, c := range codes {
+			bd.Subtract = append(bd.Subtract, &tax.Filter{Category: c})
+		}
+		return bd
+	}
+
+	msg := "category bases cannot subtract their own category, directly or through others"
+	t.Run("valid", func(t *testing.T) {
+		r := regime(cat("A", nil), cat("B", subtract("A")))
+		assert.NoError(t, rules.Validate(r))
+	})
+	t.Run("valid chain", func(t *testing.T) {
+		r := regime(cat("A", nil), cat("B", subtract("A")), cat("C", subtract("A", "B")))
+		assert.NoError(t, rules.Validate(r))
+	})
+	t.Run("subtracting itself", func(t *testing.T) {
+		r := regime(cat("A", subtract("A")))
+		assert.ErrorContains(t, rules.Validate(r), msg)
+	})
+	t.Run("subtracting itself through others", func(t *testing.T) {
+		r := regime(cat("A", subtract("C")), cat("B", subtract("A")), cat("C", subtract("B")))
+		assert.ErrorContains(t, rules.Validate(r), msg)
 	})
 }

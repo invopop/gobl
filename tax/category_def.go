@@ -31,6 +31,10 @@ type CategoryDef struct {
 	// amount or don't impact the final payable amount.
 	Informative bool `json:"informative,omitempty" jsonschema:"title=Informative"`
 
+	// Definition of the base of the tax on each line when it isn't the line total,
+	// unless the tax combo sets its own base.
+	Base *BaseDef `json:"base,omitempty" jsonschema:"title=Base"`
+
 	// Specific tax definitions inside this category.
 	Keys []*KeyDef `json:"keys,omitempty" jsonschema:"title=Keys"`
 

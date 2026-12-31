@@ -27,7 +27,7 @@ func (tc *TotalCalculator) calculateLineTotals(t *Total, taxLines []*taxLine) er
 				continue
 			}
 			rt := t.rateTotalFor(c, tc.zero)
-			b := tl.base(c)
+			b := tl.base(c, tc.Includes)
 			rt.Base = rt.Base.Add(b)
 			if c.Percent == nil {
 				continue // exempt, nothing else to do

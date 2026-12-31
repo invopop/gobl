@@ -28,7 +28,7 @@ func (tc *TotalCalculator) calculateCurrencyTotals(t *Total, taxLines []*taxLine
 				continue
 			}
 			rt := t.rateTotalFor(c, tc.zero)
-			rt.Base = rt.Base.Add(tl.base(c))
+			rt.Base = rt.Base.Add(tl.base(c, tc.Includes))
 		}
 	}
 

@@ -83,7 +83,7 @@ func (tc *TotalCalculator) checkIncludedCombo(c *Combo) error {
 	if c.informative {
 		return ErrInvalidPricesInclude.WithMessage("cannot include informative category '%s'", tc.Includes.String())
 	}
-	if c.Base != nil {
+	if c.Base != nil || c.baseDef != nil {
 		return ErrInvalidPricesInclude.WithMessage("cannot include category '%s' with a base", tc.Includes.String())
 	}
 	return nil
@@ -97,12 +97,19 @@ type taxLine struct {
 	round  bool // bases rounded to the total's precision
 }
 
-// base provides the combo's own base when set, or the line total otherwise.
-// A combo's own base keeps at least the line total's precision, or is rounded
-// to it on rounded lines.
-func (tl *taxLine) base(c *Combo) num.Amount {
+// base provides the combo's own base when set, or otherwise the line total
+// minus the amounts of the taxes its category subtracts, except the included
+// category already removed from the total. A combo's own base keeps at least
+// the line total's precision, or is rounded to it on rounded lines.
+func (tl *taxLine) base(c *Combo, inc cbc.Code) num.Amount {
 	if c.Base == nil {
-		return tl.total
+		b := tl.total
+		for _, o := range tl.taxes {
+			if o.Percent != nil && o.Category != inc && c.baseDef.subtracts(o) {
+				b = b.Subtract(o.Percent.Of(tl.base(o, inc)).Rescale(tl.total.Exp()))
+			}
+		}
+		return b
 	}
 	b := c.Base.RescaleUp(tl.total.Exp())
 	if tl.round {

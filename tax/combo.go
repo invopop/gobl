@@ -39,6 +39,8 @@ type Combo struct {
 	retained bool `json:"-"`
 	// Copied from the category definition, implies this tax combo is informative
 	informative bool `json:"-"`
+	// Copied from the category definition, determines the base when not set
+	baseDef *BaseDef `json:"-"`
 }
 
 // normalizeCombo applies the intrinsic normalization of a tax combo: it maps
@@ -113,6 +115,7 @@ func (c *Combo) calculate(country l10n.TaxCountryCode, date cal.Date) error {
 
 	c.retained = cd.Retained
 	c.informative = cd.Informative
+	c.baseDef = cd.Base
 
 	// If there are keys defined for the category, but the combo does not
 	// have a key, then we will use the standard key.
