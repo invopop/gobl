@@ -28,6 +28,13 @@ type TaxableLine interface {
 	GetTotal() num.Amount
 }
 
+// BaseInverter may be implemented by taxable lines that subtract from the
+// tax bases, such as discounts, so that the bases set in their tax combos are
+// subtracted too.
+type BaseInverter interface {
+	InvertsTaxBase() bool
+}
+
 // Calculate the totals according to the rounding rule, either using the
 // currency's precision for every step, or maintaining precision until
 // the final sums.
@@ -76,13 +83,35 @@ func (tc *TotalCalculator) checkIncludedCombo(c *Combo) error {
 	if c.informative {
 		return ErrInvalidPricesInclude.WithMessage("cannot include informative category '%s'", tc.Includes.String())
 	}
+	if c.Base != nil {
+		return ErrInvalidPricesInclude.WithMessage("cannot include category '%s' with a base", tc.Includes.String())
+	}
 	return nil
 }
 
 // taxLine is used to replace
 type taxLine struct {
-	total num.Amount
-	taxes Set
+	total  num.Amount
+	taxes  Set
+	invert bool
+	round  bool // bases rounded to the total's precision
+}
+
+// base provides the combo's own base when set, or the line total otherwise.
+// A combo's own base keeps at least the line total's precision, or is rounded
+// to it on rounded lines.
+func (tl *taxLine) base(c *Combo) num.Amount {
+	if c.Base == nil {
+		return tl.total
+	}
+	b := c.Base.RescaleUp(tl.total.Exp())
+	if tl.round {
+		b = c.Base.Rescale(tl.total.Exp())
+	}
+	if tl.invert {
+		b = b.Invert()
+	}
+	return b
 }
 
 func mapTaxLines(lines []TaxableLine) []*taxLine {
@@ -91,6 +120,9 @@ func mapTaxLines(lines []TaxableLine) []*taxLine {
 		tls[i] = &taxLine{
 			total: v.GetTotal(),
 			taxes: v.GetTaxes(),
+		}
+		if ti, ok := v.(BaseInverter); ok {
+			tls[i].invert = ti.InvertsTaxBase()
 		}
 	}
 	return tls

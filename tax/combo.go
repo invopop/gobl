@@ -30,6 +30,8 @@ type Combo struct {
 	Percent *num.Percentage `json:"percent,omitempty" jsonschema:"title=Percent" jsonschema_extras:"calculated=true"`
 	// Some countries require an additional surcharge (may be determined if key present).
 	Surcharge *num.Percentage `json:"surcharge,omitempty" jsonschema:"title=Surcharge" jsonschema_extras:"calculated=true"`
+	// Base for the tax percent calculation instead of the one determined from the line total.
+	Base *num.Amount `json:"base,omitempty" jsonschema:"title=Base"`
 	// Local codes that apply for a given rate or percentage that need to be identified and validated.
 	Ext Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
 

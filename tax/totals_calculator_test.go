@@ -1786,6 +1786,213 @@ func TestTotalBySumCalculate(t *testing.T) {
 				Retained: num.NewAmount(450, 2),
 			},
 		},
+		{
+			desc: "with base",
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+							Base:     num.NewAmount(8000, 2),
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(5000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:     tax.CategoryVAT,
+						Retained: false,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(13000, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(2730, 2),
+							},
+						},
+						Amount: num.MakeAmount(2730, 2),
+					},
+				},
+				Sum: num.MakeAmount(2730, 2),
+			},
+		},
+		{
+			desc: "with base on an inverted line",
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+							Base:     num.NewAmount(8000, 2),
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+				&invertedTaxableLine{
+					taxableLine: taxableLine{
+						taxes: tax.Set{
+							{
+								Category: tax.CategoryVAT,
+								Rate:     tax.RateGeneral,
+								Base:     num.NewAmount(800, 2),
+							},
+						},
+						amount: num.MakeAmount(-1000, 2),
+					},
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:     tax.CategoryVAT,
+						Retained: false,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(7200, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(1512, 2),
+							},
+						},
+						Amount: num.MakeAmount(1512, 2),
+					},
+				},
+				Sum: num.MakeAmount(1512, 2),
+			},
+		},
+		{
+			desc:     "with base and currency rounding",
+			country:  "GR",
+			rounding: tax.RoundingRuleCurrency,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+							Base:     num.NewAmount(5005, 3),
+						},
+					},
+					amount: num.MakeAmount(942, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:     tax.CategoryVAT,
+						Retained: false,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(501, 2),
+								Percent: num.NewPercentage(24, 2),
+								Amount:  num.MakeAmount(120, 2),
+							},
+						},
+						Amount: num.MakeAmount(120, 2),
+					},
+				},
+				Sum: num.MakeAmount(120, 2),
+			},
+		},
+		{
+			desc:     "with base and precise rounding",
+			rounding: tax.RoundingRulePrecise,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+							Base:     num.NewAmount(102355, 5),
+						},
+					},
+					amount: num.MakeAmount(1000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:     tax.CategoryVAT,
+						Retained: false,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(102, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(21, 2), // keeps the base's precision
+							},
+						},
+						Amount: num.MakeAmount(21, 2),
+					},
+				},
+				Sum: num.MakeAmount(21, 2),
+			},
+		},
+		{
+			desc:    "with base on an informative tax",
+			country: "BR",
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryISS,
+							Percent:  num.NewPercentage(5, 2),
+							Base:     num.NewAmount(80000, 2),
+						},
+					},
+					amount: num.MakeAmount(100000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryISS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(80000, 2),
+								Percent: num.NewPercentage(5, 2),
+								Amount:  num.MakeAmount(4000, 2),
+							},
+						},
+						Amount: num.MakeAmount(4000, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc: "with base on the included tax",
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+							Base:     num.NewAmount(8000, 2),
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+			},
+			taxIncluded: tax.CategoryVAT,
+			err:         tax.ErrInvalidPricesInclude,
+			errContent:  "cannot include category 'VAT' with a base",
+		},
 	}
 
 	for _, test := range tests {

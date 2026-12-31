@@ -21,8 +21,9 @@ func (tc *TotalCalculator) calculatePreciseTotals(t *Total, taxLines []*taxLine)
 	for _, tl := range taxLines {
 		for _, c := range tl.taxes {
 			rt := t.rateTotalFor(c, tc.zero)
-			rt.Base = rt.Base.MatchPrecision(tl.total)
-			rt.Base = rt.Base.Add(tl.total)
+			b := tl.base(c)
+			rt.Base = rt.Base.MatchPrecision(b)
+			rt.Base = rt.Base.Add(b)
 		}
 	}
 

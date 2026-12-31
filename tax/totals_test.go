@@ -27,6 +27,15 @@ func (tl *taxableLine) GetTotal() num.Amount {
 	return tl.amount
 }
 
+// invertedTaxableLine subtracts the bases set in its taxes, like a discount.
+type invertedTaxableLine struct {
+	taxableLine
+}
+
+func (tl *invertedTaxableLine) InvertsTaxBase() bool {
+	return true
+}
+
 func TestTotalClone(t *testing.T) {
 	var tt *tax.Total
 	assert.NotPanics(t, func() {

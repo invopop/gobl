@@ -8,17 +8,18 @@ import (
 // precision, rounding each line's tax amounts before adding them to the
 // sums, so that the totals are always the sum of the amounts of each line.
 func (tc *TotalCalculator) calculateLineTotals(t *Total, taxLines []*taxLine) error {
-	// round all the line totals to the currency's precision
+	// round all the line totals and bases to the currency's precision
 	for _, tl := range taxLines {
 		tl.total = tl.total.Rescale(tc.zero.Exp())
+		tl.round = true
 	}
 
 	if err := tc.extractLineIncludedTaxes(t, taxLines); err != nil {
 		return err
 	}
 
-	// Go through each line and add the total to the base of each tax, and
-	// its amounts rounded to the currency's precision.
+	// Go through each line and add the base and amounts of each tax,
+	// rounded to the currency's precision.
 	for _, tl := range taxLines {
 		for _, c := range tl.taxes {
 			if c.Category == tc.Includes && c.Percent != nil {
@@ -26,13 +27,14 @@ func (tc *TotalCalculator) calculateLineTotals(t *Total, taxLines []*taxLine) er
 				continue
 			}
 			rt := t.rateTotalFor(c, tc.zero)
-			rt.Base = rt.Base.Add(tl.total)
+			b := tl.base(c)
+			rt.Base = rt.Base.Add(b)
 			if c.Percent == nil {
 				continue // exempt, nothing else to do
 			}
-			rt.Amount = rt.Amount.Add(c.Percent.Of(tl.total).Rescale(tc.zero.Exp()))
+			rt.Amount = rt.Amount.Add(c.Percent.Of(b).Rescale(tc.zero.Exp()))
 			if rt.Surcharge != nil {
-				rt.Surcharge.Amount = rt.Surcharge.Amount.Add(rt.Surcharge.Percent.Of(tl.total).Rescale(tc.zero.Exp()))
+				rt.Surcharge.Amount = rt.Surcharge.Amount.Add(rt.Surcharge.Percent.Of(b).Rescale(tc.zero.Exp()))
 			}
 		}
 	}

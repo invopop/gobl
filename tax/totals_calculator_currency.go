@@ -9,9 +9,10 @@ import (
 // precision, rounding each line's amounts before adding them to the sums,
 // so that the results can always be recalculated from the data presented.
 func (tc *TotalCalculator) calculateCurrencyTotals(t *Total, taxLines []*taxLine) error {
-	// round all the line totals to the currency's precision
+	// round all the line totals and bases to the currency's precision
 	for _, tl := range taxLines {
 		tl.total = tl.total.Rescale(tc.zero.Exp())
+		tl.round = true
 	}
 
 	if err := tc.extractIncludedTaxes(t, taxLines); err != nil {
@@ -27,7 +28,7 @@ func (tc *TotalCalculator) calculateCurrencyTotals(t *Total, taxLines []*taxLine
 				continue
 			}
 			rt := t.rateTotalFor(c, tc.zero)
-			rt.Base = rt.Base.Add(tl.total)
+			rt.Base = rt.Base.Add(tl.base(c))
 		}
 	}
 

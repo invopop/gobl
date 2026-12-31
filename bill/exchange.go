@@ -4,6 +4,7 @@ import (
 	"github.com/invopop/gobl/currency"
 	"github.com/invopop/gobl/org"
 	"github.com/invopop/gobl/pay"
+	"github.com/invopop/gobl/tax"
 )
 
 // defaultCurrencyConversionAccuracy is the number of decimal places added to
@@ -24,6 +25,7 @@ func convertLinesInto(ex *currency.ExchangeRate, lines []*Line) []*Line {
 func convertLineInto(ex *currency.ExchangeRate, line *Line) *Line {
 	l2 := *line
 	l2.Item = convertItemInto(ex, line.Item)
+	l2.Taxes = convertTaxesInto(ex, line.Taxes)
 	l2.Discounts = convertLineDiscountsInto(ex, line.Discounts)
 	l2.Charges = convertLineChargesInto(ex, line.Charges)
 	l2.Breakdown = convertSubLinesInto(ex, line.Breakdown)
@@ -147,6 +149,7 @@ func convertDiscountInto(ex *currency.ExchangeRate, m *Discount) *Discount {
 	accuracy := defaultCurrencyConversionAccuracy
 	m2 := *m
 	m2.Amount = m2.Amount.Upscale(accuracy).Multiply(ex.Amount)
+	m2.Taxes = convertTaxesInto(ex, m.Taxes)
 	return &m2
 }
 
@@ -165,7 +168,29 @@ func convertChargeInto(ex *currency.ExchangeRate, m *Charge) *Charge {
 	accuracy := defaultCurrencyConversionAccuracy
 	m2 := *m
 	m2.Amount = m2.Amount.Upscale(accuracy).Multiply(ex.Amount)
+	m2.Taxes = convertTaxesInto(ex, m.Taxes)
 	return &m2
+}
+
+// convertTaxesInto provides a copy of the taxes with their bases in the
+// exchange rate's target currency.
+func convertTaxesInto(ex *currency.ExchangeRate, taxes tax.Set) tax.Set {
+	if len(taxes) == 0 {
+		return taxes
+	}
+	accuracy := defaultCurrencyConversionAccuracy
+	ts := make(tax.Set, len(taxes))
+	for i, c := range taxes {
+		if c == nil || c.Base == nil {
+			ts[i] = c
+			continue
+		}
+		c2 := *c
+		b := c.Base.Upscale(accuracy).Multiply(ex.Amount)
+		c2.Base = &b
+		ts[i] = &c2
+	}
+	return ts
 }
 
 func convertPaymentDetailsInto(ex *currency.ExchangeRate, pd *PaymentDetails) *PaymentDetails {
