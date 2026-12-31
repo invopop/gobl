@@ -327,10 +327,10 @@ func removeIncludedTaxes(doc billable) error {
 	tx.PricesInclude = ""
 
 	// Tax-exclusive prices need more decimal places than the currency to
-	// represent the original amounts, so a currency rounding rule inherited
-	// from the regime is replaced with precise. A rule set on the document
-	// itself is respected.
-	if tx.Rounding == "" && doc.RegimeDef().GetRoundingRule() == tax.RoundingRuleCurrency {
+	// represent the original amounts, so a currency or line rounding rule
+	// inherited from the regime is replaced with precise. A rule set on the
+	// document itself is respected.
+	if tx.Rounding == "" && doc.RegimeDef().GetRoundingRule() != tax.RoundingRulePrecise {
 		tx.Rounding = tax.RoundingRulePrecise
 	}
 

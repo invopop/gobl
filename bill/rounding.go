@@ -17,11 +17,11 @@ const (
 	defaultTaxRemovalAccuracy uint32 = 2
 )
 
-// RoundToCurrency recalculates the invoice using the `currency` rounding rule
-// so that every amount fits the number of decimal places supported by the
-// currency, as required by formats such as UBL or CII. Any difference in the
-// amount payable is carried in the totals' rounding amount, known as BT-114 in
-// EN 16931.
+// RoundToCurrency recalculates the invoice using the `currency` rounding rule,
+// or the `line` rule if already set, so that every amount fits the number of
+// decimal places supported by the currency, as required by formats such as UBL
+// or CII. Any difference in the amount payable is carried in the totals'
+// rounding amount, known as BT-114 in EN 16931.
 //
 // Documents already within the currency's precision are left untouched.
 //
@@ -62,7 +62,10 @@ func roundToCurrency(doc billable) error {
 		tx = new(Tax)
 		doc.setTax(tx)
 	}
-	tx.Rounding = tax.RoundingRuleCurrency
+	if tx.Rounding != tax.RoundingRuleLine {
+		// line rounding already uses the currency's precision
+		tx.Rounding = tax.RoundingRuleCurrency
+	}
 
 	return recalculateKeepingPayable(doc, payable)
 }

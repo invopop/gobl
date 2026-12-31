@@ -1324,6 +1324,468 @@ func TestTotalBySumCalculate(t *testing.T) {
 				Sum: num.MakeAmount(348, 2), // with sum-then-round this would be 3.49
 			},
 		},
+		{
+			desc:     "line rounding calculation",
+			rounding: tax.RoundingRuleLine,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(10005, 3),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(10005, 3),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(10005, 3),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Key:      tax.KeyExempt,
+						},
+					},
+					amount: num.MakeAmount(500, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(3003, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(630, 2), // with currency rounding this would be 6.31
+							},
+							{
+								Key:    tax.KeyExempt,
+								Base:   num.MakeAmount(500, 2),
+								Amount: num.MakeAmount(0, 2),
+							},
+						},
+						Amount: num.MakeAmount(630, 2),
+					},
+				},
+				Sum: num.MakeAmount(630, 2),
+			},
+		},
+		{
+			desc:        "line rounding with prices including tax",
+			rounding:    tax.RoundingRuleLine,
+			taxIncluded: tax.CategoryVAT,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(100, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(100, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Rate:     tax.RateGeneral,
+						},
+					},
+					amount: num.MakeAmount(100, 2),
+				},
+				&taxableLine{
+					taxes:  nil,
+					amount: num.MakeAmount(100, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(249, 2),
+								Percent: num.NewPercentage(210, 3),
+								Amount:  num.MakeAmount(51, 2), // with currency rounding this would be 0.52
+							},
+						},
+						Amount: num.MakeAmount(51, 2),
+					},
+				},
+				Sum: num.MakeAmount(51, 2),
+			},
+		},
+		{
+			desc:        "line rounding with prices including a tax with surcharge",
+			rounding:    tax.RoundingRuleLine,
+			taxIncluded: tax.CategoryVAT,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category:  tax.CategoryVAT,
+							Percent:   num.NewPercentage(210, 3),
+							Surcharge: num.NewPercentage(52, 3),
+						},
+					},
+					amount: num.MakeAmount(12100, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(10000, 2),
+								Percent: num.NewPercentage(210, 3),
+								Surcharge: &tax.RateTotalSurcharge{
+									Percent: num.MakePercentage(52, 3),
+									Amount:  num.MakeAmount(520, 2),
+								},
+								Amount: num.MakeAmount(2100, 2),
+							},
+						},
+						Amount:    num.MakeAmount(2100, 2),
+						Surcharge: num.NewAmount(520, 2),
+					},
+				},
+				Sum: num.MakeAmount(2620, 2),
+			},
+		},
+		{
+			desc:        "line rounding with prices including an exempt tax",
+			rounding:    tax.RoundingRuleLine,
+			taxIncluded: tax.CategoryVAT,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Key:      tax.KeyExempt,
+						},
+					},
+					amount: num.MakeAmount(500, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:    tax.KeyExempt,
+								Base:   num.MakeAmount(500, 2),
+								Amount: num.MakeAmount(0, 2),
+							},
+						},
+						Amount: num.MakeAmount(0, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:        "line rounding with prices including a retained tax",
+			rounding:    tax.RoundingRuleLine,
+			taxIncluded: es.TaxCategoryIRPF,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: es.TaxCategoryIRPF,
+							Percent:  num.NewPercentage(15, 2),
+						},
+					},
+					amount: num.MakeAmount(10000, 2),
+				},
+			},
+			err:        tax.ErrInvalidPricesInclude,
+			errContent: "cannot include retained category 'IRPF'",
+		},
+		{
+			desc:     "line rounding with multiple retained taxes",
+			country:  "IT",
+			rounding: tax.RoundingRuleLine,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Percent:  num.NewPercentage(220, 3),
+						},
+						{
+							Category: it.TaxCategoryIRPEF,
+							Percent:  num.NewPercentage(20, 2),
+						},
+						{
+							Category: it.TaxCategoryINPS,
+							Percent:  num.NewPercentage(4, 2),
+						},
+					},
+					amount: num.MakeAmount(1003, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Percent:  num.NewPercentage(220, 3),
+						},
+						{
+							Category: it.TaxCategoryIRPEF,
+							Percent:  num.NewPercentage(20, 2),
+						},
+						{
+							Category: it.TaxCategoryINPS,
+							Percent:  num.NewPercentage(4, 2),
+						},
+					},
+					amount: num.MakeAmount(1003, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: tax.CategoryVAT,
+							Percent:  num.NewPercentage(220, 3),
+						},
+						{
+							Category: it.TaxCategoryIRPEF,
+							Percent:  num.NewPercentage(20, 2),
+						},
+						{
+							Category: it.TaxCategoryINPS,
+							Percent:  num.NewPercentage(4, 2),
+						},
+					},
+					amount: num.MakeAmount(1003, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(3009, 2),
+								Percent: num.NewPercentage(220, 3),
+								Amount:  num.MakeAmount(663, 2), // with currency rounding this would be 6.62
+							},
+						},
+						Amount: num.MakeAmount(663, 2),
+					},
+					{
+						Code:     it.TaxCategoryIRPEF,
+						Retained: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(3009, 2),
+								Percent: num.NewPercentage(20, 2),
+								Amount:  num.MakeAmount(603, 2), // with currency rounding this would be 6.02
+							},
+						},
+						Amount: num.MakeAmount(603, 2),
+					},
+					{
+						Code:     it.TaxCategoryINPS,
+						Retained: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(3009, 2),
+								Percent: num.NewPercentage(4, 2),
+								Amount:  num.MakeAmount(120, 2),
+							},
+						},
+						Amount: num.MakeAmount(120, 2),
+					},
+				},
+				Sum:      num.MakeAmount(663, 2),
+				Retained: num.NewAmount(723, 2),
+			},
+		},
+		{
+			desc:     "line rounding with an informative tax",
+			country:  "BR",
+			rounding: tax.RoundingRuleLine,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+					},
+					amount: num.MakeAmount(25, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+					},
+					amount: num.MakeAmount(25, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category: br.TaxCategoryICMS,
+							Percent:  num.NewPercentage(18, 2),
+						},
+					},
+					amount: num.MakeAmount(25, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code:        br.TaxCategoryICMS,
+						Informative: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(75, 2),
+								Percent: num.NewPercentage(18, 2),
+								Amount:  num.MakeAmount(15, 2), // with currency rounding this would be 0.14
+							},
+						},
+						Amount: num.MakeAmount(15, 2),
+					},
+				},
+				Sum: num.MakeAmount(0, 2),
+			},
+		},
+		{
+			desc:     "line rounding with surcharge and retained tax",
+			rounding: tax.RoundingRuleLine,
+			lines: []tax.TaxableLine{
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category:  tax.CategoryVAT,
+							Percent:   num.NewPercentage(210, 3),
+							Surcharge: num.NewPercentage(52, 3),
+						},
+						{
+							Category: es.TaxCategoryIRPF,
+							Percent:  num.NewPercentage(15, 2),
+						},
+					},
+					amount: num.MakeAmount(1003, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category:  tax.CategoryVAT,
+							Percent:   num.NewPercentage(210, 3),
+							Surcharge: num.NewPercentage(52, 3),
+						},
+						{
+							Category: es.TaxCategoryIRPF,
+							Percent:  num.NewPercentage(15, 2),
+						},
+					},
+					amount: num.MakeAmount(1003, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category:  tax.CategoryVAT,
+							Percent:   num.NewPercentage(210, 3),
+							Surcharge: num.NewPercentage(52, 3),
+						},
+						{
+							Category: es.TaxCategoryIRPF,
+							Percent:  num.NewPercentage(15, 2),
+						},
+					},
+					amount: num.MakeAmount(1003, 2),
+				},
+				&taxableLine{
+					taxes: tax.Set{
+						{
+							Category:  tax.CategoryVAT,
+							Percent:   num.NewPercentage(100, 3),
+							Surcharge: num.NewPercentage(14, 3),
+						},
+					},
+					amount: num.MakeAmount(1000, 2),
+				},
+			},
+			want: &tax.Total{
+				Categories: []*tax.CategoryTotal{
+					{
+						Code: tax.CategoryVAT,
+						Rates: []*tax.RateTotal{
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(3009, 2),
+								Percent: num.NewPercentage(210, 3),
+								Surcharge: &tax.RateTotalSurcharge{
+									Percent: num.MakePercentage(52, 3),
+									Amount:  num.MakeAmount(156, 2),
+								},
+								Amount: num.MakeAmount(633, 2),
+							},
+							{
+								Key:     tax.KeyStandard,
+								Base:    num.MakeAmount(1000, 2),
+								Percent: num.NewPercentage(100, 3),
+								Surcharge: &tax.RateTotalSurcharge{
+									Percent: num.MakePercentage(14, 3),
+									Amount:  num.MakeAmount(14, 2),
+								},
+								Amount: num.MakeAmount(100, 2),
+							},
+						},
+						Amount:    num.MakeAmount(733, 2),
+						Surcharge: num.NewAmount(170, 2),
+					},
+					{
+						Code:     es.TaxCategoryIRPF,
+						Retained: true,
+						Rates: []*tax.RateTotal{
+							{
+								Base:    num.MakeAmount(3009, 2),
+								Percent: num.NewPercentage(15, 2),
+								Amount:  num.MakeAmount(450, 2),
+							},
+						},
+						Amount: num.MakeAmount(450, 2),
+					},
+				},
+				Sum:      num.MakeAmount(903, 2),
+				Retained: num.NewAmount(450, 2),
+			},
+		},
 	}
 
 	for _, test := range tests {

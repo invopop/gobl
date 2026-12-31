@@ -45,8 +45,11 @@ func (tc *TotalCalculator) Calculate(t *Total) error {
 		return err
 	}
 
-	if tc.Rounding == RoundingRuleCurrency {
+	switch tc.Rounding {
+	case RoundingRuleCurrency:
 		return tc.calculateCurrencyTotals(t, taxLines)
+	case RoundingRuleLine:
+		return tc.calculateLineTotals(t, taxLines)
 	}
 	return tc.calculatePreciseTotals(t, taxLines)
 }

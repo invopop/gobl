@@ -29,4 +29,9 @@ func TestApplyRoundingRule(t *testing.T) {
 		a = tax.ApplyRoundingRule(tax.RoundingRuleCurrency, "USD", a)
 		assert.Equal(t, "51.00", a.String())
 	})
+	t.Run("line", func(t *testing.T) {
+		a := num.MakeAmount(512462, 4)
+		a = tax.ApplyRoundingRule(tax.RoundingRuleLine, "USD", a)
+		assert.Equal(t, "51.25", a.String())
+	})
 }
