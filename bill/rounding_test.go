@@ -84,6 +84,21 @@ func TestRoundToCurrency(t *testing.T) {
 		assert.Equal(t, "0.01", inv.Totals.Rounding.String())
 	})
 
+	t.Run("line rounding inherited from the regime is kept", func(t *testing.T) {
+		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
+		inv.Currency = currency.BRL
+		inv.Supplier.TaxID = &tax.Identity{Country: "BR", Code: "55263640000186"}
+		inv.Lines[0].Taxes = tax.Set{{Category: "ICMS", Percent: num.NewPercentage(18, 2)}}
+		existing := num.MakeAmount(5, 3)
+		inv.Totals = &bill.Totals{Rounding: &existing}
+		require.NoError(t, inv.Calculate())
+
+		require.NoError(t, inv.RoundToCurrency())
+
+		assert.Nil(t, inv.Tax, "no tax object should be invented")
+		assert.Equal(t, "0.01", inv.Totals.Rounding.String())
+	})
+
 	t.Run("an invoice that already fits is left untouched", func(t *testing.T) {
 		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
 		require.NoError(t, inv.Calculate())

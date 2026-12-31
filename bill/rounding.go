@@ -18,7 +18,7 @@ const (
 )
 
 // RoundToCurrency recalculates the invoice using the `currency` rounding rule,
-// or the `line` rule if already set, so that every amount fits the number of
+// or the `line` rule if already in use, so that every amount fits the number of
 // decimal places supported by the currency, as required by formats such as UBL
 // or CII. Any difference in the amount payable is carried in the totals'
 // rounding amount, known as BT-114 in EN 16931.
@@ -57,13 +57,13 @@ func roundToCurrency(doc billable) error {
 		t.Rounding = &r
 	}
 
-	tx := doc.getTax()
-	if tx == nil {
-		tx = new(Tax)
-		doc.setTax(tx)
-	}
-	if tx.Rounding != tax.RoundingRuleLine {
-		// line rounding already uses the currency's precision
+	// line rounding already uses the currency's precision
+	if roundingRule(doc) != tax.RoundingRuleLine {
+		tx := doc.getTax()
+		if tx == nil {
+			tx = new(Tax)
+			doc.setTax(tx)
+		}
 		tx.Rounding = tax.RoundingRuleCurrency
 	}
 

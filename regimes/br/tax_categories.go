@@ -83,8 +83,22 @@ var taxCategories = []*tax.CategoryDef{
 			i18n.EN: "Social Integration Program",
 			i18n.PT: "Programa de Integração Social",
 		},
+		Sources: []*cbc.Source{
+			{
+				Title: i18n.String{
+					i18n.EN: "Law 10.637/2002, art. 1, § 3, XIV",
+					i18n.PT: "Lei 10.637/2002, art. 1º, § 3º, XIV",
+				},
+				URL: "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm",
+			},
+		},
 		Retained:    false,
 		Informative: true,
+		Base: &tax.BaseDef{
+			Subtract: []*tax.Filter{
+				{Category: TaxCategoryICMS},
+			},
+		},
 	},
 	{
 		Code: TaxCategoryPISRet,
@@ -111,7 +125,21 @@ var taxCategories = []*tax.CategoryDef{
 			i18n.EN: "Contribution for the Financing of Social Security",
 			i18n.PT: "Contribuição para o Financiamento da Seguridade Social",
 		},
+		Sources: []*cbc.Source{
+			{
+				Title: i18n.String{
+					i18n.EN: "Law 10.833/2003, art. 1, § 3, XIII",
+					i18n.PT: "Lei 10.833/2003, art. 1º, § 3º, XIII",
+				},
+				URL: "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
+			},
+		},
 		Informative: true,
+		Base: &tax.BaseDef{
+			Subtract: []*tax.Filter{
+				{Category: TaxCategoryICMS},
+			},
+		},
 	},
 	{
 		Code: TaxCategoryCOFINSRet,
@@ -183,10 +211,27 @@ var taxCategories = []*tax.CategoryDef{
 			i18n.EN: "Goods and Services Tax",
 			i18n.PT: "Imposto sobre Bens e Serviços",
 		},
+		Sources: []*cbc.Source{
+			{
+				Title: i18n.String{
+					i18n.EN: "Complementary Law 214/2025, art. 12, § 2, V",
+					i18n.PT: "Lei Complementar 214/2025, art. 12, § 2º, V",
+				},
+				URL: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+			},
+		},
 		// IBS is not really informative, but since during 2026 reporting is
 		// mandatory but collection is not, we make it informative to avoid
 		// increasing the tax totals.
 		Informative: true,
+		Base: &tax.BaseDef{
+			Subtract: []*tax.Filter{
+				{Category: TaxCategoryICMS},
+				{Category: TaxCategoryISS},
+				{Category: TaxCategoryPIS},
+				{Category: TaxCategoryCOFINS},
+			},
+		},
 	},
 	//
 	// Federal Goods and Services Contribution (CBS)
@@ -201,9 +246,26 @@ var taxCategories = []*tax.CategoryDef{
 			i18n.EN: "Federal Goods and Services Contribution",
 			i18n.PT: "Contribuição sobre Bens e Serviços",
 		},
+		Sources: []*cbc.Source{
+			{
+				Title: i18n.String{
+					i18n.EN: "Complementary Law 214/2025, art. 12, § 2, V",
+					i18n.PT: "Lei Complementar 214/2025, art. 12, § 2º, V",
+				},
+				URL: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+			},
+		},
 		// CBS is not really informative, but since during 2026 reporting is
 		// mandatory but collection is not, we make it informative to avoid
 		// increasing the tax totals.
 		Informative: true,
+		Base: &tax.BaseDef{
+			Subtract: []*tax.Filter{
+				{Category: TaxCategoryICMS},
+				{Category: TaxCategoryISS},
+				{Category: TaxCategoryPIS},
+				{Category: TaxCategoryCOFINS},
+			},
+		},
 	},
 }

@@ -73,9 +73,10 @@ func New() *tax.RegimeDef {
 				URL:   "https://www.ibge.gov.br/explica/codigos-dos-municipios.php",
 			},
 		},
-		TimeZone:   "America/Sao_Paulo",
-		Extensions: extensions,
-		Categories: taxCategories,
+		TimeZone:               "America/Sao_Paulo",
+		CalculatorRoundingRule: tax.RoundingRuleLine,
+		Extensions:             extensions,
+		Categories:             taxCategories,
 		Corrections: []*tax.CorrectionDefinition{
 			{
 				Schema: bill.ShortSchemaInvoice,
