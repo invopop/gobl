@@ -26,6 +26,12 @@ const (
 	// from the sum of each rate's tax-inclusive line totals and shared back over
 	// the lines, so that the resulting bases and amounts always sum precisely.
 	RoundingRuleCurrency cbc.Key = "currency"
+
+	// RoundingRuleLine also uses the currency's precision, but calculates and
+	// rounds the tax amounts of each line before adding them up, so that the
+	// tax totals are always the sum of the tax amounts of each line, as
+	// required by formats that report taxes per line.
+	RoundingRuleLine cbc.Key = "line"
 )
 
 // RoundingRules defines the list of supported rounding rules.
@@ -60,6 +66,20 @@ var RoundingRules = []*cbc.Definition{
 			`),
 		},
 	},
+	{
+		Key: RoundingRuleLine,
+		Name: i18n.String{
+			i18n.EN: "Line",
+		},
+		Desc: i18n.String{
+			i18n.EN: here.Doc(`
+				Calculates the tax amounts of each line rounded to the currency's precision before
+				adding them up, so that the tax totals are always the sum of the line amounts, as
+				required by formats that report taxes per line. The tradeoff is that recalculating a
+				tax amount from the sum of its bases may differ by a few subunits of the currency.
+			`),
+		},
+	},
 }
 
 // ApplyRoundingRule applies the given rounding rule to the amount
@@ -67,7 +87,7 @@ var RoundingRules = []*cbc.Definition{
 func ApplyRoundingRule(rr cbc.Key, cur currency.Code, amount num.Amount) num.Amount {
 	exp := cur.Def().Subunits
 	switch rr {
-	case RoundingRuleCurrency:
+	case RoundingRuleCurrency, RoundingRuleLine:
 		return amount.Rescale(exp)
 	default:
 		return amount.RescaleUp(exp)

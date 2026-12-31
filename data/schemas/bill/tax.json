@@ -22,6 +22,11 @@
               "const": "currency",
               "title": "Currency",
               "description": "The alternative method of calculating the totals that will first round all the amounts\nto the currency's precision before making the sums. Totals using this approach can always\nbe recalculated using the amounts presented, but can lead to rounding errors in the case\nof pre-payments. When prices include tax, the tax amounts are calculated from each rate's\nsum of tax-inclusive line totals so that the bases and amounts always add up, though\nrecalculating a tax amount from its base alone may occasionally differ by a single\nsubunit of the currency."
+            },
+            {
+              "const": "line",
+              "title": "Line",
+              "description": "Calculates the tax amounts of each line rounded to the currency's precision before\nadding them up, so that the tax totals are always the sum of the line amounts, as\nrequired by formats that report taxes per line. The tradeoff is that recalculating a\ntax amount from the sum of its bases may differ by a few subunits of the currency."
             }
           ],
           "title": "Rounding Model",

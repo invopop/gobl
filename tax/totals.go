@@ -353,7 +353,8 @@ func (t *Total) Calculate(cur currency.Code, rr cbc.Key) {
 	}
 	zero := cur.Def().Zero()
 	switch rr {
-	case RoundingRuleCurrency:
+	case RoundingRuleCurrency, RoundingRuleLine:
+		// line amounts are unavailable, so these are calculated from the bases
 		t.calculateCurrencyFinalSums(zero, cbc.CodeEmpty)
 	default:
 		t.calculatePreciseFinalSums(zero)

@@ -261,9 +261,10 @@ func TestTaxJSONSchemaExtend(t *testing.T) {
 
 	prop, ok := schema.Properties.Get("rounding")
 	require.True(t, ok)
-	assert.Len(t, prop.OneOf, 2)
+	assert.Len(t, prop.OneOf, 3)
 	assert.Equal(t, "precise", prop.OneOf[0].Const)
 	assert.Equal(t, "currency", prop.OneOf[1].Const)
+	assert.Equal(t, "line", prop.OneOf[2].Const)
 
 	prop, ok = schema.Properties.Get("point")
 	require.True(t, ok)

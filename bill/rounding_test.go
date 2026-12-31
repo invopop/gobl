@@ -71,6 +71,19 @@ func TestRoundToCurrency(t *testing.T) {
 		assert.Equal(t, "10.555", inv.Lines[0].Item.Price.String())
 	})
 
+	t.Run("line rounding is kept", func(t *testing.T) {
+		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
+		inv.Tax = &bill.Tax{Rounding: tax.RoundingRuleLine}
+		existing := num.MakeAmount(5, 3)
+		inv.Totals = &bill.Totals{Rounding: &existing}
+		require.NoError(t, inv.Calculate())
+
+		require.NoError(t, inv.RoundToCurrency())
+
+		assert.Equal(t, tax.RoundingRuleLine, inv.Tax.Rounding)
+		assert.Equal(t, "0.01", inv.Totals.Rounding.String())
+	})
+
 	t.Run("an invoice that already fits is left untouched", func(t *testing.T) {
 		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
 		require.NoError(t, inv.Calculate())

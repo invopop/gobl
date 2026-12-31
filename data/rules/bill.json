@@ -756,7 +756,7 @@
                 {
                   "id": "GOBL-BILL-TAX-01",
                   "desc": "rounding model is not valid",
-                  "tests": "one of [precise, currency]"
+                  "tests": "one of [precise, currency, line]"
                 }
               ]
             }
