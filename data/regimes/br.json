@@ -24,6 +24,7 @@
   "time_zone": "America/Sao_Paulo",
   "country": "BR",
   "currency": "BRL",
+  "calculator_rounding_rule": "line",
   "extensions": [
     {
       "key": "br-ibge-municipality",
@@ -108,7 +109,23 @@
         "en": "Social Integration Program",
         "pt": "Programa de Integração Social"
       },
-      "informative": true
+      "informative": true,
+      "base": {
+        "subtract": [
+          {
+            "cat": "ICMS"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": {
+            "en": "Law 10.637/2002, art. 1, § 3, XIV",
+            "pt": "Lei 10.637/2002, art. 1º, § 3º, XIV"
+          },
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10637.htm"
+        }
+      ]
     },
     {
       "code": "PISRet",
@@ -132,7 +149,23 @@
         "en": "Contribution for the Financing of Social Security",
         "pt": "Contribuição para o Financiamento da Seguridade Social"
       },
-      "informative": true
+      "informative": true,
+      "base": {
+        "subtract": [
+          {
+            "cat": "ICMS"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": {
+            "en": "Law 10.833/2003, art. 1, § 3, XIII",
+            "pt": "Lei 10.833/2003, art. 1º, § 3º, XIII"
+          },
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm"
+        }
+      ]
     },
     {
       "code": "COFINSRet",
@@ -192,7 +225,32 @@
         "en": "Goods and Services Tax",
         "pt": "Imposto sobre Bens e Serviços"
       },
-      "informative": true
+      "informative": true,
+      "base": {
+        "subtract": [
+          {
+            "cat": "ICMS"
+          },
+          {
+            "cat": "ISS"
+          },
+          {
+            "cat": "PIS"
+          },
+          {
+            "cat": "COFINS"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": {
+            "en": "Complementary Law 214/2025, art. 12, § 2, V",
+            "pt": "Lei Complementar 214/2025, art. 12, § 2º, V"
+          },
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+        }
+      ]
     },
     {
       "code": "CBS",
@@ -204,7 +262,32 @@
         "en": "Federal Goods and Services Contribution",
         "pt": "Contribuição sobre Bens e Serviços"
       },
-      "informative": true
+      "informative": true,
+      "base": {
+        "subtract": [
+          {
+            "cat": "ICMS"
+          },
+          {
+            "cat": "ISS"
+          },
+          {
+            "cat": "PIS"
+          },
+          {
+            "cat": "COFINS"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "title": {
+            "en": "Complementary Law 214/2025, art. 12, § 2, V",
+            "pt": "Lei Complementar 214/2025, art. 12, § 2º, V"
+          },
+          "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+        }
+      ]
     }
   ]
 }

@@ -30,6 +30,8 @@ type Combo struct {
 	Percent *num.Percentage `json:"percent,omitempty" jsonschema:"title=Percent" jsonschema_extras:"calculated=true"`
 	// Some countries require an additional surcharge (may be determined if key present).
 	Surcharge *num.Percentage `json:"surcharge,omitempty" jsonschema:"title=Surcharge" jsonschema_extras:"calculated=true"`
+	// Base for the tax percent calculation instead of the one determined from the line total.
+	Base *num.Amount `json:"base,omitempty" jsonschema:"title=Base"`
 	// Local codes that apply for a given rate or percentage that need to be identified and validated.
 	Ext Extensions `json:"ext,omitzero" jsonschema:"title=Extensions"`
 
@@ -37,6 +39,8 @@ type Combo struct {
 	retained bool `json:"-"`
 	// Copied from the category definition, implies this tax combo is informative
 	informative bool `json:"-"`
+	// Copied from the category definition, determines the base when not set
+	baseDef *BaseDef `json:"-"`
 }
 
 // normalizeCombo applies the intrinsic normalization of a tax combo: it maps
@@ -111,6 +115,7 @@ func (c *Combo) calculate(country l10n.TaxCountryCode, date cal.Date) error {
 
 	c.retained = cd.Retained
 	c.informative = cd.Informative
+	c.baseDef = cd.Base
 
 	// If there are keys defined for the category, but the combo does not
 	// have a key, then we will use the standard key.

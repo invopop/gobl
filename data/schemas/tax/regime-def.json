@@ -3,6 +3,20 @@
   "$id": "https://gobl.org/draft-0/tax/regime-def",
   "$ref": "#/$defs/tax.RegimeDef",
   "$defs": {
+    "tax.BaseDef": {
+      "properties": {
+        "subtract": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/tax/filter"
+          },
+          "type": "array",
+          "title": "Subtract",
+          "description": "Taxes on the same line whose amounts are subtracted from the line total."
+        }
+      },
+      "type": "object",
+      "description": "BaseDef defines how the base of a tax is determined on each line when it isn't the line total."
+    },
     "tax.CategoryDef": {
       "properties": {
         "code": {
@@ -34,6 +48,11 @@
           "type": "boolean",
           "title": "Informative",
           "description": "When true, the tax amount will be calculated and reported but will not affect\nthe invoice totals. Typically used for taxes that are embedded in the base\namount or don't impact the final payable amount."
+        },
+        "base": {
+          "$ref": "#/$defs/tax.BaseDef",
+          "title": "Base",
+          "description": "Definition of the base of the tax on each line when it isn't the line total,\nunless the tax combo sets its own base."
         },
         "keys": {
           "items": {

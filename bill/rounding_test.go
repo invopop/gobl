@@ -84,6 +84,21 @@ func TestRoundToCurrency(t *testing.T) {
 		assert.Equal(t, "0.01", inv.Totals.Rounding.String())
 	})
 
+	t.Run("line rounding inherited from the regime is kept", func(t *testing.T) {
+		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
+		inv.Currency = currency.BRL
+		inv.Supplier.TaxID = &tax.Identity{Country: "BR", Code: "55263640000186"}
+		inv.Lines[0].Taxes = tax.Set{{Category: "ICMS", Percent: num.NewPercentage(18, 2)}}
+		existing := num.MakeAmount(5, 3)
+		inv.Totals = &bill.Totals{Rounding: &existing}
+		require.NoError(t, inv.Calculate())
+
+		require.NoError(t, inv.RoundToCurrency())
+
+		assert.Nil(t, inv.Tax, "no tax object should be invented")
+		assert.Equal(t, "0.01", inv.Totals.Rounding.String())
+	})
+
 	t.Run("an invoice that already fits is left untouched", func(t *testing.T) {
 		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
 		require.NoError(t, inv.Calculate())
@@ -325,6 +340,33 @@ func TestRoundToCurrencyPrecisionChecks(t *testing.T) {
 
 		require.NotNil(t, inv.Charges[0].Base)
 		assert.Equal(t, "10.12", inv.Charges[0].Base.String())
+	})
+
+	t.Run("a tax base above the currency's precision", func(t *testing.T) {
+		inv := roundingInvoice(t, roundingLine(num.MakeAmount(3, 0), num.MakeAmount(1000, 2)))
+		inv.Lines[0].Taxes[0].Base = num.NewAmount(101234, 4)
+		inv.Discounts = []*bill.Discount{
+			{
+				Amount: num.MakeAmount(100, 2),
+				Reason: "testing",
+				Taxes: tax.Set{
+					{
+						Category: tax.CategoryVAT,
+						Percent:  num.NewPercentage(210, 3),
+						Base:     num.NewAmount(5555, 4),
+					},
+				},
+			},
+		}
+		require.NoError(t, inv.Calculate())
+
+		require.NoError(t, inv.RoundToCurrency())
+
+		assert.Equal(t, "10.12", inv.Lines[0].Taxes[0].Base.String())
+		assert.Equal(t, "0.56", inv.Discounts[0].Taxes[0].Base.String())
+		rt := inv.Totals.Taxes.Categories[0].Rates[0]
+		assert.Equal(t, "9.56", rt.Base.String())
+		assert.Equal(t, "2.01", rt.Amount.String())
 	})
 
 	t.Run("a breakdown sub-line above the currency's precision", func(t *testing.T) {

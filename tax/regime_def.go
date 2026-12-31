@@ -156,7 +156,40 @@ func regimeDefRules() *rules.Set {
 				is.Length(1, 0),
 			),
 		),
+		rules.Assert("06", "category bases cannot subtract their own category, directly or through others",
+			is.Func("no base cycles", regimeDefNoBaseCycles),
+		),
 	)
+}
+
+func regimeDefNoBaseCycles(val any) bool {
+	r, ok := val.(*RegimeDef)
+	if !ok {
+		return true
+	}
+	path := make(map[cbc.Code]bool) // categories being followed
+	var acyclic func(code cbc.Code) bool
+	acyclic = func(code cbc.Code) bool {
+		if path[code] {
+			return false
+		}
+		path[code] = true
+		defer delete(path, code)
+		if cd := r.CategoryDef(code); cd != nil && cd.Base != nil {
+			for _, f := range cd.Base.Subtract {
+				if !acyclic(f.Category) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	for _, cd := range r.Categories {
+		if !acyclic(cd.Code) {
+			return false
+		}
+	}
+	return true
 }
 
 func validateTimeZone(value any) error {
