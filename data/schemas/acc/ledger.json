@@ -43,7 +43,7 @@
         },
         "dimensions": {
           "items": {
-            "$ref": "https://gobl.org/draft-0/acc/ledger-dimension"
+            "$ref": "https://gobl.org/draft-0/acc/dimension"
           },
           "type": "array",
           "title": "Dimensions",
@@ -66,7 +66,7 @@
         "party",
         "currency"
       ],
-      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the chart of accounts, tax codes and dimensions they use, and the period they cover.",
+      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the chart of accounts and tax codes they use, the dimensions their amounts are analysed by, and the period they cover.",
       "examples": [
         {
           "chart": {
@@ -79,9 +79,17 @@
             {
               "key": "cost-center",
               "name": "Department",
-              "values": {
-                "code": "DEPARTMENTS"
-              }
+              "values": [
+                {
+                  "code": "COM",
+                  "name": "Commercial"
+                },
+                {
+                  "code": "MKT",
+                  "name": "Marketing",
+                  "parent": "COM"
+                }
+              ]
             },
             {
               "key": "project"

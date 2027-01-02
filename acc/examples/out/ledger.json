@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "dc4580530be22a752a19eb1f51f4c2d915ee8bcfd6d93d136e5a1791f3f5aac7"
+			"val": "701c1174006b8e11018d190842ee89718f2a42793a1ae2de476dfbbf2f154b32"
 		}
 	},
 	"doc": {
@@ -31,9 +31,26 @@
 			{
 				"key": "cost-center",
 				"name": "Department",
-				"values": {
-					"code": "DEPARTMENTS"
-				}
+				"values": [
+					{
+						"code": "COM",
+						"name": "Commercial"
+					},
+					{
+						"code": "MKT",
+						"name": "Marketing",
+						"parent": "COM"
+					},
+					{
+						"code": "SAL",
+						"name": "Sales",
+						"parent": "COM"
+					},
+					{
+						"code": "OPS",
+						"name": "Operations"
+					}
+				]
 			},
 			{
 				"key": "project",

@@ -16,9 +16,9 @@ import (
 )
 
 // Ledger describes the books a business keeps: the party they're for, the
-// currency they're kept in, the chart of accounts, tax codes and dimensions
-// they use, and the period they cover. A ledger usually covers a single fiscal year:
-// when the year is closed, a new ledger is opened for the next one, possibly
+// currency they're kept in, the chart of accounts and tax codes they use, the
+// dimensions their amounts are analysed by, and the period they cover. A ledger
+// usually covers a single fiscal year: when the year is closed, a new ledger is opened for the next one, possibly
 // with different charts. Codings link to the ledger they're for by its UUID
 // or code, and the ledger's party says which side of a coded document the
 // coding is for: a sale when the party is the supplier, a purchase when it's
@@ -40,7 +40,7 @@ type Ledger struct {
 	// Tax table the ledger uses. Empty means none yet.
 	Taxes *Ref `json:"taxes,omitempty" jsonschema:"title=Taxes"`
 	// Dimensions the ledger's lines are analysed by, beyond their accounts.
-	Dimensions []*LedgerDimension `json:"dimensions,omitempty" jsonschema:"title=Dimensions"`
+	Dimensions []*Dimension `json:"dimensions,omitempty" jsonschema:"title=Dimensions"`
 	// Period the ledger covers, usually a fiscal year. Documents coded in the
 	// ledger must fall within it. Empty means the ledger isn't limited to a
 	// period.
@@ -50,18 +50,6 @@ type Ledger struct {
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
 
-// LedgerDimension is a dimension the ledger uses: the key its lines have for
-// it, and where its values are listed.
-type LedgerDimension struct {
-	// Key lines use for the dimension, such as "cost-center".
-	Key cbc.Key `json:"key" jsonschema:"title=Key"`
-	// Name the business gives the dimension, such as "Department".
-	Name string `json:"name,omitempty" jsonschema:"title=Name"`
-	// Dimension document that lists the values lines may use. Empty means
-	// lines may use any code.
-	Values *Ref `json:"values,omitempty" jsonschema:"title=Values"`
-}
-
 // Calculate normalizes the ledger.
 func (l *Ledger) Calculate() error {
 	norm.Normalize(l)
@@ -69,7 +57,7 @@ func (l *Ledger) Calculate() error {
 }
 
 // DimensionFor provides the ledger's dimension with the key, or nil.
-func (l *Ledger) DimensionFor(key cbc.Key) *LedgerDimension {
+func (l *Ledger) DimensionFor(key cbc.Key) *Dimension {
 	if l == nil {
 		return nil
 	}
@@ -119,16 +107,8 @@ func ledgerRules() *rules.Set {
 	)
 }
 
-func ledgerDimensionRules() *rules.Set {
-	return rules.For(new(LedgerDimension),
-		rules.Field("key",
-			rules.Assert("01", "ledger dimension key is required", is.Present),
-		),
-	)
-}
-
 func ledgerDimensionsUnique(val any) bool {
-	dims, ok := val.([]*LedgerDimension)
+	dims, ok := val.([]*Dimension)
 	if !ok {
 		return true
 	}
@@ -145,16 +125,6 @@ func ledgerDimensionsUnique(val any) bool {
 	return true
 }
 
-// JSONSchemaExtend suggests the keys of the dimensions most businesses use.
-func (LedgerDimension) JSONSchemaExtend(s *jsonschema.Schema) {
-	if prop, ok := s.Properties.Get("key"); ok {
-		prop.AnyOf = append(keyDefsSchema(DimensionKeys), &jsonschema.Schema{
-			Pattern: cbc.KeyPattern,
-			Title:   "Other",
-		})
-	}
-}
-
 // JSONSchemaExtend adds examples to the JSON Schema.
 func (Ledger) JSONSchemaExtend(s *jsonschema.Schema) {
 	exs := here.Bytes(`
@@ -166,7 +136,14 @@ func (Ledger) JSONSchemaExtend(s *jsonschema.Schema) {
 				"chart": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01", "code": "PGC-2008" },
 				"taxes": { "uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06", "code": "ES-VAT" },
 				"dimensions": [
-					{ "key": "cost-center", "name": "Department", "values": { "code": "DEPARTMENTS" } },
+					{
+						"key": "cost-center",
+						"name": "Department",
+						"values": [
+							{ "code": "COM", "name": "Commercial" },
+							{ "code": "MKT", "name": "Marketing", "parent": "COM" }
+						]
+					},
 					{ "key": "project" }
 				],
 				"period": { "label": "2026", "start": "2026-01-01", "end": "2026-12-31" }

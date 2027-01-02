@@ -16,7 +16,10 @@ dimensions:
   - key: "cost-center"
     name: "Centre de coûts"
     values:
-      code: "ATELIER-CENTRES"
+      - code: "ATELIER"
+        name: "Atelier"
+      - code: "BUREAU"
+        name: "Bureau"
 period:
   label: "2025-26"
   start: "2025-07-01"

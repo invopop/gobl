@@ -17,7 +17,16 @@ dimensions:
   - key: "cost-center"
     name: "Department"
     values:
-      code: "DEPARTMENTS"
+      - code: "COM"
+        name: "Commercial"
+      - code: "MKT"
+        name: "Marketing"
+        parent: "COM"
+      - code: "SAL"
+        name: "Sales"
+        parent: "COM"
+      - code: "OPS"
+        name: "Operations"
   - key: "project"
     name: "Project"
 period:

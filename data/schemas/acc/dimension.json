@@ -5,26 +5,41 @@
   "$defs": {
     "acc.Dimension": {
       "properties": {
-        "uuid": {
-          "type": "string",
-          "format": "uuid",
-          "title": "UUID",
-          "description": "Universally Unique Identifier."
-        },
-        "code": {
-          "$ref": "https://gobl.org/draft-0/cbc/code",
-          "title": "Code",
-          "description": "Code used to identify the dimension, such as \"DEPARTMENTS\"."
+        "key": {
+          "$ref": "https://gobl.org/draft-0/cbc/key",
+          "anyOf": [
+            {
+              "const": "cost-center",
+              "title": "Cost center",
+              "description": "The part of the business an amount is for, such as a department."
+            },
+            {
+              "const": "project",
+              "title": "Project",
+              "description": "The project or job an amount is for."
+            },
+            {
+              "const": "class",
+              "title": "Class",
+              "description": "The kind of business an amount is for, such as a product or line of business."
+            },
+            {
+              "const": "location",
+              "title": "Location",
+              "description": "The place an amount is for, such as an office or region."
+            },
+            {
+              "pattern": "^(?:[a-z]|[a-z0-9][a-z0-9-+]*[a-z0-9])$",
+              "title": "Other"
+            }
+          ],
+          "title": "Key",
+          "description": "Key lines use for the dimension, such as \"cost-center\"."
         },
         "name": {
           "type": "string",
           "title": "Name",
-          "description": "Name of the dimension."
-        },
-        "description": {
-          "type": "string",
-          "title": "Description",
-          "description": "Description of the dimension and what it is used for."
+          "description": "Name the business gives the dimension, such as \"Department\"."
         },
         "values": {
           "items": {
@@ -32,7 +47,7 @@
           },
           "type": "array",
           "title": "Values",
-          "description": "Values of the dimension."
+          "description": "Values lines may have for the dimension. Empty means they may have any\ncode."
         },
         "meta": {
           "$ref": "https://gobl.org/draft-0/cbc/meta",
@@ -42,33 +57,9 @@
       },
       "type": "object",
       "required": [
-        "code",
-        "name",
-        "values"
+        "key"
       ],
-      "description": "Dimension lists the values of one of the ways a business analyses its amounts beyond their accounts, such as its cost centers, projects or locations.",
-      "examples": [
-        {
-          "code": "DEPARTMENTS",
-          "name": "Departments",
-          "values": [
-            {
-              "code": "200",
-              "name": "Sales"
-            },
-            {
-              "code": "240",
-              "name": "Enterprise",
-              "parent": "200"
-            },
-            {
-              "code": "249",
-              "name": "Renewals",
-              "parent": "240"
-            }
-          ]
-        }
-      ]
+      "description": "Dimension is one of the ways a ledger analyses its amounts beyond their accounts, such as by cost center, project or location, with the values lines may have for it."
     }
   }
 }

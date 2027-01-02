@@ -181,44 +181,34 @@
       "object": "acc.Dimension",
       "assert": [
         {
-          "id": "GOBL-ACC-DIMENSION-05",
+          "id": "GOBL-ACC-DIMENSION-03",
           "desc": "dimension value parents must be values of the dimension",
           "tests": "parents defined"
         }
       ],
       "subsets": [
         {
-          "field": "code",
+          "field": "key",
           "assert": [
             {
               "id": "GOBL-ACC-DIMENSION-01",
-              "desc": "dimension code is required",
-              "tests": "present"
-            }
-          ]
-        },
-        {
-          "field": "name",
-          "assert": [
-            {
-              "id": "GOBL-ACC-DIMENSION-02",
-              "desc": "dimension name is required",
+              "desc": "dimension key is required",
               "tests": "present"
             }
           ]
         },
         {
           "field": "values",
-          "assert": [
+          "subsets": [
             {
-              "id": "GOBL-ACC-DIMENSION-03",
-              "desc": "dimension values are required",
-              "tests": "present"
-            },
-            {
-              "id": "GOBL-ACC-DIMENSION-04",
-              "desc": "dimension value codes must be unique",
-              "tests": "unique codes"
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-DIMENSION-02",
+                  "desc": "dimension value codes must be unique",
+                  "tests": "unique codes"
+                }
+              ]
             }
           ]
         }
@@ -493,22 +483,6 @@
                   "tests": "unique keys"
                 }
               ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "GOBL-ACC-LEDGERDIMENSION",
-      "object": "acc.LedgerDimension",
-      "subsets": [
-        {
-          "field": "key",
-          "assert": [
-            {
-              "id": "GOBL-ACC-LEDGERDIMENSION-01",
-              "desc": "ledger dimension key is required",
-              "tests": "present"
             }
           ]
         }

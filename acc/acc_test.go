@@ -20,12 +20,11 @@ import (
 
 func TestShortSchemas(t *testing.T) {
 	tests := map[string]any{
-		acc.ShortSchemaChart:     acc.Chart{},
-		acc.ShortSchemaCoding:    acc.Coding{},
-		acc.ShortSchemaDimension: acc.Dimension{},
-		acc.ShortSchemaJournal:   acc.Journal{},
-		acc.ShortSchemaLedger:    acc.Ledger{},
-		acc.ShortSchemaTaxTable:  acc.TaxTable{},
+		acc.ShortSchemaChart:    acc.Chart{},
+		acc.ShortSchemaCoding:   acc.Coding{},
+		acc.ShortSchemaJournal:  acc.Journal{},
+		acc.ShortSchemaLedger:   acc.Ledger{},
+		acc.ShortSchemaTaxTable: acc.TaxTable{},
 	}
 	for short, obj := range tests {
 		id := schema.Lookup(obj)

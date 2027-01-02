@@ -1,15 +1,10 @@
 package acc
 
 import (
-	"encoding/json"
-
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/i18n"
-	"github.com/invopop/gobl/norm"
-	"github.com/invopop/gobl/pkg/here"
 	"github.com/invopop/gobl/rules"
 	"github.com/invopop/gobl/rules/is"
-	"github.com/invopop/gobl/uuid"
 	"github.com/invopop/jsonschema"
 )
 
@@ -46,24 +41,17 @@ var DimensionKeys = []*cbc.Definition{
 	},
 }
 
-// Dimension lists the values of one of the ways a business analyses its
-// amounts beyond their accounts, such as its cost centers, projects or
-// locations.
-//
-// Dimensions are documents in their own right, like charts of accounts, so
-// that several ledgers may share one: those of each fiscal year, or of each
-// company of a group. The ledger gives the key that lines use for it.
+// Dimension is one of the ways a ledger analyses its amounts beyond their
+// accounts, such as by cost center, project or location, with the values lines
+// may have for it.
 type Dimension struct {
-	uuid.Identify
-
-	// Code used to identify the dimension, such as "DEPARTMENTS".
-	Code cbc.Code `json:"code" jsonschema:"title=Code"`
-	// Name of the dimension.
-	Name string `json:"name" jsonschema:"title=Name"`
-	// Description of the dimension and what it is used for.
-	Description string `json:"description,omitempty" jsonschema:"title=Description"`
-	// Values of the dimension.
-	Values []*DimensionValue `json:"values" jsonschema:"title=Values"`
+	// Key lines use for the dimension, such as "cost-center".
+	Key cbc.Key `json:"key" jsonschema:"title=Key"`
+	// Name the business gives the dimension, such as "Department".
+	Name string `json:"name,omitempty" jsonschema:"title=Name"`
+	// Values lines may have for the dimension. Empty means they may have any
+	// code.
+	Values []*DimensionValue `json:"values,omitempty" jsonschema:"title=Values"`
 	// Additional semi-structured information about the dimension.
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
@@ -84,12 +72,6 @@ type DimensionValue struct {
 	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
 
-// Calculate normalizes the dimension.
-func (d *Dimension) Calculate() error {
-	norm.Normalize(d)
-	return nil
-}
-
 // ValueFor provides the value with the given code, or nil.
 func (d *Dimension) ValueFor(code cbc.Code) *DimensionValue {
 	if d == nil {
@@ -105,17 +87,13 @@ func (d *Dimension) ValueFor(code cbc.Code) *DimensionValue {
 
 func dimensionRules() *rules.Set {
 	return rules.For(new(Dimension),
-		rules.Field("code",
-			rules.Assert("01", "dimension code is required", is.Present),
-		),
-		rules.Field("name",
-			rules.Assert("02", "dimension name is required", is.Present),
+		rules.Field("key",
+			rules.Assert("01", "dimension key is required", is.Present),
 		),
 		rules.Field("values",
-			rules.Assert("03", "dimension values are required", is.Present),
-			rules.Assert("04", "dimension value codes must be unique", is.Func("unique codes", dimensionValuesUnique)),
+			rules.AssertIfPresent("02", "dimension value codes must be unique", is.Func("unique codes", dimensionValuesUnique)),
 		),
-		rules.Assert("05", "dimension value parents must be values of the dimension",
+		rules.Assert("03", "dimension value parents must be values of the dimension",
 			is.Func("parents defined", dimensionParentsDefined),
 		),
 	)
@@ -180,21 +158,12 @@ func dimensionCodesPresent(val any) bool {
 	return true
 }
 
-// JSONSchemaExtend adds examples to the JSON Schema.
+// JSONSchemaExtend suggests the keys of the dimensions most businesses use.
 func (Dimension) JSONSchemaExtend(s *jsonschema.Schema) {
-	exs := here.Bytes(`
-		[
-			{
-				"code": "DEPARTMENTS",
-				"name": "Departments",
-				"values": [
-					{ "code": "200", "name": "Sales" },
-					{ "code": "240", "name": "Enterprise", "parent": "200" },
-					{ "code": "249", "name": "Renewals", "parent": "240" }
-				]
-			}
-		]`)
-	if err := json.Unmarshal(exs, &s.Examples); err != nil {
-		panic(err)
+	if prop, ok := s.Properties.Get("key"); ok {
+		prop.AnyOf = append(keyDefsSchema(DimensionKeys), &jsonschema.Schema{
+			Pattern: cbc.KeyPattern,
+			Title:   "Other",
+		})
 	}
 }

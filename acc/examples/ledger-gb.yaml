@@ -16,7 +16,13 @@ dimensions:
   - key: "cost-center"
     name: "Department"
     values:
-      code: "MAPLE-DEPARTMENTS"
+      - code: "CREATIVE"
+        name: "Creative"
+      - code: "STUDIO"
+        name: "Studio"
+        parent: "CREATIVE"
+      - code: "OFFICE"
+        name: "Office"
 period:
   label: "2026-27"
   start: "2026-04-01"

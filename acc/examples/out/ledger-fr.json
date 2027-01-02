@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f9e74fecf973ef6df8824a0eea6338f3fdff1e14c9dc513b5c64ad5a6c94206f"
+			"val": "452ff7f50362c80bf6f7480a59850bbe0309d2e9c43cd20fab6702761d23cdbb"
 		}
 	},
 	"doc": {
@@ -30,9 +30,16 @@
 			{
 				"key": "cost-center",
 				"name": "Centre de coûts",
-				"values": {
-					"code": "ATELIER-CENTRES"
-				}
+				"values": [
+					{
+						"code": "ATELIER",
+						"name": "Atelier"
+					},
+					{
+						"code": "BUREAU",
+						"name": "Bureau"
+					}
+				]
 			}
 		],
 		"period": {

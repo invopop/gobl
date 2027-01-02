@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "6a5c2716d03cbe658ffd04d430591df1b3279d5dec7d5ab4e14de926877f9be6"
+			"val": "e0753742b5473cf4d0b7e7725ab95fe560f9987e29b87aefddf8679b45154bae"
 		}
 	},
 	"doc": {
@@ -30,9 +30,21 @@
 			{
 				"key": "cost-center",
 				"name": "Department",
-				"values": {
-					"code": "MAPLE-DEPARTMENTS"
-				}
+				"values": [
+					{
+						"code": "CREATIVE",
+						"name": "Creative"
+					},
+					{
+						"code": "STUDIO",
+						"name": "Studio",
+						"parent": "CREATIVE"
+					},
+					{
+						"code": "OFFICE",
+						"name": "Office"
+					}
+				]
 			}
 		],
 		"period": {

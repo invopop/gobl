@@ -38,15 +38,9 @@ func TestExamplesAgree(t *testing.T) {
 			loadExample(t, "ledger-"+country, ledger)
 			loadExample(t, "chart-"+country, chart)
 			loadExample(t, "tax-table-"+country, table)
-			centers := new(acc.Dimension)
-			loadExample(t, "dimension-"+country, centers)
-			cd := ledger.DimensionFor(acc.DimensionKeyCostCenter)
-			require.NotNil(t, cd)
-			assert.True(t, refTo(cd.Values, centers.UUID, centers.Code), "ledger links the cost centers")
 			checkDimensions := func(name string, dims cbc.CodeMap) {
 				for key, code := range dims {
-					assert.Equal(t, acc.DimensionKeyCostCenter, key, "%s dimension", name)
-					assert.NotNil(t, centers.ValueFor(code), "%s cost center %s", name, code)
+					assert.NotNil(t, ledger.DimensionFor(key).ValueFor(code), "%s %s %s", name, key, code)
 				}
 			}
 			assert.True(t, refTo(ledger.Chart, chart.UUID, chart.Code), "ledger links the chart")
