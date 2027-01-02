@@ -17,7 +17,8 @@ lines:
     foreign:
       currency: "USD"
       value: "1904.76"
-    cost_center: "STUDIO"
+    dimensions:
+      cost-center: "STUDIO"
     taxes: ["P-RC"]
   - i: 2
     account: "7600"

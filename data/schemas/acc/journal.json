@@ -118,8 +118,10 @@
           "lines": [
             {
               "account": "629",
-              "cost_center": "MKT",
               "debit": "1000.00",
+              "dimensions": {
+                "cost-center": "MKT"
+              },
               "i": 1
             },
             {

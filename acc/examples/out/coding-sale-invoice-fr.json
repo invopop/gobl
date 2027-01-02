@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "bda739c8ab4a9b7ad46f11beac4a65492c735f042902744ae645036cb24eaa02"
+			"val": "0c4baeda0e74ea927d81f32ef88e9f973e2a99f80a42d994becca29de4761cae"
 		}
 	},
 	"doc": {
@@ -38,7 +38,9 @@
 				"description": "Restoration work",
 				"amount": "480.00",
 				"account": "706",
-				"cost_center": "ATELIER",
+				"dimensions": {
+					"cost-center": "ATELIER"
+				},
 				"taxes": [
 					"S-TVA20-ENC"
 				]

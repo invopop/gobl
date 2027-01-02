@@ -1,0 +1,12 @@
+$schema: "https://gobl.org/draft-0/acc/dimension"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c17"
+code: "MAPLE-DEPARTMENTS"
+name: "Departments"
+values:
+  - code: "CREATIVE"
+    name: "Creative"
+  - code: "STUDIO"
+    name: "Studio"
+    parent: "CREATIVE"
+  - code: "OFFICE"
+    name: "Office"

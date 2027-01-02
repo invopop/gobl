@@ -19,7 +19,8 @@ lines:
     description: "Restoration work"
     amount: "480.00"
     account: "706"
-    cost_center: "ATELIER"
+    dimensions:
+      cost-center: "ATELIER"
     taxes: ["S-TVA20-ENC"]
   - ref: "L3"
     description: "Books"

@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "acc740856de2a564e11b007465cb55384d307f81e4a1d0742bf747b04b166b52"
+			"val": "f9e74fecf973ef6df8824a0eea6338f3fdff1e14c9dc513b5c64ad5a6c94206f"
 		}
 	},
 	"doc": {
@@ -26,6 +26,15 @@
 		"taxes": {
 			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c06"
 		},
+		"dimensions": [
+			{
+				"key": "cost-center",
+				"name": "Centre de coûts",
+				"values": {
+					"code": "ATELIER-CENTRES"
+				}
+			}
+		],
 		"period": {
 			"label": "2025-26",
 			"start": "2025-07-01",

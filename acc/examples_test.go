@@ -27,8 +27,8 @@ func loadExample(t *testing.T, name string, doc any) {
 }
 
 // TestExamplesAgree checks that each country's codings and journals only use
-// accounts and tax codes its ledger's chart and tax table provide, and fall in
-// the ledger's period.
+// accounts, tax codes and dimensions its ledger provides, and fall in the
+// ledger's period.
 func TestExamplesAgree(t *testing.T) {
 	for _, country := range []string{"fr", "gb"} {
 		t.Run(country, func(t *testing.T) {
@@ -38,6 +38,17 @@ func TestExamplesAgree(t *testing.T) {
 			loadExample(t, "ledger-"+country, ledger)
 			loadExample(t, "chart-"+country, chart)
 			loadExample(t, "tax-table-"+country, table)
+			centers := new(acc.Dimension)
+			loadExample(t, "dimension-"+country, centers)
+			cd := ledger.DimensionFor(acc.DimensionKeyCostCenter)
+			require.NotNil(t, cd)
+			assert.True(t, refTo(cd.Values, centers.UUID, centers.Code), "ledger links the cost centers")
+			checkDimensions := func(name string, dims cbc.CodeMap) {
+				for key, code := range dims {
+					assert.Equal(t, acc.DimensionKeyCostCenter, key, "%s dimension", name)
+					assert.NotNil(t, centers.ValueFor(code), "%s cost center %s", name, code)
+				}
+			}
 			assert.True(t, refTo(ledger.Chart, chart.UUID, chart.Code), "ledger links the chart")
 			assert.True(t, refTo(ledger.Taxes, table.UUID, table.Code), "ledger links the tax table")
 
@@ -48,6 +59,7 @@ func TestExamplesAgree(t *testing.T) {
 				assert.True(t, ledger.Covers(*c.Invoice.IssueDate), "%s invoice is in the ledger's period", name)
 				for _, l := range c.Lines {
 					assert.True(t, chart.Assignable(l.Account), "%s account %s", name, l.Account)
+					checkDimensions(name, l.Dimensions)
 					for _, code := range l.Taxes {
 						assert.NotNil(t, table.RowFor(code), "%s tax code %s", name, code)
 					}
@@ -65,6 +77,7 @@ func TestExamplesAgree(t *testing.T) {
 				assert.True(t, j.Balanced(), "%s balances", name)
 				for _, l := range j.Lines {
 					assert.True(t, chart.Postable(l.Account), "%s account %s", name, l.Account)
+					checkDimensions(name, l.Dimensions)
 					for _, code := range l.Taxes {
 						assert.NotNil(t, table.RowFor(code), "%s tax code %s", name, code)
 					}

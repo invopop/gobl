@@ -41,6 +41,14 @@
           "title": "Taxes",
           "description": "Tax table the ledger uses. Empty means none yet."
         },
+        "dimensions": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/ledger-dimension"
+          },
+          "type": "array",
+          "title": "Dimensions",
+          "description": "Dimensions the ledger's lines are analysed by, beyond their accounts."
+        },
         "period": {
           "$ref": "https://gobl.org/draft-0/cal/period",
           "title": "Period",
@@ -58,7 +66,7 @@
         "party",
         "currency"
       ],
-      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the chart of accounts and tax codes they use, and the period they cover.",
+      "description": "Ledger describes the books a business keeps: the party they're for, the currency they're kept in, the chart of accounts, tax codes and dimensions they use, and the period they cover.",
       "examples": [
         {
           "chart": {
@@ -67,6 +75,18 @@
           },
           "code": "PROVIDE-ONE-2026",
           "currency": "EUR",
+          "dimensions": [
+            {
+              "key": "cost-center",
+              "name": "Department",
+              "values": {
+                "code": "DEPARTMENTS"
+              }
+            },
+            {
+              "key": "project"
+            }
+          ],
           "party": {
             "name": "Provide One S.L.",
             "tax_id": {

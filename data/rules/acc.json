@@ -177,6 +177,80 @@
       ]
     },
     {
+      "id": "GOBL-ACC-DIMENSION",
+      "object": "acc.Dimension",
+      "assert": [
+        {
+          "id": "GOBL-ACC-DIMENSION-05",
+          "desc": "dimension value parents must be values of the dimension",
+          "tests": "parents defined"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-ACC-DIMENSION-01",
+              "desc": "dimension code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "name",
+          "assert": [
+            {
+              "id": "GOBL-ACC-DIMENSION-02",
+              "desc": "dimension name is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "values",
+          "assert": [
+            {
+              "id": "GOBL-ACC-DIMENSION-03",
+              "desc": "dimension values are required",
+              "tests": "present"
+            },
+            {
+              "id": "GOBL-ACC-DIMENSION-04",
+              "desc": "dimension value codes must be unique",
+              "tests": "unique codes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-DIMENSIONVALUE",
+      "object": "acc.DimensionValue",
+      "subsets": [
+        {
+          "field": "code",
+          "assert": [
+            {
+              "id": "GOBL-ACC-DIMENSIONVALUE-01",
+              "desc": "dimension value code is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "name",
+          "assert": [
+            {
+              "id": "GOBL-ACC-DIMENSIONVALUE-02",
+              "desc": "dimension value name is required",
+              "tests": "present"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "GOBL-ACC-JOURNAL",
       "object": "acc.Journal",
       "assert": [
@@ -331,6 +405,21 @@
               ]
             }
           ]
+        },
+        {
+          "field": "dimensions",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-JOURNALLINE-07",
+                  "desc": "journal line dimensions require a code",
+                  "tests": "codes present"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -391,6 +480,37 @@
               "tests": "present"
             }
           ]
+        },
+        {
+          "field": "dimensions",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-LEDGER-06",
+                  "desc": "ledger dimension keys must be unique",
+                  "tests": "unique keys"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-ACC-LEDGERDIMENSION",
+      "object": "acc.LedgerDimension",
+      "subsets": [
+        {
+          "field": "key",
+          "assert": [
+            {
+              "id": "GOBL-ACC-LEDGERDIMENSION-01",
+              "desc": "ledger dimension key is required",
+              "tests": "present"
+            }
+          ]
         }
       ]
     },
@@ -405,6 +525,21 @@
               "id": "GOBL-ACC-LINE-01",
               "desc": "coding line index must be positive",
               "tests": "present, at least 1"
+            }
+          ]
+        },
+        {
+          "field": "dimensions",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-ACC-LINE-02",
+                  "desc": "coding line dimensions require a code",
+                  "tests": "codes present"
+                }
+              ]
             }
           ]
         }

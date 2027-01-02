@@ -3,6 +3,7 @@ package acc
 import (
 	"encoding/json"
 
+	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
 	"github.com/invopop/gobl/currency"
 	"github.com/invopop/gobl/norm"
@@ -16,8 +17,8 @@ import (
 )
 
 // Coding records how one of the documents a business issued or received was
-// assigned to its books, its ledger: the accounts, cost centers, projects and
-// tax codes the amounts of its lines, charges and discounts go to.
+// assigned to its books, its ledger: the accounts, dimensions and tax
+// codes the amounts of its lines, charges and discounts go to.
 //
 // The ledger's party is either the document's supplier or its customer, which
 // says whether the coding is for a sale or a purchase. Two parties that both
@@ -35,8 +36,8 @@ import (
 // document's total without tax. Discounts are coded with negative amounts.
 // How lines are attributed to the document is up to whoever makes the
 // coding: a line may refer to a line, charge or discount of the document
-// with ref, several may share a ref to split it between accounts, cost
-// centers or projects, and lines without one code the document as a whole,
+// with ref, several may share a ref to split it between accounts or
+// the codes of a dimension, such as two departments, and lines without one code the document as a whole,
 // as a coding slip on a paper invoice does. A coding covers the whole
 // document, even while some amounts have no account yet: that its amounts
 // add up to the document's is for whoever registers it with the document to
@@ -97,12 +98,20 @@ type Line struct {
 	Amount num.Amount `json:"amount" jsonschema:"title=Amount"`
 	// Code of the account in the ledger's chart of accounts.
 	Account cbc.Code `json:"account,omitempty" jsonschema:"title=Account"`
-	// Code of the cost center.
-	CostCenter cbc.Code `json:"cost_center,omitempty" jsonschema:"title=Cost Center"`
-	// Code of the project.
-	Project cbc.Code `json:"project,omitempty" jsonschema:"title=Project"`
+	// Codes the amount is analysed by, one for each of the ledger's dimensions,
+	// such as its cost center or project. An amount shared between two codes
+	// of the same dimension is split into a line for each.
+	Dimensions cbc.CodeMap `json:"dimensions,omitempty" jsonschema:"title=Dimensions"`
 	// Codes from the ledger's tax table, one for each tax category.
 	Taxes []cbc.Code `json:"taxes,omitempty" jsonschema:"title=Taxes"`
+	// Period the amount is for, usually that of the document's line, so that
+	// income or expenses can be deferred over it. Empty means the amount
+	// isn't spread.
+	Period *cal.Period `json:"period,omitempty" jsonschema:"title=Period"`
+	// Additional semi-structured information about the line, such as the ID
+	// another system knows it by. What amounts are reported by belongs in
+	// the dimensions.
+	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
 
 // CodingTotals add up the amounts a coding codes.
@@ -196,6 +205,9 @@ func lineRules() *rules.Set {
 		rules.Field("i",
 			rules.Assert("01", "coding line index must be positive", is.Present, is.Min(1)),
 		),
+		rules.Field("dimensions",
+			rules.AssertIfPresent("02", "coding line dimensions require a code", is.Func("codes present", dimensionCodesPresent)),
+		),
 	)
 }
 
@@ -243,8 +255,8 @@ func (Coding) JSONSchemaExtend(s *jsonschema.Schema) {
 				"currency": "EUR",
 				"lines": [
 					{ "i": 1, "ref": "L1", "description": "Office chairs", "amount": "800.00", "account": "629", "taxes": ["P-VAT21"] },
-					{ "i": 2, "ref": "L2", "description": "Launch campaign", "amount": "300.00", "account": "629", "cost_center": "MKT", "taxes": ["P-VAT21-ND"] },
-					{ "i": 3, "ref": "L2", "description": "Launch campaign", "amount": "200.00", "account": "629", "cost_center": "OPS", "project": "LAUNCH", "taxes": ["P-VAT21-ND"] },
+					{ "i": 2, "ref": "L2", "description": "Launch campaign", "amount": "300.00", "account": "629", "dimensions": { "cost-center": "MKT" }, "taxes": ["P-VAT21-ND"] },
+					{ "i": 3, "ref": "L2", "description": "Launch campaign", "amount": "200.00", "account": "629", "dimensions": { "cost-center": "OPS", "project": "LAUNCH" }, "taxes": ["P-VAT21-ND"] },
 					{ "i": 4, "ref": "C1", "description": "Delivery", "amount": "25.00", "account": "624", "taxes": ["P-VAT21"] },
 					{ "i": 5, "ref": "D1", "description": "Loyalty discount", "amount": "-50.00", "account": "629", "taxes": ["P-VAT21"] }
 				],

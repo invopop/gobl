@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "c8e8773d476561d8282d414cb7d700ab49b408153375d9745f2805ea887d1fa4"
+			"val": "3bedd84d916a3a64b3ec5e9dafd3533f3c7abdebfa45b2a5dad45deabee442c0"
 		}
 	},
 	"doc": {
@@ -28,10 +28,16 @@
 				"description": "Design software licence",
 				"amount": "1904.76",
 				"account": "7700",
-				"cost_center": "STUDIO",
+				"dimensions": {
+					"cost-center": "STUDIO"
+				},
 				"taxes": [
 					"P-RC"
-				]
+				],
+				"period": {
+					"start": "2026-06-02",
+					"end": "2027-06-01"
+				}
 			},
 			{
 				"i": 2,

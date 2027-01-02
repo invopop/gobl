@@ -11,11 +11,12 @@ import (
 
 // Short schema IDs of the package's documents.
 const (
-	ShortSchemaChart    = "acc/chart"
-	ShortSchemaCoding   = "acc/coding"
-	ShortSchemaJournal  = "acc/journal"
-	ShortSchemaLedger   = "acc/ledger"
-	ShortSchemaTaxTable = "acc/tax-table"
+	ShortSchemaChart     = "acc/chart"
+	ShortSchemaCoding    = "acc/coding"
+	ShortSchemaDimension = "acc/dimension"
+	ShortSchemaJournal   = "acc/journal"
+	ShortSchemaLedger    = "acc/ledger"
+	ShortSchemaTaxTable  = "acc/tax-table"
 )
 
 func init() {
@@ -26,9 +27,12 @@ func init() {
 		Account{},
 		Chart{},
 		Coding{},
+		Dimension{},
+		DimensionValue{},
 		Journal{},
 		JournalLine{},
 		Ledger{},
+		LedgerDimension{},
 		Line{},
 		Ref{},
 		TaxRow{},
@@ -40,9 +44,12 @@ func init() {
 		accountRules(),
 		chartRules(),
 		codingRules(),
+		dimensionRules(),
+		dimensionValueRules(),
 		journalRules(),
 		journalLineRules(),
 		ledgerRules(),
+		ledgerDimensionRules(),
 		lineRules(),
 		refRules(),
 		taxRowRules(),

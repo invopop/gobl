@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "bbe77121e4b52966bee5cfddb1f7ab627c36b7744aaab3ea94c669a3140ea176"
+			"val": "8dabfedc799370a2f949b2bdb00c9c2cae53cb31e099a3b0da2f82db60dcd30e"
 		}
 	},
 	"doc": {
@@ -39,7 +39,9 @@
 				"description": "Launch campaign",
 				"amount": "300.00",
 				"account": "629",
-				"cost_center": "MKT",
+				"dimensions": {
+					"cost-center": "MKT"
+				},
 				"taxes": [
 					"P-VAT21-ND"
 				]
@@ -50,8 +52,10 @@
 				"description": "Launch campaign",
 				"amount": "200.00",
 				"account": "629",
-				"cost_center": "OPS",
-				"project": "LAUNCH",
+				"dimensions": {
+					"cost-center": "OPS",
+					"project": "LAUNCH"
+				},
 				"taxes": [
 					"P-VAT21-ND"
 				]

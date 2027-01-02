@@ -1,0 +1,9 @@
+$schema: "https://gobl.org/draft-0/acc/dimension"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c08"
+code: "ATELIER-CENTRES"
+name: "Centres de coûts"
+values:
+  - code: "ATELIER"
+    name: "Atelier"
+  - code: "BUREAU"
+    name: "Bureau"

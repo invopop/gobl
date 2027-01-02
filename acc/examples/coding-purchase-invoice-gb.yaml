@@ -14,8 +14,12 @@ lines:
     description: "Design software licence"
     amount: "1904.76"
     account: "7700"
-    cost_center: "STUDIO"
+    dimensions:
+      cost-center: "STUDIO"
     taxes: ["P-RC"]
+    period:
+      start: "2026-06-02"
+      end: "2027-06-01"
   - ref: "L2"
     description: "Support"
     amount: "495.24"

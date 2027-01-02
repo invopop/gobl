@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "f122083b2a6501493e0e3f2af7cec78e1d850448ad7f4319eb7d8ae34bc4d8a3"
+			"val": "8b076280702ecd5134eb121d81753f3f0b297c9653fdd644d30a28ffce6e1ac3"
 		}
 	},
 	"doc": {
@@ -32,7 +32,9 @@
 					"currency": "USD",
 					"value": "1904.76"
 				},
-				"cost_center": "STUDIO",
+				"dimensions": {
+					"cost-center": "STUDIO"
+				},
 				"taxes": [
 					"P-RC"
 				]

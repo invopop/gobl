@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "2bcbcbecf4f14de8f6244c8f73f7ead59c36ba8bb5a4c97f375377f20630e175"
+			"val": "f2fc7cc936a90af34b2e335a641023370f69b1e23f507a2596488894a7513e57"
 		}
 	},
 	"doc": {
@@ -47,7 +47,9 @@
 				"description": "Photography",
 				"amount": "850.00",
 				"account": "4002",
-				"cost_center": "STUDIO",
+				"dimensions": {
+					"cost-center": "STUDIO"
+				},
 				"taxes": [
 					"S-STD"
 				]

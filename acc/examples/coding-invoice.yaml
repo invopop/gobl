@@ -21,14 +21,16 @@ lines:
     description: "Launch campaign"
     amount: "300.00"
     account: "629"
-    cost_center: "MKT"
+    dimensions:
+      cost-center: "MKT"
     taxes: ["P-VAT21-ND"]
   - ref: "L2"
     description: "Launch campaign"
     amount: "200.00"
     account: "629"
-    cost_center: "OPS"
-    project: "LAUNCH"
+    dimensions:
+      cost-center: "OPS"
+      project: "LAUNCH"
     taxes: ["P-VAT21-ND"]
   - ref: "C1"
     description: "Delivery"

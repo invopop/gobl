@@ -12,6 +12,11 @@ chart:
   code: "UK-NOMINAL"
 taxes:
   code: "UK-VAT"
+dimensions:
+  - key: "cost-center"
+    name: "Department"
+    values:
+      code: "MAPLE-DEPARTMENTS"
 period:
   label: "2026-27"
   start: "2026-04-01"

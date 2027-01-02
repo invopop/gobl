@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "13d9cfb2e8d43c278e1363b82febe647e23c30fdca7876a73897a65b5bdc26b0"
+			"val": "5bcdaef3cd177422517edc9d988da2eeabc4983be7f0fae93ea543e708e10d2d"
 		}
 	},
 	"doc": {
@@ -26,7 +26,9 @@
 				"description": "Promotional materials",
 				"amount": "1200.00",
 				"account": "602",
-				"cost_center": "MKT",
+				"dimensions": {
+					"cost-center": "MKT"
+				},
 				"taxes": [
 					"P-VAT21"
 				]
@@ -37,7 +39,9 @@
 				"description": "Event logistics",
 				"amount": "450.00",
 				"account": "629",
-				"cost_center": "OPS",
+				"dimensions": {
+					"cost-center": "OPS"
+				},
 				"taxes": [
 					"P-VAT21-ND"
 				]

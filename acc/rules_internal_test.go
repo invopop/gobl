@@ -13,13 +13,17 @@ import (
 // the rules that require them.
 func TestRuleTestsIgnoreOtherValues(t *testing.T) {
 	tests := map[string]func(any) bool{
-		"accountCodesUnique":  accountCodesUnique,
-		"chartParentsDefined": chartParentsDefined,
-		"codingOneDocument":   codingOneDocument,
-		"codingDocumentUUID":  codingDocumentUUID,
-		"refPresent":          refPresent,
-		"refSeriesCoded":      refSeriesCoded,
-		"taxRowsUnique":       taxRowsUnique,
+		"accountCodesUnique":      accountCodesUnique,
+		"chartParentsDefined":     chartParentsDefined,
+		"codingOneDocument":       codingOneDocument,
+		"codingDocumentUUID":      codingDocumentUUID,
+		"dimensionCodesPresent":   dimensionCodesPresent,
+		"dimensionParentsDefined": dimensionParentsDefined,
+		"dimensionValuesUnique":   dimensionValuesUnique,
+		"ledgerDimensionsUnique":  ledgerDimensionsUnique,
+		"refPresent":              refPresent,
+		"refSeriesCoded":          refSeriesCoded,
+		"taxRowsUnique":           taxRowsUnique,
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -30,6 +34,7 @@ func TestRuleTestsIgnoreOtherValues(t *testing.T) {
 		assert.True(t, chartParentsDefined((*Chart)(nil)))
 		assert.True(t, codingOneDocument((*Coding)(nil)))
 		assert.True(t, codingDocumentUUID((*Coding)(nil)))
+		assert.True(t, dimensionParentsDefined((*Dimension)(nil)))
 		assert.True(t, refPresent((*Ref)(nil)))
 		assert.True(t, refSeriesCoded((*Ref)(nil)))
 	})

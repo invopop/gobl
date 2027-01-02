@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gobl.org/draft-0/acc/dimension",
+  "$ref": "#/$defs/acc.Dimension",
+  "$defs": {
+    "acc.Dimension": {
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "title": "UUID",
+          "description": "Universally Unique Identifier."
+        },
+        "code": {
+          "$ref": "https://gobl.org/draft-0/cbc/code",
+          "title": "Code",
+          "description": "Code used to identify the dimension, such as \"DEPARTMENTS\"."
+        },
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "Name of the dimension."
+        },
+        "description": {
+          "type": "string",
+          "title": "Description",
+          "description": "Description of the dimension and what it is used for."
+        },
+        "values": {
+          "items": {
+            "$ref": "https://gobl.org/draft-0/acc/dimension-value"
+          },
+          "type": "array",
+          "title": "Values",
+          "description": "Values of the dimension."
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the dimension."
+        }
+      },
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "values"
+      ],
+      "description": "Dimension lists the values of one of the ways a business analyses its amounts beyond their accounts, such as its cost centers, projects or locations.",
+      "examples": [
+        {
+          "code": "DEPARTMENTS",
+          "name": "Departments",
+          "values": [
+            {
+              "code": "200",
+              "name": "Sales"
+            },
+            {
+              "code": "240",
+              "name": "Enterprise",
+              "parent": "200"
+            },
+            {
+              "code": "249",
+              "name": "Renewals",
+              "parent": "240"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -35,7 +35,7 @@ func testJournal() *acc.Journal {
 			Code:     "1012",
 		},
 		Lines: []*acc.JournalLine{
-			{Index: 1, Account: "629", Debit: amount("1000.00"), CostCenter: "MKT"},
+			{Index: 1, Account: "629", Debit: amount("1000.00"), Dimensions: cbc.CodeMap{"cost-center": "MKT"}},
 			{Index: 2, Account: "472", Debit: amount("210.00"), Taxes: []cbc.Code{"P-VAT21"}},
 			{Index: 3, Account: "400", Credit: amount("1210.00"), Party: &org.Party{Name: "Paper Supplies S.A."}},
 		},

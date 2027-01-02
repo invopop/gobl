@@ -23,7 +23,8 @@ lines:
     description: "Photography"
     amount: "850.00"
     account: "4002"
-    cost_center: "STUDIO"
+    dimensions:
+      cost-center: "STUDIO"
     taxes: ["S-STD"]
   - ref: "D1"
     description: "Early payment discount"

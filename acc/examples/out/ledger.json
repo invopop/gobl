@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "4a4244d8792b120db12de24b6fa5c1073cc4f661bc3f4f583e8053d35da51f1d"
+			"val": "dc4580530be22a752a19eb1f51f4c2d915ee8bcfd6d93d136e5a1791f3f5aac7"
 		}
 	},
 	"doc": {
@@ -27,6 +27,19 @@
 			"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06",
 			"code": "ES-VAT"
 		},
+		"dimensions": [
+			{
+				"key": "cost-center",
+				"name": "Department",
+				"values": {
+					"code": "DEPARTMENTS"
+				}
+			},
+			{
+				"key": "project",
+				"name": "Project"
+			}
+		],
 		"period": {
 			"label": "2026",
 			"start": "2026-01-01",

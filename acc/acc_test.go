@@ -20,11 +20,12 @@ import (
 
 func TestShortSchemas(t *testing.T) {
 	tests := map[string]any{
-		acc.ShortSchemaChart:    acc.Chart{},
-		acc.ShortSchemaCoding:   acc.Coding{},
-		acc.ShortSchemaJournal:  acc.Journal{},
-		acc.ShortSchemaLedger:   acc.Ledger{},
-		acc.ShortSchemaTaxTable: acc.TaxTable{},
+		acc.ShortSchemaChart:     acc.Chart{},
+		acc.ShortSchemaCoding:    acc.Coding{},
+		acc.ShortSchemaDimension: acc.Dimension{},
+		acc.ShortSchemaJournal:   acc.Journal{},
+		acc.ShortSchemaLedger:    acc.Ledger{},
+		acc.ShortSchemaTaxTable:  acc.TaxTable{},
 	}
 	for short, obj := range tests {
 		id := schema.Lookup(obj)
@@ -125,8 +126,8 @@ func TestCoding(t *testing.T) {
 			Currency: "EUR",
 			Lines: []*acc.Line{
 				{Ref: "L1", Amount: amt("800"), Account: "629", Taxes: []cbc.Code{"P-VAT21"}},
-				{Ref: "L2", Amount: amt("300"), CostCenter: "MKT"},
-				{Ref: "L2", Amount: amt("200"), CostCenter: "OPS", Project: "LAUNCH"},
+				{Ref: "L2", Amount: amt("300"), Dimensions: cbc.CodeMap{"cost-center": "MKT"}},
+				{Ref: "L2", Amount: amt("200"), Dimensions: cbc.CodeMap{"cost-center": "OPS", "project": "LAUNCH"}},
 				{Ref: "C1", Amount: amt("25"), Account: "624"},
 				{Ref: "D1", Amount: amt("-10.5"), Account: "629"},
 			},
@@ -140,7 +141,7 @@ func TestCoding(t *testing.T) {
 		c.Series, c.Code = "R2026", "000123"
 		assert.NoError(t, rules.Validate(c), "a coding may have a series and code")
 		require.Len(t, c.LinesFor("L2"), 2)
-		assert.Equal(t, "LAUNCH", c.LinesFor("L2")[1].Project.String())
+		assert.Equal(t, "LAUNCH", c.LinesFor("L2")[1].Dimensions[acc.DimensionKeyProject].String())
 		assert.Empty(t, c.LinesFor("L3"))
 		assert.Equal(t, "624", c.LinesFor("C1")[0].Account.String())
 	})
@@ -297,10 +298,13 @@ func TestNilReceivers(t *testing.T) {
 	assert.Nil(t, chart.AccountFor("629"))
 	var coding *acc.Coding
 	assert.Nil(t, coding.LinesFor("L1"))
+	var dim *acc.Dimension
+	assert.Nil(t, dim.ValueFor("MKT"))
 	var table *acc.TaxTable
 	assert.Nil(t, table.RowFor("S-VAT21"))
 	var ledger *acc.Ledger
 	assert.True(t, ledger.Covers(cal.MakeDate(2026, 1, 1)))
+	assert.Nil(t, ledger.DimensionFor("project"))
 }
 
 func TestCodingDocuments(t *testing.T) {

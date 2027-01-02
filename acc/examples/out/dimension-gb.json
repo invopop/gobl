@@ -1,0 +1,31 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "5f69af67d4059ac3c1d0d1f017db1fb034b31d1e23d012a2daa83a6c5249e552"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/dimension",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c17",
+		"code": "MAPLE-DEPARTMENTS",
+		"name": "Departments",
+		"values": [
+			{
+				"code": "CREATIVE",
+				"name": "Creative"
+			},
+			{
+				"code": "STUDIO",
+				"name": "Studio",
+				"parent": "CREATIVE"
+			},
+			{
+				"code": "OFFICE",
+				"name": "Office"
+			}
+		]
+	}
+}

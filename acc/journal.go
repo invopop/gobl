@@ -106,10 +106,9 @@ type JournalLine struct {
 	// Amount in another currency, usually the source document's, that the
 	// debit or credit was converted from.
 	Foreign *currency.Amount `json:"foreign,omitempty" jsonschema:"title=Foreign Amount"`
-	// Code of the cost center.
-	CostCenter cbc.Code `json:"cost_center,omitempty" jsonschema:"title=Cost Center"`
-	// Code of the project.
-	Project cbc.Code `json:"project,omitempty" jsonschema:"title=Project"`
+	// Codes the amount is analysed by, one for each of the ledger's dimensions,
+	// such as its cost center or project.
+	Dimensions cbc.CodeMap `json:"dimensions,omitempty" jsonschema:"title=Dimensions"`
 	// Codes from the ledger's tax table that the line's amount comes from or
 	// is the base of.
 	Taxes []cbc.Code `json:"taxes,omitempty" jsonschema:"title=Taxes"`
@@ -118,6 +117,9 @@ type JournalLine struct {
 	Party *org.Party `json:"party,omitempty" jsonschema:"title=Party"`
 	// Description of the line.
 	Description string `json:"description,omitempty" jsonschema:"title=Description"`
+	// Additional semi-structured information about the line, such as the ID
+	// another system knows it by.
+	Meta cbc.Meta `json:"meta,omitempty" jsonschema:"title=Meta"`
 }
 
 // CanSign says whether the entry is ready to be signed: it needs a code.
@@ -223,6 +225,9 @@ func journalLineRules() *rules.Set {
 				rules.Assert("06", "journal line foreign currency is required", is.Present),
 			),
 		),
+		rules.Field("dimensions",
+			rules.AssertIfPresent("07", "journal line dimensions require a code", is.Func("codes present", dimensionCodesPresent)),
+		),
 	)
 }
 
@@ -308,7 +313,7 @@ func (Journal) JSONSchemaExtend(s *jsonschema.Schema) {
 					"issue_date": "2026-11-20"
 				},
 				"lines": [
-					{ "i": 1, "account": "629", "debit": "1000.00", "cost_center": "MKT" },
+					{ "i": 1, "account": "629", "debit": "1000.00", "dimensions": { "cost-center": "MKT" } },
 					{ "i": 2, "account": "472", "debit": "210.00", "taxes": ["P-VAT21"] },
 					{
 						"i": 3,

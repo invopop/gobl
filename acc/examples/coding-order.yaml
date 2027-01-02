@@ -12,11 +12,13 @@ lines:
     description: "Promotional materials"
     amount: "1200.00"
     account: "602"
-    cost_center: "MKT"
+    dimensions:
+      cost-center: "MKT"
     taxes: ["P-VAT21"]
   - ref: "L2"
     description: "Event logistics"
     amount: "450.00"
     account: "629"
-    cost_center: "OPS"
+    dimensions:
+      cost-center: "OPS"
     taxes: ["P-VAT21-ND"]

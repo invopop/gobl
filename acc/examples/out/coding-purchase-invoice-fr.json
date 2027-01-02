@@ -4,7 +4,7 @@
 		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
 		"dig": {
 			"alg": "sha256",
-			"val": "3991e98ee436e3aa5d1267dc7bef644f757c73380d2b70c246c7014b7d064b44"
+			"val": "982d227b1fa957f9170cb159fa9c9c30d00f643440ca27e4849fa21e2490bafe"
 		}
 	},
 	"doc": {
@@ -39,7 +39,9 @@
 				"description": "Office supplies",
 				"amount": "186.50",
 				"account": "6064",
-				"cost_center": "BUREAU",
+				"dimensions": {
+					"cost-center": "BUREAU"
+				},
 				"taxes": [
 					"P-UE"
 				]

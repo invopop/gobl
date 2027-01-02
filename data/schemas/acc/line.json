@@ -31,15 +31,10 @@
           "title": "Account",
           "description": "Code of the account in the ledger's chart of accounts."
         },
-        "cost_center": {
-          "$ref": "https://gobl.org/draft-0/cbc/code",
-          "title": "Cost Center",
-          "description": "Code of the cost center."
-        },
-        "project": {
-          "$ref": "https://gobl.org/draft-0/cbc/code",
-          "title": "Project",
-          "description": "Code of the project."
+        "dimensions": {
+          "$ref": "https://gobl.org/draft-0/cbc/code-map",
+          "title": "Dimensions",
+          "description": "Codes the amount is analysed by, one for each of the ledger's dimensions,\nsuch as its cost center or project. An amount shared between two codes\nof the same dimension is split into a line for each."
         },
         "taxes": {
           "items": {
@@ -48,6 +43,16 @@
           "type": "array",
           "title": "Taxes",
           "description": "Codes from the ledger's tax table, one for each tax category."
+        },
+        "period": {
+          "$ref": "https://gobl.org/draft-0/cal/period",
+          "title": "Period",
+          "description": "Period the amount is for, usually that of the document's line, so that\nincome or expenses can be deferred over it. Empty means the amount\nisn't spread."
+        },
+        "meta": {
+          "$ref": "https://gobl.org/draft-0/cbc/meta",
+          "title": "Meta",
+          "description": "Additional semi-structured information about the line, such as the ID\nanother system knows it by. What amounts are reported by belongs in\nthe dimensions."
         }
       },
       "type": "object",

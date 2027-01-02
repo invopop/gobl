@@ -76,7 +76,7 @@
         "ledger",
         "currency"
       ],
-      "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, cost centers, projects and tax codes the amounts of its lines, charges and discounts go to.",
+      "description": "Coding records how one of the documents a business issued or received was assigned to its books, its ledger: the accounts, dimensions and tax codes the amounts of its lines, charges and discounts go to.",
       "examples": [
         {
           "code": "000123",
@@ -104,8 +104,10 @@
             {
               "account": "629",
               "amount": "300.00",
-              "cost_center": "MKT",
               "description": "Launch campaign",
+              "dimensions": {
+                "cost-center": "MKT"
+              },
               "i": 2,
               "ref": "L2",
               "taxes": [
@@ -115,10 +117,12 @@
             {
               "account": "629",
               "amount": "200.00",
-              "cost_center": "OPS",
               "description": "Launch campaign",
+              "dimensions": {
+                "cost-center": "OPS",
+                "project": "LAUNCH"
+              },
               "i": 3,
-              "project": "LAUNCH",
               "ref": "L2",
               "taxes": [
                 "P-VAT21-ND"
