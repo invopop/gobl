@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/invopop/gobl"
+	"github.com/invopop/gobl/acc"
 	"github.com/invopop/gobl/bill"
 	"github.com/invopop/gobl/cal"
 	"github.com/invopop/gobl/cbc"
@@ -430,6 +431,22 @@ func TestEnvelopeSign(t *testing.T) {
 		err = env.Sign(testKey)
 		assert.ErrorContains(t, err, "[GOBL-ENVELOPE-13] envelope doc is not ready to be signed, check code or other key fields")
 
+	})
+
+	t.Run("checks a coding has a code to sign", func(t *testing.T) {
+		data, err := os.ReadFile("./acc/examples/coding-invoice.yaml")
+		require.NoError(t, err)
+		c := new(acc.Coding)
+		require.NoError(t, yaml.Unmarshal(data, c))
+		c.Code = ""
+		env, err := gobl.Envelop(c)
+		require.NoError(t, err)
+		assert.ErrorContains(t, env.Sign(testKey), "[GOBL-ENVELOPE-13]")
+
+		c.Code = "000123"
+		env, err = gobl.Envelop(c)
+		require.NoError(t, err)
+		assert.NoError(t, env.Sign(testKey))
 	})
 }
 func TestEnvelopeCorrect(t *testing.T) {

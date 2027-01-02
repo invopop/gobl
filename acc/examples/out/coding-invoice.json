@@ -1,0 +1,78 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "8dabfedc799370a2f949b2bdb00c9c2cae53cb31e099a3b0da2f82db60dcd30e"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/coding",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c02",
+		"ledger": {
+			"code": "PROVIDE-ONE-2026"
+		},
+		"series": "R2026",
+		"code": "000123",
+		"invoice": {
+			"uuid": "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e5c",
+			"issue_date": "2026-11-20",
+			"series": "F1",
+			"code": "1012"
+		},
+		"currency": "EUR",
+		"lines": [
+			{
+				"i": 1,
+				"ref": "L1",
+				"description": "Printer paper and toner",
+				"amount": "800.00",
+				"account": "602",
+				"taxes": [
+					"P-VAT21"
+				]
+			},
+			{
+				"i": 2,
+				"ref": "L2",
+				"description": "Launch campaign",
+				"amount": "300.00",
+				"account": "629",
+				"dimensions": {
+					"cost-center": "MKT"
+				},
+				"taxes": [
+					"P-VAT21-ND"
+				]
+			},
+			{
+				"i": 3,
+				"ref": "L2",
+				"description": "Launch campaign",
+				"amount": "200.00",
+				"account": "629",
+				"dimensions": {
+					"cost-center": "OPS",
+					"project": "LAUNCH"
+				},
+				"taxes": [
+					"P-VAT21-ND"
+				]
+			},
+			{
+				"i": 4,
+				"ref": "C1",
+				"description": "Delivery",
+				"amount": "25.00",
+				"account": "624",
+				"taxes": [
+					"P-VAT21"
+				]
+			}
+		],
+		"totals": {
+			"total": "1325.00"
+		}
+	}
+}

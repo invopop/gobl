@@ -1,0 +1,76 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "ac0d34a6ba429197f1d378a53cd60501fd0ed743c8681ba9106b3ef8ce6950ea"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/chart",
+		"$regime": "ES",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c01",
+		"code": "PGC-2008",
+		"name": "Plan General de Contabilidad",
+		"accounts": [
+			{
+				"code": "120",
+				"name": "Remanente",
+				"type": "equity",
+				"role": "retained-earnings"
+			},
+			{
+				"code": "43",
+				"name": "Clientes",
+				"type": "asset"
+			},
+			{
+				"code": "430",
+				"name": "Clientes",
+				"type": "asset",
+				"role": "receivables",
+				"parent": "43"
+			},
+			{
+				"code": "400",
+				"name": "Proveedores",
+				"type": "liability",
+				"role": "payables"
+			},
+			{
+				"code": "472",
+				"name": "H.P. IVA soportado",
+				"type": "asset",
+				"role": "input-tax"
+			},
+			{
+				"code": "477",
+				"name": "H.P. IVA repercutido",
+				"type": "liability",
+				"role": "output-tax"
+			},
+			{
+				"code": "555",
+				"name": "Partidas pendientes de aplicación",
+				"type": "asset",
+				"role": "suspense"
+			},
+			{
+				"code": "602",
+				"name": "Compras de otros aprovisionamientos",
+				"type": "expense"
+			},
+			{
+				"code": "629",
+				"name": "Otros servicios",
+				"type": "expense"
+			},
+			{
+				"code": "700",
+				"name": "Ventas de mercaderías",
+				"type": "income"
+			}
+		]
+	}
+}

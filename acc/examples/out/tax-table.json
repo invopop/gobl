@@ -1,0 +1,94 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "6a83c4d57a948577b48c328304ea556f26878b668f934efd0905fa601c4aa0e4"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/tax-table",
+		"$regime": "ES",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c06",
+		"code": "ES-VAT",
+		"name": "Spanish VAT and IRPF",
+		"rows": [
+			{
+				"code": "S-VAT21",
+				"name": "Sales with VAT at the general rate",
+				"side": "sale",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "general",
+				"profile": "charged",
+				"match": [
+					{
+						"keys": [
+							"standard"
+						],
+						"parties": [
+							"domestic"
+						]
+					}
+				]
+			},
+			{
+				"code": "P-VAT21",
+				"name": "Purchases with VAT at the general rate",
+				"side": "purchase",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "general",
+				"profile": "charged",
+				"match": [
+					{
+						"keys": [
+							"standard"
+						],
+						"parties": [
+							"domestic"
+						]
+					}
+				]
+			},
+			{
+				"code": "P-VAT21-ND",
+				"name": "Purchases with VAT at the general rate, half deductible",
+				"side": "purchase",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "general",
+				"profile": "charged",
+				"deductible": "50%"
+			},
+			{
+				"code": "P-VAT-RC",
+				"name": "Purchases under the reverse charge",
+				"side": "purchase",
+				"cat": "VAT",
+				"key": "reverse-charge",
+				"profile": "self-assessed",
+				"match": [
+					{
+						"keys": [
+							"reverse-charge",
+							"intra-community"
+						],
+						"parties": [
+							"eu"
+						]
+					}
+				]
+			},
+			{
+				"code": "P-IRPF15",
+				"name": "Professional withholding",
+				"side": "purchase",
+				"cat": "IRPF",
+				"percent": "15%",
+				"profile": "retained"
+			}
+		]
+	}
+}

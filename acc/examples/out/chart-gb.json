@@ -1,0 +1,132 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "a48070cde998d32e1b05ec75beb84e187affd6a0a6583f3b61be7ecb279a0dfa"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/chart",
+		"$regime": "GB",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c11",
+		"code": "UK-NOMINAL",
+		"name": "Nominal ledger",
+		"description": "Nominal codes for a small UK company preparing its accounts under UK GAAP (FRS 102). UK GAAP doesn't set a chart of accounts, so the codes follow the ranges common in UK bookkeeping software.",
+		"accounts": [
+			{
+				"code": "0030",
+				"name": "Office equipment",
+				"type": "asset"
+			},
+			{
+				"code": "1100",
+				"name": "Trade debtors",
+				"type": "asset",
+				"role": "receivables"
+			},
+			{
+				"code": "1200",
+				"name": "Bank current account",
+				"type": "asset",
+				"role": "bank"
+			},
+			{
+				"code": "2100",
+				"name": "Trade creditors",
+				"type": "liability",
+				"role": "payables"
+			},
+			{
+				"code": "2109",
+				"name": "Accruals",
+				"type": "liability"
+			},
+			{
+				"code": "2200",
+				"name": "VAT on sales",
+				"type": "liability",
+				"role": "output-tax"
+			},
+			{
+				"code": "2201",
+				"name": "VAT on purchases",
+				"type": "asset",
+				"role": "input-tax"
+			},
+			{
+				"code": "3200",
+				"name": "Profit and loss account",
+				"type": "equity",
+				"role": "retained-earnings"
+			},
+			{
+				"code": "4000",
+				"name": "Turnover",
+				"type": "income"
+			},
+			{
+				"code": "4001",
+				"name": "Sales of goods, UK",
+				"type": "income",
+				"parent": "4000"
+			},
+			{
+				"code": "4002",
+				"name": "Sales of services, UK",
+				"type": "income",
+				"parent": "4000"
+			},
+			{
+				"code": "4003",
+				"name": "Sales outside the UK",
+				"type": "income",
+				"parent": "4000"
+			},
+			{
+				"code": "4009",
+				"name": "Discounts allowed",
+				"type": "income",
+				"parent": "4000"
+			},
+			{
+				"code": "5000",
+				"name": "Purchases of goods for resale",
+				"type": "expense"
+			},
+			{
+				"code": "5100",
+				"name": "Carriage inwards",
+				"type": "expense"
+			},
+			{
+				"code": "7500",
+				"name": "Office stationery",
+				"type": "expense"
+			},
+			{
+				"code": "7600",
+				"name": "Legal and professional fees",
+				"type": "expense"
+			},
+			{
+				"code": "7700",
+				"name": "Software subscriptions",
+				"type": "expense"
+			},
+			{
+				"code": "7906",
+				"name": "Exchange gains and losses",
+				"type": "expense",
+				"role": "fx-loss"
+			},
+			{
+				"code": "9998",
+				"name": "Suspense account",
+				"type": "liability",
+				"role": "suspense"
+			}
+		]
+	}
+}

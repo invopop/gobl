@@ -1,0 +1,95 @@
+{
+  "id": "GOBL-REL",
+  "package": "rel",
+  "subsets": [
+    {
+      "id": "GOBL-REL-OFFERING",
+      "object": "rel.Offering",
+      "subsets": [
+        {
+          "field": "supplier",
+          "assert": [
+            {
+              "id": "GOBL-REL-OFFERING-01",
+              "desc": "offering supplier is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "item",
+          "assert": [
+            {
+              "id": "GOBL-REL-OFFERING-02",
+              "desc": "offering item is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "guard": "CustomerItem != nil",
+          "subsets": [
+            {
+              "field": "customer",
+              "assert": [
+                {
+                  "id": "GOBL-REL-OFFERING-03",
+                  "desc": "offering with a customer item requires a customer",
+                  "tests": "present"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "field": "min_quantity",
+          "subsets": [
+            {
+              "guard": "present",
+              "assert": [
+                {
+                  "id": "GOBL-REL-OFFERING-04",
+                  "desc": "offering minimum quantity must be positive",
+                  "tests": "min 0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOBL-REL-PARTNERSHIP",
+      "object": "rel.Partnership",
+      "assert": [
+        {
+          "id": "GOBL-REL-PARTNERSHIP-03",
+          "desc": "partnership supplier and customer must be different parties",
+          "tests": "different parties"
+        }
+      ],
+      "subsets": [
+        {
+          "field": "supplier",
+          "assert": [
+            {
+              "id": "GOBL-REL-PARTNERSHIP-01",
+              "desc": "partnership supplier is required",
+              "tests": "present"
+            }
+          ]
+        },
+        {
+          "field": "customer",
+          "assert": [
+            {
+              "id": "GOBL-REL-PARTNERSHIP-02",
+              "desc": "partnership customer is required",
+              "tests": "present"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

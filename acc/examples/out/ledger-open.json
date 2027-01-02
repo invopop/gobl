@@ -1,0 +1,26 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "f9b788236b0d85b51ad6854d79d13cb0cb1f753fc4fc5158c2f7891a088cc181"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/ledger",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c07",
+		"code": "PAPER-SUPPLIES",
+		"party": {
+			"name": "Paper Supplies S.A.",
+			"tax_id": {
+				"country": "ES",
+				"code": "A28017895"
+			}
+		},
+		"currency": "EUR",
+		"meta": {
+			"note": "A new business with no chart or tax table chosen yet, and no period: its books are not split into years."
+		}
+	}
+}

@@ -171,13 +171,13 @@ func (c *Combo) prepareRate(cd *CategoryDef, date cal.Date) error {
 func comboRules() *rules.Set {
 	return rules.For(new(Combo),
 		rules.Assert("01", "tax category not valid for regime",
-			is.FuncContext("category in regime", comboCategoryValid),
+			is.FuncContext("category in regime", ComboCategoryValid),
 		),
 		rules.Assert("02", "tax combo key not valid for category in regime",
-			is.FuncContext("key in category", comboKeyValid),
+			is.FuncContext("key in category", ComboKeyValid),
 		),
 		rules.Assert("03", "tax combo rate not valid for key in regime",
-			is.FuncContext("rate in key", comboRateValid),
+			is.FuncContext("rate in key", ComboRateValid),
 		),
 		rules.Assert("04", "tax combo percent required or invalid for key in regime",
 			is.FuncContext("percent valid for key", comboPercentValid),
@@ -208,7 +208,9 @@ func regimeDefForCombo(ctx rules.Context, combo *Combo) *RegimeDef {
 	return regimeDefFromContext(ctx)
 }
 
-func comboCategoryValid(ctx rules.Context, val any) bool {
+// ComboCategoryValid checks that the combo's category exists in its regime,
+// from the combo's country or the regime in the validation context.
+func ComboCategoryValid(ctx rules.Context, val any) bool {
 	combo, ok := val.(*Combo)
 	if !ok {
 		return true
@@ -220,7 +222,9 @@ func comboCategoryValid(ctx rules.Context, val any) bool {
 	return rd.CategoryDef(combo.Category) != nil
 }
 
-func comboKeyValid(ctx rules.Context, val any) bool {
+// ComboKeyValid checks that the combo's key, when set, exists for its
+// category in its regime.
+func ComboKeyValid(ctx rules.Context, val any) bool {
 	combo, ok := val.(*Combo)
 	if !ok || combo.Key == cbc.KeyEmpty {
 		return true
@@ -236,7 +240,9 @@ func comboKeyValid(ctx rules.Context, val any) bool {
 	return cd.KeyDef(combo.Key) != nil
 }
 
-func comboRateValid(ctx rules.Context, val any) bool {
+// ComboRateValid checks that the combo's rate, when set, exists for its
+// category and key in its regime.
+func ComboRateValid(ctx rules.Context, val any) bool {
 	combo, ok := val.(*Combo)
 	if !ok || combo.Rate == cbc.KeyEmpty {
 		return true

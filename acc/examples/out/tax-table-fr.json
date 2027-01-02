@@ -1,0 +1,169 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "bec69bfd4c77d02156d9d347fa0c4477ff100842861ce09450aed3b564d9d898"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/tax-table",
+		"$regime": "FR",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c06",
+		"code": "FR-TVA",
+		"name": "TVA française",
+		"description": "Tax codes for a French business that sells goods and services in France, the EU and abroad.",
+		"rows": [
+			{
+				"code": "S-TVA20",
+				"name": "Ventes au taux normal",
+				"side": "sale",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "general",
+				"profile": "charged",
+				"match": [
+					{
+						"keys": [
+							"standard"
+						],
+						"parties": [
+							"domestic"
+						]
+					}
+				]
+			},
+			{
+				"code": "S-TVA20-ENC",
+				"name": "Prestations de services au taux normal, TVA sur les encaissements",
+				"description": "Services, for which VAT is due when the customer pays.",
+				"side": "sale",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "general",
+				"profile": "charged",
+				"exigibility": "payment"
+			},
+			{
+				"code": "S-TVA10",
+				"name": "Ventes au taux intermédiaire",
+				"side": "sale",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "intermediate",
+				"profile": "charged"
+			},
+			{
+				"code": "S-TVA55",
+				"name": "Ventes au taux réduit",
+				"side": "sale",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "reduced",
+				"profile": "charged"
+			},
+			{
+				"code": "S-UE",
+				"name": "Livraisons intracommunautaires",
+				"side": "sale",
+				"cat": "VAT",
+				"key": "intra-community",
+				"profile": "none",
+				"match": [
+					{
+						"keys": [
+							"intra-community"
+						],
+						"parties": [
+							"eu"
+						]
+					}
+				]
+			},
+			{
+				"code": "S-EXPORT",
+				"name": "Exportations hors UE",
+				"side": "sale",
+				"cat": "VAT",
+				"key": "export",
+				"profile": "none",
+				"match": [
+					{
+						"keys": [
+							"export"
+						],
+						"parties": [
+							"foreign"
+						]
+					}
+				]
+			},
+			{
+				"code": "P-TVA20",
+				"name": "Achats au taux normal",
+				"side": "purchase",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "general",
+				"profile": "charged",
+				"match": [
+					{
+						"keys": [
+							"standard"
+						],
+						"parties": [
+							"domestic"
+						]
+					}
+				]
+			},
+			{
+				"code": "P-TVA20-IMMO",
+				"name": "Achats d'immobilisations au taux normal",
+				"side": "purchase",
+				"cat": "VAT",
+				"key": "standard",
+				"rate": "general",
+				"profile": "charged",
+				"capital_goods": true
+			},
+			{
+				"code": "P-UE",
+				"name": "Acquisitions intracommunautaires",
+				"description": "Purchases from other member states, on which the business accounts for the VAT itself.",
+				"side": "purchase",
+				"cat": "VAT",
+				"key": "intra-community",
+				"profile": "self-assessed",
+				"match": [
+					{
+						"keys": [
+							"intra-community",
+							"reverse-charge"
+						],
+						"parties": [
+							"eu"
+						]
+					}
+				]
+			},
+			{
+				"code": "P-HORS-CHAMP",
+				"name": "Achats hors du champ de la TVA",
+				"side": "purchase",
+				"cat": "VAT",
+				"key": "outside-scope",
+				"profile": "none",
+				"match": [
+					{
+						"keys": [
+							"outside-scope",
+							"none"
+						]
+					}
+				]
+			}
+		]
+	}
+}

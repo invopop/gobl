@@ -1,0 +1,17 @@
+$schema: "https://gobl.org/draft-0/rel/partnership"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c04"
+supplier:
+  name: "Paper Supplies S.A."
+  tax_id:
+    country: "ES"
+    code: "A28017895"
+customer:
+  name: "Provide One S.L."
+  tax_id:
+    country: "ES"
+    code: "B98602642"
+supplier_code: "C-88213"
+customer_code: "S-0042"
+currency: "EUR"
+payment_terms:
+  key: "end-of-month"

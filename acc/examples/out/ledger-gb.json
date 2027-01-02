@@ -1,0 +1,56 @@
+{
+	"$schema": "https://gobl.org/draft-0/envelope",
+	"head": {
+		"uuid": "8a51fd30-2a27-11ee-be56-0242ac120002",
+		"dig": {
+			"alg": "sha256",
+			"val": "e0753742b5473cf4d0b7e7725ab95fe560f9987e29b87aefddf8679b45154bae"
+		}
+	},
+	"doc": {
+		"$schema": "https://gobl.org/draft-0/acc/ledger",
+		"uuid": "019ae0c4-6a52-7000-9a0e-2d0f6b4a2c15",
+		"code": "MAPLE-FINCH-2026-27",
+		"name": "Maple \u0026 Finch Ltd, year ending 31 March 2027",
+		"party": {
+			"name": "Maple \u0026 Finch Ltd",
+			"tax_id": {
+				"country": "GB",
+				"code": "844281425"
+			}
+		},
+		"currency": "GBP",
+		"chart": {
+			"code": "UK-NOMINAL"
+		},
+		"taxes": {
+			"code": "UK-VAT"
+		},
+		"dimensions": [
+			{
+				"key": "cost-center",
+				"name": "Department",
+				"values": [
+					{
+						"code": "CREATIVE",
+						"name": "Creative"
+					},
+					{
+						"code": "STUDIO",
+						"name": "Studio",
+						"parent": "CREATIVE"
+					},
+					{
+						"code": "OFFICE",
+						"name": "Office"
+					}
+				]
+			}
+		],
+		"period": {
+			"label": "2026-27",
+			"start": "2026-04-01",
+			"end": "2027-03-31"
+		}
+	}
+}

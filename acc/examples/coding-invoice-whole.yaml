@@ -1,0 +1,20 @@
+$schema: "https://gobl.org/draft-0/acc/coding"
+uuid: "019ae0c4-6a52-7000-9a0e-2d0f6b4a1c03"
+ledger:
+  code: "PROVIDE-ONE-2026"
+invoice:
+  uuid: "0190fd2e-c8bb-7000-8f28-6aa3a5cf0e6d"
+  series: "T"
+  code: "4471"
+  issue_date: "2026-11-24"
+currency: "EUR"
+# The whole receipt, whose prices included tax, is coded at once, as a
+# coding slip would. Amounts are without tax, with the decimal places
+# taking the tax out of the prices needs.
+lines:
+  - description: "Taxi to the airport"
+    amount: "41.3223"
+    account: "629"
+    taxes: ["P-VAT21"]
+meta:
+  note: "Taxi receipt of 50.00 EUR with tax."
